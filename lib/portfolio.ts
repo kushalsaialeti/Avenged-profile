@@ -76,7 +76,7 @@ export const features: Row = {
   showGlobe: "3D globe",
   rotateGlobe: "Automatic rotation",
   showRoutes: "Flight paths",
-  showClocks: "Regional clocks",
+  showClocks: "Globe time labels",
   showPortrait: "Portrait and project cards",
   smoothScroll: "Smooth scrolling",
   showTilt: "Card tilt and magnetic buttons",
@@ -110,7 +110,7 @@ export const settingFields: Row = {
   "Hero & buttons":
     "available,availability,unavailable,headline,highlight,intro,primary,primaryURL,secondary,secondaryURL,navContact,navURL,reply,highlights,contactTitle,contactText",
   "Globe settings":
-    "showGlobe,rotateGlobe,showRoutes,showClocks,showPortrait,heroView,zoneLabel,spinSpeed",
+    "showGlobe,rotateGlobe,showRoutes,showClocks,showPortrait,mobileFirst,zoneLabel,spinSpeed",
   "Site features": Object.keys(features).slice(5).join(","),
   "Page copy":
     "liveLabel,caseLabel,codeLabel,ctaPrimary,ctaSecondary,ctaURL,plannerURL,labTitle,labIntro,labQuery,labProject,usesTitle,faqTitle,packageLabel,quoteLabel,footerNote",
@@ -126,7 +126,7 @@ export const seed: Content = {
     primaryURL: "/contact",
     secondaryURL: "#work",
     zoneLabel: "Available to work across",
-    heroView: "Globe",
+    mobileFirst: "Cards",
     spinSpeed: "Normal",
     liveLabel: "Live project",
     caseLabel: "Case study",

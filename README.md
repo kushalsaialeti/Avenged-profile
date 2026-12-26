@@ -1,8 +1,8 @@
 # Kushal Aleti · Portfolio
 
-A full-stack portfolio built with the Next.js App Router. I build custom solutions and agentic frameworks. Visitors can rotate the globe to check work availability, switch to my profile cards, try live projects and explore the technical decisions behind them. The studio manages the public content, regional clocks, project actions and interactive features.
+A full-stack portfolio built with the Next.js App Router. I build custom solutions and agentic frameworks. My profile and project cards stay visible alongside a compact globe. The globe connects each region to its local time. Visitors can select a city, try live projects and explore the technical decisions behind them. The studio manages the public content, regional clocks, project actions and interactive features.
 
-![Portfolio homepage with a rotating globe and regional clocks](docs/portfolio.jpg)
+![Portfolio homepage with interactive profile cards, green availability ring and local times connected to a rotating globe](docs/portfolio.jpg)
 
 [Mobile preview](docs/mobile.jpg) · [Project showcase](docs/work.jpg) · [Skills](docs/skills.jpg) · [Set up on Windows and Vercel](START-HERE.md) · [Verification and limitations](AUDIT.md)
 

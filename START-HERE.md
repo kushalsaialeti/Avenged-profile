@@ -68,8 +68,8 @@ Start with **Save draft**, review both preview sizes, then choose **Publish**. U
 
 | To change | Studio controls |
 | --- | --- |
-| Headline and availability | **Hero & buttons** edits the headline, introduction, status and links. Turning availability off here overrides every city. Availability means willingness to work across that region, independent of its current time. |
-| Hero interaction | **Globe settings** selects the initial view, rotation speed, paths, clocks and profile cards. **Theme** controls site motion and colours. |
+| Headline and availability | **Hero & buttons** edits the headline, introduction, status and links. The ring around the profile photo is green when available. Turning availability off makes the ring amber and overrides every city. Availability means willingness to work across that region, independent of its current time. |
+| Hero interaction | **Globe settings** controls rotation speed, paths, time labels and profile cards. The desktop layout keeps the globe under the introduction and reserves the right side for cards. **Show first on mobile** chooses which appears first on small screens. Turning the globe off also hides its time labels. **Theme** controls motion and colours. |
 | Time zones | **Globe cities** takes a city, region, latitude, longitude, availability and IANA zone such as `America/New_York`. Group cities under the same region name to create a selector. The first visible city in each region is the default. Reorder cities to change the defaults. |
 | Skill artwork | **Skills** edits each layer and its comma-separated technologies. In **Skill icons**, enter the matching technology name and a public image URL or a PNG from **Media library**. The same override appears on project technology lists. |
 | Live demos | **Projects** → **Live project URL** accepts the deployed site. Enable **Show live project link** and optionally set a custom label. Leave the URL empty for private projects. The case study is a separate action. |

@@ -13,9 +13,10 @@ function point(lat: number, lng: number): Vec {
   ];
 }
 const dots: Vec[] = [];
-for (const [lat, count, ...spans] of land) {
+// A coarser sample keeps individual land dots legible on the compact globe.
+for (const [lat, count, ...spans] of land.filter((_, i) => i % 2 === 0)) {
   for (let i = 0; i < spans.length; i += 2)
-    for (let k = spans[i]; k < spans[i + 1]; k++)
+    for (let k = spans[i]; k < spans[i + 1]; k += 2)
       dots.push(point(lat, ((k + 0.5) * 360) / count - 180));
 }
 const grid: Vec[][] = [];
@@ -45,7 +46,7 @@ export type GlobeHandle = {
 };
 export function mountGlobe(
   canvas: HTMLCanvasElement,
-  tag: HTMLElement,
+  scene: HTMLElement,
   cities: Row[],
   initial: number,
   settings: Row,
@@ -100,12 +101,56 @@ export function mountGlobe(
     cx = 290,
     cy = 286,
     r = 222;
+  // Only measure label positions when the layout changes. During rotation the
+  // active leader follows its city and the others terminate at the globe rim.
+  const paths = Array.from(
+    scene.querySelectorAll<SVGPathElement>(".zoneLeaders path"),
+  );
+  const pins = Array.from(scene.querySelectorAll<HTMLElement>(".goZone i"));
+  let leaders: ((x: number, y: number, z: number) => void)[] = [];
+  function alignLeaders() {
+    const bounds = scene.getBoundingClientRect();
+    const earth = canvas.getBoundingClientRect();
+    const scale = earth.width / size;
+    const centerX = earth.left - bounds.left + cx * scale;
+    const centerY = earth.top - bounds.top + cy * scale;
+    const radius = r * scale;
+    leaders = pins.map((pin, i) => {
+      const box = pin.getBoundingClientRect();
+      const endX = box.left + box.width / 2 - bounds.left;
+      const endY = box.top + box.height / 2 - bounds.top;
+      const side = endX < centerX ? -1 : 1;
+      const dy = Math.max(
+        -0.75 * radius,
+        Math.min(0.75 * radius, (endY - centerY) * 0.64),
+      );
+      const edgeX = centerX + side * Math.sqrt(radius * radius - dy * dy);
+      const edgeY = centerY + dy;
+      const elbow =
+        edgeX +
+        side * Math.min(Math.abs(endY - edgeY), Math.abs(endX - edgeX) * 0.6);
+      const line = `M${endX} ${endY}H${elbow}L${edgeX} ${edgeY}`;
+      let previous = "";
+      return (x: number, y: number, z: number) => {
+        const path =
+          index === i && z > 0
+            ? line + `L${centerX + scale * x} ${centerY + scale * y}`
+            : line;
+        if (previous === path) return;
+        paths[i].setAttribute("d", path);
+        previous = path;
+      };
+    });
+  }
   function resize() {
     const pixels = Math.min(
-      1400,
-      Math.round(canvas.clientWidth * Math.min(2.5, devicePixelRatio || 1)),
+      1000,
+      Math.round(
+        canvas.clientWidth * Math.max(2, Math.min(3, devicePixelRatio || 1)),
+      ),
     );
     if (!pixels) return;
+    alignLeaders();
     canvas.width = canvas.height = pixels;
     ctx!.setTransform(pixels / size, 0, 0, pixels / size, 0, 0);
     background = document.createElement("canvas");
@@ -136,7 +181,7 @@ export function mountGlobe(
     rim.addColorStop(0.3, accent);
     rim.addColorStop(0.88, "#c8735a33");
     rim.addColorStop(1, "#ffd3b26b");
-    g.lineWidth = 1.1;
+    g.lineWidth = 2;
     g.strokeStyle = rim;
     g.stroke();
     g.globalAlpha = 0.26;
@@ -172,7 +217,7 @@ export function mountGlobe(
     c.save();
     c.translate(cx, cy);
     c.strokeStyle = "rgba(255,209,173,.155)";
-    c.lineWidth = 0.7;
+    c.lineWidth = 1.3;
     c.beginPath();
     for (const line of grid) {
       let pen = false;
@@ -208,7 +253,7 @@ export function mountGlobe(
         ((x * 0.48 + y * 0.73) / r) * 0.5 +
         (((i * 107) % 23) / 23 - 0.5) * 0.19;
       const batch = batches[Math.min(7, Math.max(0, Math.floor(light * 7)))];
-      const radius = 0.46 + 0.78 * Math.sqrt(z);
+      const radius = 0.95 + 1.48 * Math.sqrt(z);
       batch.moveTo(x + radius, y);
       batch.arc(x, y, radius, 0, Math.PI * 2);
     }
@@ -253,43 +298,24 @@ export function mountGlobe(
         }
       });
       c.strokeStyle = j + 1 === index || !index ? "#ffe5c9cc" : accent + "99";
-      c.lineWidth = 1.3;
+      c.lineWidth = 2;
       c.stroke();
     });
     hit = [];
-    let tagged = false;
     locations.forEach((pt, i) => {
       const [x, y, z] = project(pt);
+      leaders[i]?.(x, y, z);
       if (z <= 0) return;
       hit.push({ x, y, i });
       const ink = active(i) ? "#78ffc6" : "#ffd794";
       const wave = live && canMove() ? (seconds * 0.7 + i * 0.25) % 1 : 0.35;
       c.globalAlpha = 0.44 * (1 - wave);
-      dot(x, y, 8 + wave * 17, ink);
+      dot(x, y, 14 + wave * 22, ink);
       c.globalAlpha = 1;
-      dot(x, y, 7, "#101216");
-      dot(x, y, 5, ink);
-      dot(x, y, 2.35, "#fff");
-      if (index !== i) return;
-      tagged = true;
-      const end = Math.max(-148, Math.min(148, x + 88));
-      const above = y > -90;
-      const ey = y + (above ? -77 : 77);
-      c.strokeStyle = ink;
-      c.lineWidth = 0.9;
-      c.beginPath();
-      c.moveTo(x, y);
-      c.lineTo(x, ey * 0.5 + y * 0.5);
-      c.lineTo(end, ey);
-      c.stroke();
-      tag.style.left = ((cx + end) / size) * 100 + "%";
-      tag.style.top = ((cy + ey) / size) * 100 + "%";
-      tag.style.transform = above
-        ? "translate(-50%,-100%)"
-        : "translate(-50%,0)";
-      tag.style.opacity = String(Math.min(1, z * 5));
+      dot(x, y, 13, "#101216");
+      dot(x, y, 10, ink);
+      dot(x, y, 4.5, "#fff");
     });
-    if (!tagged) tag.style.opacity = "0";
     c.restore();
   }
   function focus(i: number) {
@@ -373,7 +399,7 @@ export function mountGlobe(
           Math.hypot(
             ((e.clientX - b.left) / b.width) * size - cx - p.x,
             ((e.clientY - b.top) / b.height) * size - cy - p.y,
-          ) < 23,
+          ) < 34,
       );
       if (p) {
         select(p.i);
@@ -400,6 +426,8 @@ export function mountGlobe(
   reduced.addEventListener("change", wake);
   io.observe(canvas);
   ro.observe(canvas);
+  ro.observe(scene);
+  scene.querySelectorAll(".zoneNote").forEach((el) => ro.observe(el));
   resize();
   return {
     focus,

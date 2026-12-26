@@ -131,7 +131,17 @@ test("Public routes with no credentials, protected routes fail closed", async (t
       const html = text.split("<script>self.__next_f")[0];
       assert.match(html, /Middle East/);
       assert.match(html, /agentic frameworks/);
-      assert.match(html, /class="earth"/);
+      const hero = html.slice(
+        html.indexOf('id="hero"'),
+        html.indexOf('class="strip"'),
+      );
+      assert.match(hero, /class="earth"/);
+      assert.match(hero, /class="showcase"/);
+      assert.match(hero, /class="profileBadge"/);
+      assert.match(hero, /data-available="true"/);
+      assert.match(hero, /class="zoneLeaders"/);
+      assert.equal((hero.match(/class="zoneNote"/g) || []).length, 3);
+      assert.doesNotMatch(hero, /worldTimes|viewSwitch/);
       assert.equal((html.match(/class="liveLink"/g) || []).length, 3);
       assert.match(html, /fastapi.svg/);
       assert.match(html, /href="https:\/\/cartfinder.vercel.app\/"/);
@@ -368,6 +378,8 @@ test(
               content.settings.headline,
             );
             const changes = structuredClone(content);
+            changes.settings.available = "no";
+            changes.settings.mobileFirst = "Globe";
             changes.lists.projects[0].live = "no";
             changes.lists.projects[1].liveLabel = "Go shopping";
             changes.lists.zones[0].title = "City override";
@@ -384,13 +396,18 @@ test(
               preview.includes("City override") &&
                 preview.includes("Go shopping"),
             );
+            assert.match(preview, /data-available="false"/);
+            assert.match(
+              preview,
+              /class="availabilityMap".*class="heroScene"/s,
+            );
+            assert.doesNotMatch(preview, /class="online"/);
             assert.equal((preview.match(/class="liveLink"/g) || []).length, 2);
             assert.ok(
               !(await (await page("/")).text()).includes("City override"),
             );
             for (const key of [
               "showGlobe",
-              "showClocks",
               "showIcons",
               "showLive",
               "showLab",
@@ -409,10 +426,11 @@ test(
             );
             const home = await (await page("/")).text();
             assert.ok(
-              !/class="(earth|techMark|liveLink|stackScene|worldTimes|shortcut)"/.test(
+              !/class="(earth|techMark|liveLink|stackScene|availabilityMap|zoneNote|shortcut)"/.test(
                 home,
               ),
             );
+            assert.match(home, /class="showcase"/);
             assert.ok(!home.includes("<footer"));
             assert.equal((await page("/lab")).status, 404);
             assert.equal((await page("/services")).status, 404);

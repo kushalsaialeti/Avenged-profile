@@ -207,8 +207,8 @@ const titles: Row = {
   brandIcon: "Navbar logo",
   zone: "IANA time zone",
   region: "Region",
-  heroView: "Default hero view",
-  zoneLabel: "Availability heading",
+  mobileFirst: "Show first on mobile",
+  zoneLabel: "Globe accessibility label",
   spinSpeed: "Rotation speed",
   primaryURL: "Main button link",
   secondaryURL: "Work button link",
@@ -306,7 +306,7 @@ const hints: Row = {
 const choices: Record<string, string[]> = {
   glyph: [...skillSymbols],
   font: ["Syne", "Space Grotesk", "Inter", "Instrument Serif"],
-  heroView: ["Globe", "Cards"],
+  mobileFirst: ["Cards", "Globe"],
   spinSpeed: ["Slow", "Normal", "Fast"],
   theme: ["Midnight Forge", "Paper and Ink", "Signal"],
   type: ["Client", "Personal project", "Product", "Experiment", "Research"],
@@ -928,7 +928,7 @@ export default function Studio({ initial }: { initial: Initial }) {
         logos:
           "Built-in icons appear automatically. Add a technology here to use your own image everywhere its name appears.",
         "Globe settings":
-          "Set the initial view and motion. Availability in Hero & buttons takes priority over individual cities.",
+          "The cards and globe appear together. Choose their mobile order, rotation and labels here. Turning the globe off also hides its clocks. Hero availability overrides each city.",
         "Site features":
           "Control features across the public site. A disabled page also disappears from navigation and search.",
         "Page copy":

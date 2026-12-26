@@ -222,17 +222,22 @@ function Hero({ data }: { data: Content }) {
   return (
     <section id="hero" className="hero wrap">
       <div className="heroCopy">
-        <div className="eyebrow availability arrive">
-          {s.showPortrait !== "no" && (
-            <SiteImage
-              className="profileBadge"
-              width={48}
-              height={48}
-              alt={s.name}
-              src={safeLink(s.portrait) || "/kushal.jpeg"}
-            />
-          )}
-          <i className={s.available === "yes" ? "on" : ""} />
+        <div
+          className="eyebrow availability arrive"
+          data-available={s.available === "yes"}
+        >
+          <span className="availabilityPhoto">
+            {s.showPortrait !== "no" && (
+              <SiteImage
+                className="profileBadge"
+                width={48}
+                height={48}
+                alt={s.name}
+                src={safeLink(s.portrait) || "/kushal.jpeg"}
+              />
+            )}
+            <i className={s.available === "yes" ? "on" : ""} />
+          </span>
           {s.available === "yes" ? s.availability : s.unavailable}
         </div>
         <h1>

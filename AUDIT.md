@@ -5,9 +5,9 @@
 | Area | Result |
 | --- | --- |
 | Runtime | The production build contains file-based App Router pages, dynamic project and article pages, and Node route handlers. The previous Vinext, Workers, D1 and R2 setup is no longer required. |
-| Public site | Checked the hero and clocks in Chromium from 320 to 1440 CSS pixels, including narrow layouts and reduced motion. No horizontal overflow was observed in the tested layouts. Detail pages, contact and studio login were checked at 360 pixels and desktop width. |
+| Public site | Checked 16 hero layouts in Chromium from 320 to 1536 CSS pixels. The availability photo and card deck stayed clear of the globe. Lines met their time labels with no horizontal overflow. Detail pages, contact and studio login were checked at 360 pixels and desktop width. |
 | Navigation | Fixed a scroll offset that accumulated on repeated section visits. Tested mobile navigation, project search, case study navigation and repeated desktop clicks and keyboard jumps. |
-| Availability | Tested globe rotation, pause, drag, arrow keys, selection of Los Angeles, reduced motion and switching to the interactive profile cards. |
+| Availability | Checked the green profile ring, simultaneous profile and globe rendering, rotation, pause, drag, arrow keys, selection of Los Angeles and Doha, reduced motion and cycling through cards. The tests cover unavailable status, mobile order and hiding the globe with its labels. |
 | Showcase | Checked skill icons on layer selection. The configured Blush & Bae, IntentCart and MakeAWish demo URLs responded with HTTP 200 at review time. |
 | Studio controls | Tested an invalid zone, a changed city and marker, a custom skill icon, a live button label and a disabled Lab page through draft preview and publishing. Regression tests also cover older backups and disabled features. |
 | Identity | Tested incorrect passwords, the code request cooldown, challenge binding, single use, expiry, the five-attempt limit and the required second step. The six-digit code is verified against a keyed digest. |
