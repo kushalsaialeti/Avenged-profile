@@ -1,4 +1,5 @@
-import { auth, studio } from "@/lib/server";
+import { auth } from "@/lib/admin";
+import { studio } from "@/lib/server";
 import Login from "./Login";
 import Studio from "./Studio";
 export const dynamic = "force-dynamic";

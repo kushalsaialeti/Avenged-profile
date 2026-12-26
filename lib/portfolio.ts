@@ -84,13 +84,13 @@ export const seed: Content = {
     available: "yes",
     availability: "Available for new projects",
     unavailable: "Booking future projects",
-    headline: "I build custom\nsystems and",
-    highlight: "agentic AI\ninfrastructure.",
+    headline: "I build web apps",
+    highlight: "and AI search.",
     intro:
-      "I’m Kushal, a full-stack developer in India. I tailor dashboards, APIs and AI agents to your team’s workflows, data and tools.",
-    primary: "Discuss a project",
+      "I’m Kushal Aleti, a full-stack developer in India. I built a stock tracker for Blush & Bae and a search engine that understands “under ₹1,500, no florals” across 74,128 products.",
+    primary: "Let’s talk",
     navContact: "Let’s talk",
-    secondary: "View client work",
+    secondary: "View Blush & Bae",
     reply: "",
     highlights:
       "Next.js\nReact\nTypeScript\nNode.js\nPostgreSQL\nPython\nTailwind CSS\nSupabase",
@@ -98,9 +98,9 @@ export const seed: Content = {
     contactTitle: "Got an idea?\nLet’s build it.",
     contactText:
       "Describe the workflow you want to improve and the tools you already use. I’ll reply with a suggested first version, a timeline and a quote.",
-    seoTitle: "Kushal Aleti — Custom systems & agentic AI infrastructure",
+    seoTitle: "Kushal Aleti — Full-stack developer · Web apps & AI search",
     description:
-      "Custom software systems and agentic AI infrastructure tailored to your requirements. Explore my client work, AI search projects and voice agent experiments.",
+      "See how Kushal Aleti built a shop’s inventory system and designed search for 74,128 products. Available for work across India, the United States and the Middle East.",
     theme: "Midnight Forge",
     font: "Syne",
     accent: "#ff6b2c",
@@ -138,7 +138,7 @@ export const seed: Content = {
         title:
           (
             {
-              work: "Client work & side projects.",
+              work: "What I’ve built.",
               services: "What I can build for you.",
               process: "How we’ll work together.",
               skills: "Tools behind the work.",
@@ -156,7 +156,7 @@ export const seed: Content = {
         status: "Storefront live",
         featured: "yes",
         summary:
-          "A custom inventory system that lets the owner update products and track stock by colour and style.",
+          "When pink sells out, blue stays on sale. The owner can track stock by colour and style from one dashboard.",
         image: "/blush.webp",
         alt: "Blush & Bae gift box with a satin bow and pearl charm",
         role: "Requirements, design, frontend and backend",
@@ -169,6 +169,27 @@ export const seed: Content = {
         result:
           "The storefront is deployed. The owner can manage the catalogue through a dedicated interface. Online checkout is still in testing.",
         link: "https://blushandbaein.vercel.app/",
+      },
+      {
+        title: "IntentCart",
+        slug: "intentcart",
+        status: "74,128 products indexed",
+        featured: "yes",
+        type: "Personal project",
+        summary:
+          "A shopper asks for “no florals.” IntentCart filters out floral prints and checks the budget before ranking matches.",
+        role: "Full-stack development and retrieval design",
+        stack: "Python, FastAPI, React, FAISS, SQLite",
+        timeline: "V2 in development",
+        problem:
+          "“A simple summer wedding kurta under ₹1,500, no florals.” A keyword search can match floral prints even when a shopper explicitly asks to avoid them.",
+        steps:
+          "Turn the request into structured preferences, including exclusions and price limits.\nRetrieve candidates using product embeddings and a FAISS index.\nApply hard filters before ranking the remaining options and explaining each match.",
+        result:
+          "The second iteration works with a local index of 74,128 product vectors. I’m exploring how to combine it with verified web results.",
+        metrics: "74,128 product vectors\n50 initial local candidates",
+        link: "https://cartfinder.vercel.app/",
+        repo: "https://github.com/kushalsaialeti/Intentcart",
       },
       {
         title: "MakeAWish",
@@ -189,26 +210,6 @@ export const seed: Content = {
         result:
           "A sender can put a celebration together and share it through a single link. The recipient can open it on a phone without a design tool.",
         link: "https://makeawishh.vercel.app/",
-      },
-      {
-        title: "IntentCart",
-        slug: "intentcart",
-        featured: "yes",
-        type: "Personal project",
-        summary:
-          "AI search that checks a shopper’s budget and exclusions before ranking products from 74,128 entries.",
-        role: "Full-stack development and retrieval design",
-        stack: "Python, FastAPI, React, FAISS, SQLite",
-        timeline: "V2 in development",
-        problem:
-          "“A simple summer wedding kurta under ₹1,500, no florals.” A keyword search can match floral prints even when a shopper explicitly asks to avoid them.",
-        steps:
-          "Turn the request into structured preferences, including exclusions and price limits.\nRetrieve candidates using product embeddings and a FAISS index.\nApply hard filters before ranking the remaining options and explaining each match.",
-        result:
-          "The second iteration works with a local index of 74,128 product vectors. I’m exploring how to combine it with verified web results.",
-        metrics: "74,128 product vectors\n50 initial local candidates",
-        link: "https://cartfinder.vercel.app/",
-        repo: "https://github.com/kushalsaialeti/Intentcart",
       },
       {
         title: "Sushifyyyy",
@@ -427,4 +428,45 @@ export function publicContent(data: Content): Content {
 }
 export function safeLink(url: string = "") {
   return /^(https?:\/\/|\/(?![\/\\])|#)/i.test(url.trim()) ? url.trim() : "";
+}
+
+// Shared by backup import and the authenticated save route. Reject malformed
+// records before the rendering code can use them as strings or URL paths.
+export function validContent(value: unknown): value is Content {
+  const isRecord = (obj: unknown): obj is Record<string, unknown> =>
+    !!obj && typeof obj === "object" && !Array.isArray(obj);
+  const row = (obj: unknown): obj is Row =>
+    isRecord(obj) &&
+    Object.values(obj).every((v) => typeof v === "string" && v.length <= 60000);
+  if (!isRecord(value) || !row(value.settings) || !isRecord(value.lists))
+    return false;
+  const { settings, lists } = value;
+  if (
+    !["name", "brand", "headline", "primary", "secondary"].every((k) =>
+      settings[k]?.trim(),
+    )
+  )
+    return false;
+  if (Object.keys(lists).length !== Object.keys(seed.lists).length)
+    return false;
+  return Object.keys(seed.lists).every((k) => {
+    const records = lists[k];
+    if (!Array.isArray(records) || records.length > 600) return false;
+    const ids = new Set<string>(),
+      slugs = new Set<string>();
+    return records.every((r) => {
+      if (!row(r) || !r.id || ids.has(r.id)) return false;
+      ids.add(r.id);
+      if (r.deleted) return true;
+      if (k === "sections") return Object.hasOwn(sectionNames, r.kind);
+      if (!r.title?.trim()) return false;
+      if (k === "navigation") return !!safeLink(r.link);
+      if (k === "projects" || k === "posts") {
+        if (!r.slug || r.slug !== slugify(r.slug) || slugs.has(r.slug))
+          return false;
+        slugs.add(r.slug);
+      }
+      return true;
+    });
+  });
 }

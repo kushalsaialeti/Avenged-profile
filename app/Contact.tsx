@@ -42,10 +42,12 @@ export function Direct({ s }: { s: Row }) {
 }
 export default function Contact({
   data,
+  connected,
   standalone = false,
   initial = "",
 }: {
   data: Content;
+  connected: boolean;
   standalone?: boolean;
   initial?: string;
 }) {
@@ -145,7 +147,20 @@ export default function Contact({
         {s.reply && <div className="smalltime">{s.reply}</div>}
         <Direct s={s} />
       </aside>
-      {done ? (
+      {!connected ? (
+        <div className="success">
+          <h2>Let’s connect.</h2>
+          <p>
+            Send me a short description of your project, your timeline and how I
+            can reach you.
+          </p>
+          {safeLink(s.linkedin) && (
+            <SiteLink className="btn" href={s.linkedin}>
+              Message me on LinkedIn
+            </SiteLink>
+          )}
+        </div>
+      ) : done ? (
         <div className="success" role="status">
           <Check size={36} />
           <h2>Message received.</h2>

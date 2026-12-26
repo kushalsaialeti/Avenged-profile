@@ -90,3 +90,40 @@
   color: #c0c0cc;
   justify-self: center;
 }
+.ownerGate .remember {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.remember input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #ff7335;
+  margin: 0;
+  padding: 0;
+}
+.ownerGate .policy,
+.ownerGate .codeEntry p {
+  font:
+    13px/1.55 Inter,
+    sans-serif;
+  color: #b5b5bc;
+}
+.ownerGate .codeEntry {
+  display: grid;
+  min-width: 0;
+  margin-top: 10px;
+}
+.ownerGate #code {
+  font:
+    600 24px Mono,
+    monospace;
+  letter-spacing: 0.25em;
+  text-align: center;
+}
+.ownerGate .again {
+  margin-top: 16px;
+  font-size: 13px;
+  color: #ffa278;
+}

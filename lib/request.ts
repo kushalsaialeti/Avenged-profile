@@ -26,7 +26,11 @@ export async function request<T = { ok: boolean }>(
 }
 export function track(action: string, value = 0, path = location.pathname) {
   try {
-    if (location.search.includes("preview=1") || navigator.doNotTrack === "1")
+    if (
+      !document.querySelector('.site[data-connected="true"]') ||
+      location.search.includes("preview=1") ||
+      navigator.doNotTrack === "1"
+    )
       return;
     const session =
       sessionStorage.ksession ||

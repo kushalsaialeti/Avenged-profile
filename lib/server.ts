@@ -1,31 +1,35 @@
+import "server-only";
+import { cache } from "react";
 import type { Version, Asset } from "@/app/admin/Studio";
-import { env } from "cloudflare:workers";
-export { auth } from "./admin";
 import { type Content, seed } from "./portfolio";
-export const db = () => env.DB!;
-export async function current(draft = false) {
-  const row = await db()
-    .prepare(
-      "SELECT * FROM versions " +
-        (draft ? "" : "WHERE kind='publish' ") +
-        "ORDER BY id DESC LIMIT 1",
-    )
-    .first<{ body: string; id: number; kind: string }>();
+import { connect } from "./connection.mjs";
+const shared = globalThis as typeof globalThis & {
+  portfolioDb?: ReturnType<typeof connect>;
+};
+export const db = () =>
+  (shared.portfolioDb ??= connect(process.env.DATABASE_URL));
+export const current = cache(async (draft = false) => {
+  if (!process.env.DATABASE_URL)
+    return { content: seed, id: 0, kind: "publish" };
+  const sql = db();
+  const [row] = await sql<{ id: number; body: Content; kind: string }[]>`
+    select id,body,kind from portfolio.versions where ${draft} or kind='publish' order by id desc limit 1`;
   return {
-    content: row ? (JSON.parse(row.body) as Content) : seed,
-    id: row?.id || 0,
-    kind: row?.kind || "publish",
+    content: row?.body ?? seed,
+    id: row?.id ?? 0,
+    kind: row?.kind ?? "publish",
   };
-}
+});
 export async function studio() {
+  const sql = db();
   const [ver, history, media] = await Promise.all([
     current(true),
-    db()
-      .prepare(
-        "SELECT id,created,note,kind FROM versions ORDER BY id DESC LIMIT 30",
-      )
-      .all<Version>(),
-    db().prepare("SELECT * FROM media ORDER BY created DESC").all<Asset>(),
+    sql<
+      Version[]
+    >`select id,created::float8,kind,note from portfolio.versions order by id desc limit 30`,
+    sql<
+      Asset[]
+    >`select id,created::float8,name,type,size from portfolio.media order by created desc`,
   ]);
-  return { ...ver, history: history.results, media: media.results };
+  return { ...ver, history, media };
 }

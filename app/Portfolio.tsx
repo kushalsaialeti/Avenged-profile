@@ -1,4 +1,5 @@
 "use client";
+import { SiteImage } from "@/app/SiteImage";
 import { SiteLink, DraftPreview } from "./SiteLink";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
@@ -22,6 +23,7 @@ import {
 } from "@/lib/portfolio";
 import { track } from "@/lib/request";
 import { ProjectGraphic } from "./ProjectGraphic";
+import WorkHours from "./WorkHours";
 import { Portrait } from "./Portrait";
 import "./showcase.css";
 import SkillStack from "./SkillStack";
@@ -31,7 +33,13 @@ import Contact, { Direct } from "./Contact";
 function Brand({ s }: { s: Row }) {
   return (
     <SiteLink className="brand" href="/">
-      <img className="brandMark" src="/favicon.svg" alt="" />
+      <SiteImage
+        width={56}
+        height={40}
+        className="brandMark"
+        src="/favicon.svg"
+        alt=""
+      />
       {s.brand}
     </SiteLink>
   );
@@ -231,11 +239,12 @@ function Hero({ data }: { data: Content }) {
             onClick={() => client && track("project", 0, destination)}
           >
             {client && safeLink(client.image) && (
-              <img src={client.image} alt="" />
+              <SiteImage width={32} height={32} src={client.image} alt="" />
             )}
             {client ? s.secondary : "Explore work"}
           </SiteLink>
         </div>
+        {s.available === "yes" && <WorkHours />}
         {s.reply && <div className="reply">{s.reply}</div>}
       </div>
       <Portrait
@@ -298,7 +307,12 @@ function Cover({ r }: { r: Row }) {
       onMouseLeave={() => set(false)}
     >
       {src ? (
-        <img src={src} loading="lazy" alt={r.alt || r.title} />
+        <SiteImage
+          src={src}
+          sizes="(max-width: 780px) 90vw, 44vw"
+          loading="lazy"
+          alt={r.alt || r.title}
+        />
       ) : (
         <div className="graphic">
           <ProjectGraphic slug={r.slug} />
@@ -552,7 +566,13 @@ function Home({ data }: { data: Content }) {
                 {items.map((t) => (
                   <article className="offer" key={t.id}>
                     {safeLink(t.image) && (
-                      <img className="avatar" src={t.image} alt="" />
+                      <SiteImage
+                        width={60}
+                        height={60}
+                        className="avatar"
+                        src={t.image}
+                        alt=""
+                      />
                     )}
                     <p>“{t.summary}”</p>
                     <strong>{t.title}</strong>
@@ -569,7 +589,7 @@ function Home({ data }: { data: Content }) {
             {k === "blog" && <Posts items={items.slice(0, 3)} />}
             {k === "about" && (
               <div className="aboutSplit">
-                <img
+                <SiteImage
                   src={safeLink(s.portrait) || "/kushal.jpeg"}
                   loading="lazy"
                   alt={s.name}
@@ -588,7 +608,7 @@ function Home({ data }: { data: Content }) {
               </div>
             )}
             {k === "custom" && safeLink(r.image) && (
-              <img className="customImage" src={r.image} alt={r.title} />
+              <SiteImage className="customImage" src={r.image} alt={r.title} />
             )}
             {r.button && safeLink(r.link) && (
               <SiteLink className="btn outline" href={r.link}>
@@ -660,7 +680,7 @@ function Story({ r, projects }: { r: Row; projects: Row[] }) {
       {lines(r.gallery).map(
         (v) =>
           safeLink(v) && (
-            <img
+            <SiteImage
               className="customImage"
               key={v}
               src={v}
@@ -719,7 +739,7 @@ function Article({ r }: { r: Row }) {
       <h1>{r.title}</h1>
       <p className="deck">{r.summary}</p>
       {safeLink(r.image) && (
-        <img src={r.image} alt="" className="customImage" />
+        <SiteImage src={r.image} alt="" className="customImage" />
       )}
       {lines(r.body).map((v, i) =>
         v.startsWith("## ") ? (
@@ -783,7 +803,10 @@ function About({ data, resume }: { data: Content; resume: boolean }) {
       ) : (
         <>
           <div className="aboutSplit">
-            <img src={safeLink(s.portrait) || "/kushal.jpeg"} alt={s.name} />
+            <SiteImage
+              src={safeLink(s.portrait) || "/kushal.jpeg"}
+              alt={s.name}
+            />
             <div>
               <p>{s.bio}</p>
               <p className="bodytext">{s.story}</p>
@@ -893,11 +916,13 @@ export default function Portfolio({
   data,
   path,
   preview,
+  connected,
   initial,
 }: {
   data: Content;
   path: string;
   preview: boolean;
+  connected: boolean;
   initial: string;
 }) {
   const { settings: s, lists: l } = data;
@@ -1023,10 +1048,14 @@ export default function Portfolio({
       <div
         className={"site " + theme + (s.motion !== "yes" ? " still" : "")}
         style={style}
+        data-connected={connected}
       >
         {preview && <div className="previewBanner">Draft preview</div>}
+        <a href="#main" className="skipContent">
+          Skip to content
+        </a>
         <Nav data={data} path={path} />
-        <main>
+        <main id="main" tabIndex={-1}>
           {!key && <Home data={data} />}
           {key === "work" &&
             (slug ? (
@@ -1051,7 +1080,7 @@ export default function Portfolio({
                 {s.serviceLine || "I’ll handle the rest."}
               </h1>
               <Services data={data} full />
-              <Contact data={data} />
+              <Contact connected={connected} data={data} />
               <div className="faq">
                 <h2>Common questions.</h2>
                 {l.faq.map((r) => (
@@ -1068,7 +1097,13 @@ export default function Portfolio({
           )}
           {key === "contact" && (
             <div className="wrap innerPage">
-              <Contact key={initial} initial={initial} data={data} standalone />
+              <Contact
+                connected={connected}
+                key={initial}
+                initial={initial}
+                data={data}
+                standalone
+              />
             </div>
           )}
           {key === "blog" &&

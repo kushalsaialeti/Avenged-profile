@@ -1,4 +1,6 @@
 "use client";
+import { SiteImage } from "@/app/SiteImage";
+import { getImageProps } from "next/image";
 import { SiteLink } from "./SiteLink";
 import {
   useState,
@@ -11,6 +13,12 @@ import { Hand } from "lucide-react";
 import { safeLink, type Row } from "@/lib/portfolio";
 import { track } from "@/lib/request";
 
+const portrait = getImageProps({
+  src: "/kushal.jpeg",
+  width: 960,
+  height: 1440,
+  alt: "",
+}).props;
 function Profile({ s }: { s: Row }) {
   const src = safeLink(s.portrait) || "/kushal.jpeg";
   return (
@@ -29,11 +37,17 @@ function Profile({ s }: { s: Row }) {
             </clipPath>
           </defs>
           <g transform="translate(-222 -120)" clipPath="url(#portraitMask)">
-            <image href={src} width="1365" height="2048" />
+            <image
+              href={
+                portrait.srcSet?.split(",")[0].split(" ")[0] || portrait.src
+              }
+              width="1365"
+              height="2048"
+            />
           </g>
         </svg>
       ) : (
-        <img className="customPortrait" src={src} alt={s.name} />
+        <SiteImage className="customPortrait" src={src} alt={s.name} />
       )}
       <div className="passCaption">
         <div>
@@ -215,7 +229,8 @@ export function Portrait({ s, projects }: { s: Row; projects: Row[] }) {
                   ) : (
                     <div className={"projectArt projectNo" + i + " " + c.slug}>
                       {safeLink(c.image) ? (
-                        <img
+                        <SiteImage
+                          sizes="(max-width:780px) 65vw, 30vw"
                           src={c.image}
                           alt={c.alt || c.title}
                           draggable={false}

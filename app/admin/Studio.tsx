@@ -1,4 +1,5 @@
 "use client";
+import { SiteImage } from "@/app/SiteImage";
 import { useState, useEffect, useRef } from "react";
 import {
   LogOut,
@@ -43,6 +44,7 @@ import {
   labels,
   sectionNames,
   settingFields,
+  validContent,
   slugify,
   safeLink,
   type Content,
@@ -288,6 +290,7 @@ export default function Studio({ initial }: { initial: Initial }) {
   const [lead, read] = useState(""),
     [changed, record] = useState<string[]>([]);
   const drag = useRef(""),
+    backup = useRef<HTMLInputElement>(null),
     file = useRef<HTMLInputElement>(null);
   const { settings: s, lists: l } = data;
   const rows = l[page]?.filter((r) => !r.deleted) || [];
@@ -332,7 +335,22 @@ export default function Studio({ initial }: { initial: Initial }) {
     }
   }
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 60000);
+    async function checkSession() {
+      if (document.hidden) return;
+      const res = await fetch("/api/session", { cache: "no-store" }).catch(
+        () => null,
+      );
+      if (active && res?.status === 403) {
+        mark(false);
+        window.setTimeout(() => location.replace("/admin"), 0);
+      }
+    }
+    const timer = window.setInterval(() => {
+      setNow(Date.now());
+      void checkSession();
+    }, 60000);
+    document.addEventListener("visibilitychange", checkSession);
+    window.addEventListener("pageshow", checkSession);
     let active = true;
     request<Stats>("stats")
       .then((data) => {
@@ -344,6 +362,8 @@ export default function Studio({ initial }: { initial: Initial }) {
     return () => {
       active = false;
       clearInterval(timer);
+      document.removeEventListener("visibilitychange", checkSession);
+      window.removeEventListener("pageshow", checkSession);
     };
   }, []);
   useEffect(() => {
@@ -480,10 +500,29 @@ export default function Studio({ initial }: { initial: Initial }) {
       return notify("Please select a file smaller than 12 MB.");
     working(true);
     try {
-      const asset = await request<Asset>(
-        "upload?name=" + encodeURIComponent(f.name),
-        f,
-      );
+      const signed = await request<{
+        endpoint: string;
+        fields: Record<string, string>;
+        ticket: Record<string, unknown>;
+      }>("upload", {
+        name: f.name.slice(0, 150),
+        size: f.size,
+        type: f.type,
+      });
+      const form = new FormData();
+      for (const [key, value] of Object.entries(signed.fields))
+        form.append(key, value);
+      form.append("file", f);
+      const upload = await fetch(signed.endpoint, {
+        method: "POST",
+        body: form,
+        credentials: "omit",
+      });
+      if (!upload.ok)
+        throw new Error(
+          "Cloudinary could not accept this file. Check the format and try again.",
+        );
+      const asset = await request<Asset>("upload/complete", signed.ticket);
       assets((old) => [asset, ...old]);
       cb?.(urlOf(asset));
       notify("Uploaded to Media library.");
@@ -621,7 +660,7 @@ export default function Studio({ initial }: { initial: Initial }) {
         {mediaField && (
           <div className="assetPick">
             {["portrait", "image"].includes(k) && safeLink(value) && (
-              <img src={value} alt="Current" />
+              <SiteImage width={66} height={48} src={value} alt="Current" />
             )}
             <label className="control">
               <Upload size={15} />
@@ -671,6 +710,28 @@ export default function Studio({ initial }: { initial: Initial }) {
         )}
       </div>
     );
+  }
+  async function importData(file: File) {
+    if (file.size > 950000)
+      return notify("Choose a content export smaller than 950 KB.");
+    try {
+      const parsed: unknown = JSON.parse(await file.text());
+      if (!validContent(parsed))
+        return notify("Choose a valid portfolio-content.json export.");
+      if (
+        !confirm(
+          "Load this backup in the editor? This replaces unsaved edits. Published content will stay unchanged.",
+        )
+      )
+        return;
+      change({ settings: parsed.settings, lists: parsed.lists });
+      record(["Imported backup"]);
+      notify(
+        "Backup loaded. Review the hero and reattach any old media before publishing.",
+      );
+    } catch {
+      notify("Could not read the content export.");
+    }
   }
   function exportData() {
     const url = URL.createObjectURL(
@@ -1011,7 +1072,9 @@ export default function Studio({ initial }: { initial: Initial }) {
                   }}
                 >
                   <GripVertical size={18} />
-                  {safeLink(r.image) && <img src={r.image} alt="" />}
+                  {safeLink(r.image) && (
+                    <SiteImage width={66} height={48} src={r.image} alt="" />
+                  )}
                   <div className="recordName">
                     <strong>{r.title}</strong>
                     <small>
@@ -1140,6 +1203,30 @@ export default function Studio({ initial }: { initial: Initial }) {
           )}
           {page === "versions" && (
             <div className="panel">
+              <div className="line">
+                <div>
+                  <strong>Restore a content backup</strong>
+                  <small>
+                    Load a studio JSON export. Reattach any files from the
+                    previous host before publishing.
+                  </small>
+                </div>
+                <button type="button" onClick={() => backup.current?.click()}>
+                  <Upload size={16} />
+                  Load backup
+                </button>
+                <input
+                  hidden
+                  type="file"
+                  accept=".json,application/json"
+                  ref={backup}
+                  onChange={(e) => {
+                    const picked = e.target.files?.[0];
+                    if (picked) void importData(picked);
+                    e.target.value = "";
+                  }}
+                />
+              </div>
               {history.map((h) => (
                 <div className="line" key={h.id}>
                   <div>
@@ -1166,7 +1253,7 @@ export default function Studio({ initial }: { initial: Initial }) {
               {media.map((a) => (
                 <div className="panel" key={a.id}>
                   {a.type.startsWith("image") ? (
-                    <img src={urlOf(a)} alt={a.name} />
+                    <SiteImage src={urlOf(a)} alt={a.name} />
                   ) : (
                     <FileText size={32} />
                   )}
@@ -1229,7 +1316,10 @@ export default function Studio({ initial }: { initial: Initial }) {
                       <strong>
                         {t.name} · {t.topic}
                       </strong>
-                      <small>{stamp(t.created)}</small>
+                      <small>
+                        {stamp(t.created)}
+                        {t.notified ? "" : " · Email alert failed"}
+                      </small>
                     </span>
                     <em>{t.status}</em>
                     {lead === t.id ? (

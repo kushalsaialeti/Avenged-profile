@@ -1,51 +1,66 @@
-# Kushal Aleti portfolio
+# Kushal Aleti · Portfolio
 
-[Start here on Windows](START-HERE.md) · [Review and test results](AUDIT.md)
+A full-stack portfolio built with the Next.js App Router. The opening screen introduces my work through two problems I’ve solved, tracking stock by colour for Blush & Bae and filtering a catalogue of 74,128 products for IntentCart. Visitors can explore project decisions, read engineering notes and send a project brief.
 
-This portfolio uses Vinext, React, TypeScript, Cloudflare D1 and R2. The main visitor pages are server-rendered. Client-side motion uses GSAP, ScrollTrigger, Lenis and a separate Three.js module with a Canvas 2D projection fallback.
+![Portfolio homepage with an interactive portrait, project links and three regional clocks](docs/portfolio.jpg)
 
-## Run locally
+[Mobile preview](docs/mobile.jpg) · [Set up on Windows and Vercel](START-HERE.md) · [Verification and limitations](AUDIT.md)
 
-Use Node.js 22.19+ and npm. The setup command prompts for your email and generates a password. Save it when shown. Keep the server on loopback.
+## Local preview
+
+Use Node.js 22.19 or later. Development was tested on Node 24.
 
 ```sh
 npm ci
-npm run admin:setup
 npm run dev
 ```
 
-Visit [the homepage](http://127.0.0.1:5173/), [Skills](http://127.0.0.1:5173/#skills) or [Studio](http://127.0.0.1:5173/admin). The public pages work without admin setup. The admin area stays locked until configured. Select any circuit board or use the named controls for each skill. The Up and Down arrows move between controls. System reduced motion and the studio motion setting disable the scroll effects.
+Open [localhost:3000](http://localhost:3000). On Windows PowerShell, use `npm.cmd` if script execution is disabled. With no database URL the site renders its bundled content, offers a LinkedIn contact link and skips analytics. Set up the services before using the studio.
 
-## Manage content
+## Architecture
 
-Open /admin as the site owner. Use Hero & buttons for availability and homepage copy, Identity & links for your portrait, profile and links, and Services & prices for optional numeric INR and USD starting rates. If both prices are blank the visitor sees a quote request. Review delivery and response commitments before enabling public access.
+| Area | Implementation |
+| --- | --- |
+| Pages | Next.js 16, React 19, TypeScript. File-based routes under `app` with shared server rendering in `app/PublicPage.tsx`. |
+| Visual design | Custom CSS, local fonts, Lucide icons and Next Image for bundled artwork. |
+| Motion | GSAP, ScrollTrigger, Lenis, CSS 3D transforms and Three.js for the portrait effect. The site respects reduced motion. |
+| Availability | Browser Intl clocks for Kolkata, New York and Dubai. US and Middle East cities are selectable. Clocks indicate local time, without implying live online status. |
+| Server | Node.js route handlers under `app/api` with Zod validation and private, uncached responses. |
+| Database | Supabase PostgreSQL via Postgres.js. The private `portfolio` schema has row-level security and no public client access. |
+| Owner login | A custom email and password check followed by a single-use code emailed via Resend. PostgreSQL stores the challenge and active session digests. |
+| Enquiries | Stored in PostgreSQL before Resend sends a notification. The visitor is the reply-to address. |
+| Media | Signed uploads from the studio directly to Cloudinary. The server verifies the asset through Cloudinary before storing its metadata and CDN link. Bundled demo files are in `public`. |
+| Source and hosting | GitHub and a standard Next.js deployment on Vercel or another Node host. No Cloudflare runtime bindings are required. |
 
-Select an item, edit it and use Apply changes. Save draft writes all current edits to the database. Preview saves pending edits first and opens an owner-only mobile or desktop preview. Publish updates the content for the current site audience. A draft remains separate from the last published version. History can load previous versions for review before republishing. A stale editor will receive a conflict instead of overwriting a newer revision.
+## Project map
 
-Homepage sections can be reordered, hidden and restored. New custom sections support a title, label, description, image and link. Project and article slugs are stable URLs. Remember to update any links to a removed or renamed project. Public media uploads accept JPG, PNG, WebP, AVIF, GIF, WebM, MP4 or PDF up to 12 MB. Files can be viewed by anyone with site access and the asset URL. Upload only media intended for visitors. Deleting media is permanent and can affect older versions. The content export includes links, not binary media or the leads database.
+- `app/page.tsx`, `app/work/[slug]/page.tsx` and `app/blog/[slug]/page.tsx` are the home and detail routes. About, work, services, contact, résumé, blog, lab and uses have their own pages.
+- `app/Portfolio.tsx`, `app/Portrait.tsx`, `app/WorkHours.tsx` and `app/SkillStack.tsx` control the visitor experience.
+- `app/globals.css`, `app/showcase.css` and `app/skills.css` contain the public styles.
+- `lib/portfolio.ts` contains starting content. After the first publish the database takes precedence.
+- `app/admin` holds sign-in, the editor, mobile preview, publishing, revision history, analytics, media and enquiries.
+- `lib/admin.ts`, `lib/mail.ts`, `lib/media.ts`, `lib/http.ts` and `lib/server.ts` hold server logic.
+- `supabase/migrations` defines the database. `scripts` contains setup commands.
 
-The original photograph is displayed through a fitted SVG mask in the hero. Newly uploaded photos use a circular frame. Set the photo field to /kushal.jpeg to restore the fitted original. The project covers are illustrations, replaceable in Projects.
+## API paths
 
-## Leads
+| Path under /api | Method | Purpose |
+| --- | --- | --- |
+| login, verify, logout | POST | Start a challenge, verify it, end the current session |
+| session, studio, stats, revision/[id] | GET | Check access and read owner data |
+| save, lead | POST | Save or publish a version and update enquiries |
+| upload, upload/complete, remove | POST | Sign, confirm and delete media |
+| media/[id] | GET | Redirect a public file to the Cloudinary CDN |
+| contact, track | POST | Receive enquiries and record first-party visit events |
 
-Direct contact and the service questionnaire post to /api/contact. The leads inbox stores the form, optional brief and follow-up status. Reply by email opens your own email app. No external mail service sends notifications or automatic replies. Review the inbox regularly. A booking link and WhatsApp link appear only when configured. The analytics view uses session counts and approximate scroll and section activity. Events are limited by the visitor's browser settings.
-
-## Cloudflare configuration
-
-This GitHub copy is independent of the original hosted site. Local D1 and R2 use simulated bindings. No Cloudflare credentials are needed for local development. The build uses a placeholder D1 ID and local storage names. For a hosted Worker, configure the actual D1 database ID and name and the R2 bucket name in the binding configuration in vite.config.ts before building. Keep the binding names DB and BUCKET. Apply the migrations in drizzle/ in order using the configuration for that database. Build with npm run build. The Worker configuration is generated in dist/server/wrangler.json.
-
-Configure ADMIN_EMAIL and ADMIN_VERIFIER as secrets for that Worker. For a separate production login, run the setup command in a fresh private checkout, save the generated password in a password manager and copy the two values from the ignored .dev.vars file into the Worker secrets. The verifier is a salt and hash. Never put the plaintext password into the Worker environment, a public variable or a commit. Use HTTPS. Email identifies the single owner and does not send a verification message. Changing the secrets invalidates sessions on that deployment.
-
-The app relies on the Workers runtime, D1 and R2. Importing this repository into a standard Vercel project would require a separate runtime and storage adaptation. No production data, hosted secrets or prior uploads are bundled here.
-
-## Verification
+## Development checks
 
 ```sh
-npm run typecheck
 npm run lint
-npm audit
+npm run typecheck
 npm run build
 npm test
+npm audit
 ```
 
-The integration suite runs the built Worker with isolated storage and a fresh test account. Run the build again after edits. For schema changes, update db/schema.ts and run npm run db:generate. Review the generated SQL and keep previously applied migrations unchanged.
+Run the production build before the tests. The full integration suite is opt-in and uses a disposable local PostgreSQL database. See [AUDIT.md](AUDIT.md).

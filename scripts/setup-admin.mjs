@@ -1,12 +1,12 @@
-// Run on the owner's machine only. The password never enters git or the Worker configuration.
+// Run on the owner's machine only. The password never enters git or the deployment configuration.
 import { randomBytes, pbkdf2Sync } from "node:crypto";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 import { z } from "zod";
-const file = new URL("../.dev.vars", import.meta.url);
+const file = new URL("../.env.local", import.meta.url);
 const old = existsSync(file) ? readFileSync(file, "utf8") : "";
 if (
-  /^\s*ADMIN_(EMAIL|VERIFIER)\s*=/m.test(old) &&
+  /^\s*(?:ADMIN_VERIFIER|AUTH_SECRET)\s*=[ \t]*\S/m.test(old) &&
   !process.argv.includes("--rotate")
 ) {
   console.error(
@@ -23,10 +23,12 @@ if (!z.string().email().max(254).safeParse(email).success) {
 }
 const password = randomBytes(24).toString("base64url");
 const salt = randomBytes(16).toString("hex");
-const hash = pbkdf2Sync(password, salt, 100000, 32, "sha256").toString("hex");
+const hash = pbkdf2Sync(password, salt, 600000, 32, "sha256").toString("hex");
 const keep = old
   .split(/\r?\n/)
-  .filter((line) => !/^\s*ADMIN_(EMAIL|VERIFIER)\s*=/.test(line))
+  .filter(
+    (line) => !/^\s*(?:ADMIN_EMAIL|ADMIN_VERIFIER|AUTH_SECRET)\s*=/.test(line),
+  )
   .join("\n")
   .trimEnd();
 writeFileSync(
@@ -38,6 +40,8 @@ writeFileSync(
     salt +
     "." +
     hash +
+    "\nAUTH_SECRET=" +
+    randomBytes(32).toString("hex") +
     "\n",
   { mode: 0o600 },
 );
