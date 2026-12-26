@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { route, fail, ok, limited } from "@/lib/http";
-import { db } from "@/lib/server";
+import { db, current } from "@/lib/server";
 import { sendMail } from "@/lib/mail";
 const schema = z.object({
   name: z.string().trim().min(1).max(120),
@@ -22,6 +22,8 @@ export const POST = route(
     if (await limited(req, "contact", 10))
       return fail("Too many messages. Try again later.", 429);
     const { name, email, message, topic, budget, brief } = parsed.data;
+    if ((await current()).content.settings.showForm === "no")
+      return fail("The contact form is disabled.", 403);
     const sql = db(),
       id = randomUUID();
     await sql`insert into portfolio.leads(id,created,name,email,message,topic,budget,brief)

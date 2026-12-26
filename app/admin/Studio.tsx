@@ -4,6 +4,12 @@ import { useState, useEffect, useRef } from "react";
 import {
   LogOut,
   LayoutDashboard,
+  Globe2,
+  Orbit,
+  Shapes,
+  SlidersHorizontal,
+  Type,
+  Link2,
   FolderKanban,
   Layers3,
   ClipboardList,
@@ -41,6 +47,14 @@ import {
 } from "lucide-react";
 import {
   fields,
+  features,
+  withDefaults,
+  validZone,
+  liveURL,
+  enabled,
+  skillSymbols,
+  commas,
+  lines,
   labels,
   sectionNames,
   settingFields,
@@ -52,6 +66,7 @@ import {
 } from "@/lib/portfolio";
 import { request } from "@/lib/request";
 import "./studio.css";
+import { TechIcon, IconSettings, Technologies } from "../Tech";
 export type Version = {
   id: number;
   created: number;
@@ -100,30 +115,42 @@ const menus: Record<string, string> = {
   "Project brief": "Project brief",
   versions: "History",
   trash: "Trash",
+  "Globe settings": "Globe settings",
+  zones: "Globe cities",
+  logos: "Skill icons",
+  "Site features": "Site features",
+  "Page copy": "Page copy",
+  footer: "Footer links",
 };
-const icons = [
-  LayoutDashboard,
-  Mail,
-  ChartNoAxesColumn,
-  PanelsTopLeft,
-  Layers3,
-  FolderKanban,
-  ClipboardList,
-  BookOpen,
-  MessageCircle,
-  Clock,
-  Code2,
-  History,
-  MessageCircle,
-  Settings2,
-  MousePointer2,
-  Photo,
-  Palette,
-  UserRound,
-  FileText,
-  History,
-  Trash2,
-];
+const icons = {
+  home: LayoutDashboard,
+  inbox: Mail,
+  stats: ChartNoAxesColumn,
+  "Hero & buttons": PanelsTopLeft,
+  "Globe settings": Globe2,
+  zones: Orbit,
+  "Site features": SlidersHorizontal,
+  sections: Layers3,
+  projects: FolderKanban,
+  skills: Code2,
+  logos: Shapes,
+  services: ClipboardList,
+  posts: BookOpen,
+  process: Clock,
+  testimonials: MessageCircle,
+  timeline: History,
+  faq: MessageCircle,
+  tools: Settings2,
+  navigation: MousePointer2,
+  footer: Link2,
+  media: Photo,
+  Theme: Palette,
+  "Identity & links": UserRound,
+  "Page copy": Type,
+  "Project brief": FileText,
+  versions: History,
+  trash: Trash2,
+};
 const sing: Row = {
   projects: "project",
   posts: "post",
@@ -136,6 +163,9 @@ const sing: Row = {
   timeline: "milestone",
   faq: "question",
   tools: "tool",
+  zones: "city",
+  logos: "skill icon",
+  footer: "footer link",
 };
 const longSet = [
   "summary",
@@ -158,9 +188,48 @@ const longSet = [
   "budgets",
   "scopeText",
   "helpText",
+  "labIntro",
 ];
 const colors = ["accent", "glow", "background", "surface", "text", "muted"];
 const titles: Row = {
+  ...features,
+  glyph: "Skill group icon",
+  matchTypes: "Planner project types",
+  plannerTitle: "Planner heading",
+  questionOne: "First question",
+  questionTwo: "Second question",
+  questionThree: "Third question",
+  questionFour: "Fourth question",
+  submitLabel: "Send button",
+  successTitle: "Message confirmation",
+  successText: "Confirmation text",
+  offlineText: "Direct contact instructions",
+  brandIcon: "Navbar logo",
+  zone: "IANA time zone",
+  region: "Region",
+  heroView: "Default hero view",
+  zoneLabel: "Availability heading",
+  spinSpeed: "Rotation speed",
+  primaryURL: "Main button link",
+  secondaryURL: "Work button link",
+  navURL: "Navbar button link",
+  live: "Show live project link",
+  liveLabel: "Live button label",
+  caseLabel: "Case study button",
+  codeLabel: "Source button",
+  ctaPrimary: "Contact button",
+  ctaSecondary: "Planner button",
+  ctaURL: "Contact button link",
+  plannerURL: "Planner link",
+  labTitle: "Lab heading",
+  labIntro: "Lab instructions",
+  labQuery: "Example search",
+  labProject: "Lab project link",
+  usesTitle: "Tools heading",
+  faqTitle: "FAQ heading",
+  packageLabel: "Compare button",
+  quoteLabel: "Service enquiry button",
+  footerNote: "Footer credit",
   workTitle: "Work page title",
   blogTitle: "Blog title",
   serviceTitle: "Services heading",
@@ -199,6 +268,15 @@ const titles: Row = {
   motion: "Enable motion",
 };
 const hints: Row = {
+  matchTypes:
+    "Enter comma-separated project types from Project brief. A match recommends this service.",
+  region:
+    "Group cities by using the same region name. The first visible city is the default.",
+  zone: "Use a time zone like Asia/Kolkata or America/New_York.",
+  latitude: "Degrees from −90 to 90. South is negative.",
+  longitude: "Degrees from −180 to 180. West is negative.",
+  secondaryURL:
+    "Use #work for the selected work section or /work for all projects.",
   headline: "One line per row. Keep each line short.",
   highlight: "The accented lines of your headline, one per row.",
   portrait:
@@ -226,7 +304,10 @@ const hints: Row = {
   email: "Optional public contact address.",
 };
 const choices: Record<string, string[]> = {
+  glyph: [...skillSymbols],
   font: ["Syne", "Space Grotesk", "Inter", "Instrument Serif"],
+  heroView: ["Globe", "Cards"],
+  spinSpeed: ["Slow", "Normal", "Fast"],
   theme: ["Midnight Forge", "Paper and Ink", "Signal"],
   type: ["Client", "Personal project", "Product", "Experiment", "Research"],
 };
@@ -459,7 +540,12 @@ export default function Studio({ initial }: { initial: Initial }) {
   }
   function add() {
     const r: Row = { id: crypto.randomUUID(), title: "", visible: "yes" };
-    if (page === "projects") r.type = "Product";
+    if (page === "skills") r.glyph = "Automatic";
+    if (page === "projects") {
+      r.type = "Product";
+      r.live = "yes";
+    }
+    if (page === "zones") r.available = "yes";
     if (page === "sections") {
       r.kind = section;
       r.eyebrow = sectionNames[section];
@@ -486,6 +572,39 @@ export default function Studio({ initial }: { initial: Initial }) {
         return;
       }
     }
+    if (page === "zones") {
+      for (const key of ["title", "region", "zone", "latitude", "longitude"])
+        row[key] = row[key]?.trim() || "";
+      if (!validZone(row))
+        return notify("Check the region, time zone and coordinates.");
+    }
+    if (page === "logos") {
+      row.title = row.title.trim();
+      if (!safeLink(row.image))
+        return notify("Upload an icon or enter a valid image URL.");
+      if (
+        rows.some(
+          (t) =>
+            t.id !== row.id &&
+            t.title.toLowerCase() === row.title.toLowerCase(),
+        )
+      )
+        return notify("Edit the existing icon for this technology.");
+    }
+    if (
+      page === "projects" &&
+      row.link &&
+      !liveURL({ ...row, live: "yes" }, {})
+    )
+      return notify(
+        "Enter a full HTTPS or HTTP live project URL or leave it empty.",
+      );
+    if (
+      page === "footer" &&
+      !["@linkedin", "@github"].includes(row.link) &&
+      !safeLink(row.link)
+    )
+      return notify("Use a URL, local path, @github or @linkedin.");
     if (page === "navigation" && !safeLink(row.link)) {
       notify("Enter a web address or local path starting with /.");
       return;
@@ -567,7 +686,7 @@ export default function Studio({ initial }: { initial: Initial }) {
     )
       return;
     try {
-      change(await request<Content>("revision/" + id));
+      change(withDefaults(await request<Content>("revision/" + id)));
       notify("Version loaded for review. Publish to restore it on the site.");
     } catch (e) {
       notify((e as Error).message);
@@ -578,11 +697,21 @@ export default function Studio({ initial }: { initial: Initial }) {
     obj: Row,
     update: (k: string, v: string) => void,
   ) {
-    const value = obj[k] || "",
+    const value = obj[k] ?? (k === "live" ? "yes" : ""),
       changeValue = (v: string) => update(k, v);
-    const title = titles[k] || k[0].toUpperCase() + k.slice(1);
+    const title =
+      (page === "projects" && k === "link"
+        ? "Live project URL"
+        : page === "projects" && k === "liveLabel"
+          ? "Custom live label (optional)"
+          : page === "logos" && k === "title"
+            ? "Technology name"
+            : page === "zones" && k === "title"
+              ? "City name"
+              : titles[k]) || k[0].toUpperCase() + k.slice(1);
     const mediaField = [
       "portrait",
+      "brandIcon",
       "image",
       "video",
       "resume",
@@ -590,7 +719,10 @@ export default function Studio({ initial }: { initial: Initial }) {
     ].includes(k);
     const pick = (url: string) =>
       changeValue(k === "gallery" && value ? value + "\n" + url : url);
-    if (["available", "featured", "motion"].includes(k))
+    if (
+      ["available", "featured", "motion", "live"].includes(k) ||
+      Object.hasOwn(features, k)
+    )
       return (
         <div className="checkField" key={k}>
           <Flip
@@ -657,11 +789,33 @@ export default function Studio({ initial }: { initial: Initial }) {
           )}
         </label>
         {hints[k] && <small>{hints[k]}</small>}
+        {k === "stack" && value && (
+          <IconSettings.Provider
+            value={{
+              logos: l.logos.filter((r) => r.visible !== "no" && !r.deleted),
+              visible: s.showIcons !== "no",
+            }}
+          >
+            <Technologies stack={value} />
+          </IconSettings.Provider>
+        )}
+        {page === "projects" && k === "link" && (
+          <small>
+            Use an absolute URL. Leave empty for an unpublished project.
+          </small>
+        )}
+        {page === "logos" && k === "title" && (
+          <small>
+            Match the name in your skills list. Use PNG, WebP or an external SVG
+            URL.
+          </small>
+        )}
         {mediaField && (
           <div className="assetPick">
-            {["portrait", "image"].includes(k) && safeLink(value) && (
-              <SiteImage width={66} height={48} src={value} alt="Current" />
-            )}
+            {["portrait", "brandIcon", "image"].includes(k) &&
+              safeLink(value) && (
+                <SiteImage width={66} height={48} src={value} alt="Current" />
+              )}
             <label className="control">
               <Upload size={15} />
               Upload
@@ -724,7 +878,7 @@ export default function Studio({ initial }: { initial: Initial }) {
         )
       )
         return;
-      change({ settings: parsed.settings, lists: parsed.lists });
+      change(withDefaults({ settings: parsed.settings, lists: parsed.lists }));
       record(["Imported backup"]);
       notify(
         "Backup loaded. Review the hero and reattach any old media before publishing.",
@@ -767,7 +921,23 @@ export default function Studio({ initial }: { initial: Initial }) {
     </div>
   );
   const info =
-    page === "home"
+    (
+      {
+        zones:
+          "Group cities by region. Drag to choose the order and default city. Each time zone follows local clock changes.",
+        logos:
+          "Built-in icons appear automatically. Add a technology here to use your own image everywhere its name appears.",
+        "Globe settings":
+          "Set the initial view and motion. Availability in Hero & buttons takes priority over individual cities.",
+        "Site features":
+          "Control features across the public site. A disabled page also disappears from navigation and search.",
+        "Page copy":
+          "Manage button labels, footer credit, page headings and the search lab.",
+        footer:
+          "Reorder footer links. Use @github and @linkedin to follow Identity & links.",
+      } as Row
+    )[page] ||
+    (page === "home"
       ? "Manage your portfolio and follow up on project enquiries."
       : page === "stats"
         ? "Activity over the last seven days. Sessions are counted per browser tab."
@@ -781,7 +951,7 @@ export default function Studio({ initial }: { initial: Initial }) {
                 ? "Restore deleted items or remove them from your current draft."
                 : settings
                   ? "Save a draft to preview changes before publishing."
-                  : "Drag to reorder or use the controls. Publish to update your site.";
+                  : "Drag to reorder or use the controls. Publish to update your site.");
   return (
     <div className="studio">
       {open && (
@@ -796,8 +966,8 @@ export default function Studio({ initial }: { initial: Initial }) {
           <b>KSA</b>Studio
         </a>
         <nav>
-          {Object.entries(menus).map(([k, title], i) => {
-            const Icon = icons[i];
+          {Object.entries(icons).map(([k, Icon]) => {
+            const title = menus[k];
             return (
               <button
                 key={k}
@@ -977,6 +1147,14 @@ export default function Studio({ initial }: { initial: Initial }) {
                     />
                     Available for work
                   </div>
+                  {["Globe settings", "zones", "Site features", "logos"].map(
+                    (k) => (
+                      <button className="quick" key={k} onClick={() => go(k)}>
+                        {menus[k]}
+                        <ChevronDown size={14} style={{ rotate: "-90deg" }} />
+                      </button>
+                    ),
+                  )}
                   <button className="quick" onClick={() => go("Theme")}>
                     <span className="swatches">
                       {[s.background, s.accent, s.glow].map((v, i) => (
@@ -1052,8 +1230,75 @@ export default function Studio({ initial }: { initial: Initial }) {
               </div>
             </>
           )}
+          {page === "logos" && (
+            <div className="panel iconPalette">
+              <h3>Technologies in your portfolio</h3>
+              <p>
+                Choose a name to add a custom icon or replace its current one.
+              </p>
+              <IconSettings.Provider
+                value={{
+                  logos: rows.filter((r) => r.visible !== "no"),
+                  visible: true,
+                }}
+              >
+                <div>
+                  {Array.from(
+                    new Set([
+                      ...lines(s.highlights),
+                      ...[...l.skills, ...l.projects]
+                        .filter((t) => !t.deleted)
+                        .flatMap((t) => commas(t.stack)),
+                    ]),
+                  ).map((name) => (
+                    <button
+                      type="button"
+                      className="techItem"
+                      key={name}
+                      onClick={() =>
+                        show(
+                          rows.find(
+                            (t) => t.title.toLowerCase() === name.toLowerCase(),
+                          ) || {
+                            title: name,
+                            id: crypto.randomUUID(),
+                            visible: "yes",
+                          },
+                        )
+                      }
+                    >
+                      <TechIcon name={name} />
+                      {name}
+                    </button>
+                  ))}
+                </div>
+              </IconSettings.Provider>
+            </div>
+          )}
+          {page === "Globe settings" && (
+            <div className="panel globeNote">
+              <Globe2 size={28} />
+              <span>
+                {
+                  new Set(
+                    l.zones
+                      .filter((t) => !t.deleted && t.visible !== "no")
+                      .map((t) => t.region),
+                  ).size
+                }{" "}
+                regions ·{" "}
+                {s.available === "yes" ? s.availability : s.unavailable}
+              </span>
+              <button onClick={() => go("zones")}>Manage cities</button>
+            </div>
+          )}
           {settings && (
-            <div className="panel formgrid">
+            <div
+              className={
+                "panel formgrid" +
+                (page === "Site features" ? " featureGrid" : "")
+              }
+            >
               {settings.split(",").map((k) => renderField(k, s, setting))}
             </div>
           )}
@@ -1079,7 +1324,20 @@ export default function Studio({ initial }: { initial: Initial }) {
                     <strong>{r.title}</strong>
                     <small>
                       {[
-                        r.type,
+                        page === "zones"
+                          ? [
+                              r.region,
+                              r.zone,
+                              r.available === "yes"
+                                ? "Available"
+                                : "Unavailable",
+                            ].join(" · ")
+                          : r.type,
+                        page === "projects"
+                          ? liveURL(r, s)
+                            ? "Live link"
+                            : "No live button"
+                          : "",
                         r.featured === "yes" ? "Featured" : "",
                         r.visible === "no"
                           ? "Hidden"
@@ -1444,14 +1702,21 @@ export default function Studio({ initial }: { initial: Initial }) {
                 "/blog",
                 "/contact",
                 "/resume",
+                "/lab",
+                "/uses",
+                ...l.posts
+                  .filter((r) => r.visible !== "no" && !r.deleted)
+                  .map((r) => "/blog/" + r.slug),
                 ...l.projects
                   .filter((r) => !r.deleted && r.visible !== "no")
                   .map((r) => "/work/" + r.slug),
-              ].map((v) => (
-                <option key={v} value={v}>
-                  {v === "/" ? "Homepage" : v}
-                </option>
-              ))}
+              ]
+                .filter((url) => enabled(s, url))
+                .map((v) => (
+                  <option key={v} value={v}>
+                    {v === "/" ? "Homepage" : v}
+                  </option>
+                ))}
             </select>
             <button
               aria-label="Mobile"

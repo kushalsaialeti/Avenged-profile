@@ -1,6 +1,11 @@
 import { db } from "@/lib/server";
 import { route, fail, reply } from "@/lib/http";
-import { type Content, validContent, publicContent } from "@/lib/portfolio";
+import {
+  type Content,
+  validContent,
+  publicContent,
+  withDefaults,
+} from "@/lib/portfolio";
 import { z } from "zod";
 
 const schema = z.object({
@@ -13,7 +18,8 @@ export const POST = route(
   async (_, body) => {
     const parsed = schema.safeParse(body);
     if (!parsed.success) return fail("Check fields before saving.");
-    const { base, kind, note, content } = parsed.data;
+    const { base, kind, note } = parsed.data;
+    const content = withDefaults(parsed.data.content);
     if (Buffer.byteLength(JSON.stringify(content)) > 950000)
       return fail("Store media separately.");
     const mediaIds =

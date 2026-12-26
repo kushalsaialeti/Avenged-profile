@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { db } from "@/lib/server";
+import { db, current } from "@/lib/server";
 import { route, fail, ok, limited } from "@/lib/http";
 const event = z.object({
   session: z.string().uuid(),
@@ -16,6 +16,7 @@ export const POST = route(
     if (!data.success) return fail("Invalid event");
     if (await limited(req, "track", 800)) return fail("Rate limit", 429);
     const { session, path, action, value } = data.data;
+    if ((await current()).content.settings.showAnalytics === "no") return ok();
     const sql = db();
     await sql`insert into portfolio.visits(created,path,session,action,value) values(${Date.now()},${path},${session},${action},${value})`;
     if (action === "visit")

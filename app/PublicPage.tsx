@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { auth } from "@/lib/admin";
 import { current } from "@/lib/server";
-import { publicContent } from "@/lib/portfolio";
+import { publicContent, enabled } from "@/lib/portfolio";
 import Portfolio from "./Portfolio";
 
 type Section =
@@ -54,6 +54,7 @@ export function portfolioPage(section: Section) {
     const initial =
       typeof query.service === "string" ? query.service.slice(0, 135) : "";
     const data = publicContent((await current(preview)).content);
+    if (!enabled(data.settings, "/" + section)) notFound();
     if (
       slug &&
       !(section === "work" ? data.lists.projects : data.lists.posts).some(

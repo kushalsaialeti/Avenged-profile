@@ -582,3 +582,40 @@ body:has(.overlay) {
 .studio .deskHead > div:first-child {
   max-width: 100%;
 }
+
+.studio .globeNote {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.studio .globeNote > svg {
+  color: var(--accent);
+}
+.studio .globeNote button {
+  margin-left: auto;
+}
+.studio .featureGrid .checkField {
+  border: 1px solid var(--line);
+  padding: 12px 15px;
+  border-radius: 14px;
+}
+.studio .field .techNames {
+  margin-top: 13px;
+}
+.studio .featureGrid .checkField:has([aria-checked="true"]) {
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
+}
+.studio .iconPalette {
+  margin-bottom: 22px;
+}
+.studio .iconPalette > div {
+  margin-top: 18px;
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.studio .iconPalette button {
+  font-size: 0.84rem;
+}

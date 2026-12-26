@@ -1,10 +1,10 @@
 # Kushal Aleti · Portfolio
 
-A full-stack portfolio built with the Next.js App Router. The opening screen introduces my work through two problems I’ve solved, tracking stock by colour for Blush & Bae and filtering a catalogue of 74,128 products for IntentCart. Visitors can explore project decisions, read engineering notes and send a project brief.
+A full-stack portfolio built with the Next.js App Router. I build custom solutions and agentic frameworks. Visitors can rotate the globe to check work availability, switch to my profile cards, try live projects and explore the technical decisions behind them. The studio manages the public content, regional clocks, project actions and interactive features.
 
-![Portfolio homepage with an interactive portrait, project links and three regional clocks](docs/portfolio.jpg)
+![Portfolio homepage with a rotating globe and regional clocks](docs/portfolio.jpg)
 
-[Mobile preview](docs/mobile.jpg) · [Set up on Windows and Vercel](START-HERE.md) · [Verification and limitations](AUDIT.md)
+[Mobile preview](docs/mobile.jpg) · [Project showcase](docs/work.jpg) · [Skills](docs/skills.jpg) · [Set up on Windows and Vercel](START-HERE.md) · [Verification and limitations](AUDIT.md)
 
 ## Local preview
 
@@ -24,7 +24,7 @@ Open [localhost:3000](http://localhost:3000). On Windows PowerShell, use `npm.cm
 | Pages | Next.js 16, React 19, TypeScript. File-based routes under `app` with shared server rendering in `app/PublicPage.tsx`. |
 | Visual design | Custom CSS, local fonts, Lucide icons and Next Image for bundled artwork. |
 | Motion | GSAP, ScrollTrigger, Lenis, CSS 3D transforms and Three.js for the portrait effect. The site respects reduced motion. |
-| Availability | Browser Intl clocks for Kolkata, New York and Dubai. US and Middle East cities are selectable. Clocks indicate local time, without implying live online status. |
+| Availability | A 3D globe projected onto Canvas with draggable rotation, keyboard controls and regional clocks using Intl. Availability is set by the owner. The times reflect local clock changes. |
 | Server | Node.js route handlers under `app/api` with Zod validation and private, uncached responses. |
 | Database | Supabase PostgreSQL via Postgres.js. The private `portfolio` schema has row-level security and no public client access. |
 | Owner login | A custom email and password check followed by a single-use code emailed via Resend. PostgreSQL stores the challenge and active session digests. |
@@ -36,11 +36,17 @@ Open [localhost:3000](http://localhost:3000). On Windows PowerShell, use `npm.cm
 
 - `app/page.tsx`, `app/work/[slug]/page.tsx` and `app/blog/[slug]/page.tsx` are the home and detail routes. About, work, services, contact, résumé, blog, lab and uses have their own pages.
 - `app/Portfolio.tsx`, `app/Portrait.tsx`, `app/WorkHours.tsx` and `app/SkillStack.tsx` control the visitor experience.
-- `app/globals.css`, `app/showcase.css` and `app/skills.css` contain the public styles.
+- `app/globals.css`, `app/showcase.css` `app/skills.css` and `app/polish.css` contain the public styles.
 - `lib/portfolio.ts` contains starting content. After the first publish the database takes precedence.
 - `app/admin` holds sign-in, the editor, mobile preview, publishing, revision history, analytics, media and enquiries.
 - `lib/admin.ts`, `lib/mail.ts`, `lib/media.ts`, `lib/http.ts` and `lib/server.ts` hold server logic.
 - `supabase/migrations` defines the database. `scripts` contains setup commands.
+
+## Globe and skill artwork
+
+The globe in `app/globe.ts` uses a local land grid in `app/land.ts` sampled from [Natural Earth](https://www.naturalearthdata.com/) through [world-atlas](https://github.com/topojson/world-atlas). The map needs no external tiles or API key. Auto-rotation pauses off screen and under reduced motion. Select a region or use the arrow keys on the globe to focus a city.
+
+`app/Tech.tsx` pairs names with local SVGs from [Simple Icons](https://simpleicons.org/) ([license](public/licenses/simple-icons.md)), illustrative Lucide icons or an owner-selected image. The names remain visible when icons are disabled.
 
 ## API paths
 

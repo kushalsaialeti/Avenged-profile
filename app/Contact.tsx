@@ -61,10 +61,10 @@ export default function Contact({
   const [busy, loading] = useState(false);
   const [done, finish] = useState(false);
   const questions = [
-    "What are you building?",
-    "What should it include?",
-    "When do you need it?",
-    "What’s your budget?",
+    s.questionOne,
+    s.questionTwo,
+    s.questionThree,
+    s.questionFour,
   ];
   const opts = [
     commas(s.projectTypes),
@@ -94,15 +94,22 @@ export default function Contact({
     if (step === 3) {
       const type = answers[0][0],
         extra = answers[1].length > 2;
-      const rec = l.services.find(
-        (r) =>
-          r.title ===
-          (type === "AI agent" || type === "AI tool"
-            ? "Agentic AI infrastructure"
-            : extra || type !== "Web app"
-              ? "Custom systems"
-              : "MVP sprint"),
+      const custom = l.services.find((r) =>
+        commas(r.matchTypes).some(
+          (t) => t.toLowerCase() === type?.toLowerCase(),
+        ),
       );
+      const rec =
+        custom ||
+        l.services.find(
+          (r) =>
+            r.title ===
+            (type === "AI agent" || type === "AI tool"
+              ? "Agentic AI infrastructure"
+              : extra || type !== "Web app"
+                ? "Custom systems"
+                : "MVP sprint"),
+        );
       choose(rec?.title || "Project enquiry");
       price(answers[3][0] || "");
       track("quiz");
@@ -132,15 +139,21 @@ export default function Contact({
         <span className="eyebrow">
           {standalone
             ? "Contact"
-            : step < 4
-              ? "Project planner · 4 questions"
-              : "Project brief"}
+            : !connected
+              ? "Get in touch"
+              : step < 4
+                ? "Project planner · 4 questions"
+                : "Project brief"}
         </span>
         {standalone ? (
           <h1 className="arrive">{s.contactTitle}</h1>
         ) : (
           <h2>
-            {step < 4 ? "Plan your first release." : "Your project brief."}
+            {!connected
+              ? "Talk through your project."
+              : step < 4
+                ? s.plannerTitle
+                : "Your project brief."}
           </h2>
         )}
         <p>{s.contactText}</p>
@@ -150,10 +163,7 @@ export default function Contact({
       {!connected ? (
         <div className="success">
           <h2>Let’s connect.</h2>
-          <p>
-            Send me a short description of your project, your timeline and how I
-            can reach you.
-          </p>
+          <p>{s.offlineText}</p>
           {safeLink(s.linkedin) && (
             <SiteLink className="btn" href={s.linkedin}>
               Message me on LinkedIn
@@ -163,8 +173,8 @@ export default function Contact({
       ) : done ? (
         <div className="success" role="status">
           <Check size={36} />
-          <h2>Message received.</h2>
-          <p>Thanks for reaching out. I’ll follow up by email.</p>
+          <h2>{s.successTitle}</h2>
+          <p>{s.successText}</p>
           <SiteLink className="under" href="/work">
             Explore my work
           </SiteLink>
@@ -302,13 +312,15 @@ export default function Contact({
           )}
           <div className="wide buttons">
             <button className="btn" disabled={busy}>
-              {busy ? "Sending…" : "Send message"}
+              {busy ? "Sending…" : s.submitLabel}
             </button>
-            {standalone && (
-              <SiteLink className="under" href="/services#brief">
-                Help me scope it
-              </SiteLink>
-            )}
+            {standalone &&
+              s.showPlanner !== "no" &&
+              s.showServices !== "no" && (
+                <SiteLink className="under" href="/services#brief">
+                  Help me scope it
+                </SiteLink>
+              )}
           </div>
         </form>
       )}

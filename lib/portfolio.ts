@@ -40,31 +40,111 @@ export const labels: Row = {
   faq: "FAQs",
   tools: "Tools",
   navigation: "Navigation",
+  zones: "Globe cities",
+  logos: "Skill icons",
+  footer: "Footer links",
 };
 export const fields: Row = {
   sections: "title,eyebrow,description,image,button,link",
   projects:
-    "title,slug,type,status,featured,summary,image,alt,video,role,stack,timeline,problem,steps,result,metrics,gallery,link,repo",
-  services: "title,eyebrow,summary,includes,inr,usd,timeline",
+    "title,slug,type,status,featured,live,liveLabel,summary,image,alt,video,role,stack,timeline,problem,steps,result,metrics,gallery,link,repo",
+  services: "title,eyebrow,summary,includes,inr,usd,timeline,matchTypes",
   process: "title,eyebrow,summary",
-  skills: "title,stack,summary,link",
+  skills: "title,glyph,stack,summary,link",
   timeline: "title,eyebrow,summary",
   testimonials: "title,role,summary,image,link",
   posts: "title,slug,summary,tags,body,image,published,seoTitle,description",
   faq: "title,summary",
   tools: "title,summary",
   navigation: "title,link",
+  zones: "title,region,zone,latitude,longitude,available",
+  logos: "title,image",
+  footer: "title,link",
+};
+export const skillSymbols = [
+  "Automatic",
+  "Interface",
+  "Database",
+  "AI",
+  "Voice",
+  "Code",
+  "Cloud",
+  "Mobile",
+  "Design",
+] as const;
+export const features: Row = {
+  showGlobe: "3D globe",
+  rotateGlobe: "Automatic rotation",
+  showRoutes: "Flight paths",
+  showClocks: "Regional clocks",
+  showPortrait: "Portrait and project cards",
+  smoothScroll: "Smooth scrolling",
+  showTilt: "Card tilt and magnetic buttons",
+  showIcons: "Technology icons",
+  showLayers: "3D skill layers",
+  showLive: "Live project buttons",
+  showStack: "Project technologies",
+  showCode: "Source code links",
+  showWorkFilters: "Project search and filters",
+  showVideo: "Project videos",
+  showTags: "Blog filters",
+  showPricing: "Service pricing",
+  showPlanner: "Project planner",
+  showForm: "Contact form",
+  showFAQ: "Service FAQ",
+  showCTA: "Page contact prompts",
+  showSearch: "Command palette",
+  showProgress: "Scroll progress",
+  showFooter: "Footer",
+  showAnalytics: "Visitor analytics",
+  showLab: "Search lab",
+  showUses: "Tools page",
+  showResume: "Résumé page",
+  showBlog: "Blog",
+  showAbout: "About page",
+  showServices: "Services page",
 };
 export const settingFields: Row = {
   "Identity & links":
-    "brand,name,role,location,bio,story,portrait,education,resume,email,linkedin,github,whatsapp,booking,seoTitle,description,workTitle,blogTitle,serviceTitle,serviceHighlight,serviceLine",
+    "brand,brandIcon,name,role,location,bio,story,portrait,education,resume,email,linkedin,github,whatsapp,booking,seoTitle,description,workTitle,blogTitle,serviceTitle,serviceHighlight,serviceLine",
   "Hero & buttons":
-    "available,availability,unavailable,headline,highlight,intro,primary,secondary,navContact,reply,highlights,contactTitle,contactText",
+    "available,availability,unavailable,headline,highlight,intro,primary,primaryURL,secondary,secondaryURL,navContact,navURL,reply,highlights,contactTitle,contactText",
+  "Globe settings":
+    "showGlobe,rotateGlobe,showRoutes,showClocks,showPortrait,heroView,zoneLabel,spinSpeed",
+  "Site features": Object.keys(features).slice(5).join(","),
+  "Page copy":
+    "liveLabel,caseLabel,codeLabel,ctaPrimary,ctaSecondary,ctaURL,plannerURL,labTitle,labIntro,labQuery,labProject,usesTitle,faqTitle,packageLabel,quoteLabel,footerNote",
   Theme: "theme,font,accent,glow,background,surface,text,muted,motion",
-  "Project brief": "projectTypes,features,deadlines,budgets,scopeText,helpText",
+  "Project brief":
+    "plannerTitle,questionOne,projectTypes,questionTwo,features,questionThree,deadlines,questionFour,budgets,scopeText,helpText,submitLabel,successTitle,successText,offlineText",
 };
 export const seed: Content = {
   settings: {
+    ...Object.fromEntries(Object.keys(features).map((k) => [k, "yes"])),
+    brandIcon: "/favicon.svg",
+    navURL: "/contact",
+    primaryURL: "/contact",
+    secondaryURL: "#work",
+    zoneLabel: "Available to work across",
+    heroView: "Globe",
+    spinSpeed: "Normal",
+    liveLabel: "Live project",
+    caseLabel: "Case study",
+    codeLabel: "Source code",
+    ctaPrimary: "Send a message",
+    ctaSecondary: "Plan my project",
+    ctaURL: "/contact",
+    plannerURL: "/services#brief",
+    labTitle: "Inside a search.",
+    labIntro:
+      "Try a small rule-based version of the filter step. Change the price or add “without stripes”.",
+    labQuery: "A summer kurta under ₹1500, no florals",
+    labProject: "/work/intentcart",
+    usesTitle: "What I use.",
+    faqTitle: "Common questions.",
+    packageLabel: "Compare packages",
+    quoteLabel: "Discuss this project",
+    footerNote: "Designed and built in Bhimavaram, India.",
     workTitle: "All projects.",
     blogTitle: "Engineering notes.",
     serviceTitle: "Pick a",
@@ -82,15 +162,15 @@ export const seed: Content = {
     github: "https://github.com/kushalsaialeti",
     linkedin: "https://www.linkedin.com/in/kushalsaialeti/",
     available: "yes",
-    availability: "Available for new projects",
+    availability: "Available for work",
     unavailable: "Booking future projects",
-    headline: "I build web apps",
-    highlight: "and AI search.",
+    headline: "I build custom\nsolutions and",
+    highlight: "agentic frameworks.",
     intro:
-      "I’m Kushal Aleti, a full-stack developer in India. I built a stock tracker for Blush & Bae and a search engine that understands “under ₹1,500, no florals” across 74,128 products.",
+      "I’m Kushal Aleti, a full-stack developer in India. I built stock tracking for Blush & Bae and AI search across 74,128 products.",
     primary: "Let’s talk",
     navContact: "Let’s talk",
-    secondary: "View Blush & Bae",
+    secondary: "Explore work",
     reply: "",
     highlights:
       "Next.js\nReact\nTypeScript\nNode.js\nPostgreSQL\nPython\nTailwind CSS\nSupabase",
@@ -98,7 +178,7 @@ export const seed: Content = {
     contactTitle: "Got an idea?\nLet’s build it.",
     contactText:
       "Describe the workflow you want to improve and the tools you already use. I’ll reply with a suggested first version, a timeline and a quote.",
-    seoTitle: "Kushal Aleti — Full-stack developer · Web apps & AI search",
+    seoTitle: "Kushal Aleti — Custom software & agentic frameworks",
     description:
       "See how Kushal Aleti built a shop’s inventory system and designed search for 74,128 products. Available for work across India, the United States and the Middle East.",
     theme: "Midnight Forge",
@@ -110,6 +190,16 @@ export const seed: Content = {
     text: "#f4f1ea",
     muted: "#adacbb",
     motion: "yes",
+    questionOne: "What are you building?",
+    questionTwo: "What should it include?",
+    questionThree: "When do you need it?",
+    questionFour: "What’s your budget?",
+    plannerTitle: "Plan your first release.",
+    submitLabel: "Send message",
+    successTitle: "Message received.",
+    successText: "Thanks for reaching out. I’ll follow up by email.",
+    offlineText:
+      "Send me a short description of your project, your timeline and how I can reach you.",
     projectTypes: "Custom system,AI agent,Dashboard,Web app,Online store,Other",
     features:
       "API integration,Admin panel,AI search,Voice calls,Human approval,Sign-in,Payments,Other",
@@ -122,6 +212,38 @@ export const seed: Content = {
       "The three-day target applies only to a scoped MVP sprint. Custom systems and agent pilots have their own timelines.",
   },
   lists: {
+    zones: [
+      ["India", "Kolkata", "Asia/Kolkata", "22.57", "88.36"],
+      ["United States", "New York", "America/New_York", "40.71", "-74.01"],
+      ["Middle East", "Dubai", "Asia/Dubai", "25.20", "55.27"],
+      ["United States", "Chicago", "America/Chicago", "41.88", "-87.63"],
+      ["United States", "Denver", "America/Denver", "39.74", "-104.99"],
+      [
+        "United States",
+        "Los Angeles",
+        "America/Los_Angeles",
+        "34.05",
+        "-118.24",
+      ],
+      ["Middle East", "Riyadh", "Asia/Riyadh", "24.71", "46.68"],
+      ["Middle East", "Doha", "Asia/Qatar", "25.29", "51.53"],
+    ].map(([region, title, zone, latitude, longitude]) => ({
+      region,
+      title,
+      zone,
+      latitude,
+      longitude,
+      available: "yes",
+    })),
+    logos: [],
+    footer: [
+      { title: "Work", link: "/work" },
+      { title: "Lab", link: "/lab" },
+      { title: "Résumé", link: "/resume" },
+      { title: "GitHub", link: "@github" },
+      { title: "LinkedIn", link: "@linkedin" },
+      { title: "Contact", link: "/contact" },
+    ],
     navigation: [
       { title: "Work", link: "/work" },
       { title: "Services", link: "/services" },
@@ -251,6 +373,7 @@ export const seed: Content = {
     services: [
       {
         title: "Custom systems",
+        matchTypes: "Custom system, Dashboard, Online store, Other",
         eyebrow: "For your operations",
         summary:
           "Bring orders, inventory, customer requests or reporting into one tool built around how your team works.",
@@ -260,6 +383,7 @@ export const seed: Content = {
       },
       {
         title: "Agentic AI infrastructure",
+        matchTypes: "AI agent, AI tool",
         eyebrow: "For a pilot workflow",
         summary:
           "Prototype an AI agent that can look up information, call your APIs and ask a person to approve sensitive actions.",
@@ -269,6 +393,7 @@ export const seed: Content = {
       },
       {
         title: "MVP sprint",
+        matchTypes: "Web app",
         eyebrow: "For a first launch",
         summary:
           "Test a single workflow with a small, working app before investing in the full system.",
@@ -308,6 +433,7 @@ export const seed: Content = {
     skills: [
       {
         title: "Interfaces",
+        glyph: "Interface",
         stack: "React, Next.js, TypeScript, Expo",
         summary:
           "I design dashboards, admin tools and mobile screens around the tasks people repeat every day.",
@@ -315,6 +441,7 @@ export const seed: Content = {
       },
       {
         title: "Backend systems",
+        glyph: "Database",
         stack: "Node.js, Express, PostgreSQL, Supabase",
         summary:
           "I connect accounts, structured data, media uploads and email delivery.",
@@ -322,6 +449,7 @@ export const seed: Content = {
       },
       {
         title: "Applied AI",
+        glyph: "AI",
         stack: "Python, FastAPI, FAISS, SQLite",
         summary:
           "I combine semantic retrieval with explicit rules for price, category and exclusions.",
@@ -329,6 +457,7 @@ export const seed: Content = {
       },
       {
         title: "Voice agents",
+        glyph: "Voice",
         stack: "FastAPI, Exotel, Redis, PostgreSQL",
         summary:
           "I’m prototyping a phone agent that captures requests, records the outcome and hands decisions to a person for review.",
@@ -415,6 +544,70 @@ for (const [key, items] of Object.entries(seed.lists))
     item.id = key + "-" + i;
     item.visible = "yes";
   });
+export function withDefaults(data: Content): Content {
+  const settings = { ...seed.settings, ...data.settings };
+  if (data.settings.showGlobe === undefined) {
+    if (
+      data.settings.headline === "I build web apps" &&
+      data.settings.highlight === "and AI search."
+    ) {
+      settings.headline = seed.settings.headline;
+      settings.highlight = seed.settings.highlight;
+    }
+    if (
+      data.settings.intro ===
+      "I’m Kushal Aleti, a full-stack developer in India. I built a stock tracker for Blush & Bae and a search engine that understands “under ₹1,500, no florals” across 74,128 products."
+    )
+      settings.intro = seed.settings.intro;
+    if (data.settings.secondary === "View Blush & Bae")
+      settings.secondary = seed.settings.secondary;
+    if (
+      data.settings.seoTitle ===
+      "Kushal Aleti — Full-stack developer · Web apps & AI search"
+    )
+      settings.seoTitle = seed.settings.seoTitle;
+  }
+  return { settings, lists: { ...seed.lists, ...data.lists } };
+}
+export function validZone(r: Row) {
+  if (
+    !r.region?.trim() ||
+    !r.zone?.trim() ||
+    !r.latitude?.trim() ||
+    !r.longitude?.trim() ||
+    !(
+      Math.abs(Number(r.latitude)) <= 90 && Math.abs(Number(r.longitude)) <= 180
+    )
+  )
+    return false;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: r.zone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+export function liveURL(r: Row, s: Row) {
+  if (
+    s.showLive === "no" ||
+    r.live === "no" ||
+    !/^https?:\/\//i.test(r.link?.trim())
+  )
+    return "";
+  try {
+    const url = new URL(r.link);
+    return url.username || url.password ? "" : url.href;
+  } catch {
+    return "";
+  }
+}
+export function enabled(s: Row, link = "") {
+  const key = link.split(/[?#]/)[0].split("/")[1] || "";
+  return (
+    !["lab", "blog", "about", "services", "resume", "uses"].includes(key) ||
+    s["show" + key[0].toUpperCase() + key.slice(1)] !== "no"
+  );
+}
 export function publicContent(data: Content): Content {
   const lists: Content["lists"] = {};
   for (const [key, items] of Object.entries(data.lists))
@@ -424,7 +617,31 @@ export function publicContent(data: Content): Content {
         !r.deleted &&
         (!r.published || Date.parse(r.published) <= Date.now()),
     );
-  return { settings: data.settings, lists };
+  const s = data.settings;
+  lists.footer = lists.footer
+    .map((r) => ({
+      ...r,
+      link: ["@github", "@linkedin"].includes(r.link)
+        ? s[r.link.slice(1)] || ""
+        : r.link,
+    }))
+    .filter((r) => safeLink(r.link) && enabled(s, r.link));
+  lists.navigation = lists.navigation.filter((r) => enabled(s, r.link));
+  if (s.showBlog === "no") lists.posts = [];
+  if (s.showServices === "no") lists.services = [];
+  if (s.showIcons === "no") lists.logos = [];
+  if (s.showStack === "no")
+    lists.projects = lists.projects.map((r) => ({ ...r, stack: "" }));
+  if (s.showPricing === "no")
+    lists.services = lists.services.map((r) => ({ ...r, inr: "", usd: "" }));
+
+  lists.projects = lists.projects.map((r) => ({
+    ...r,
+    video: s.showVideo === "no" ? "" : r.video,
+    repo: s.showCode === "no" ? "" : r.repo,
+    link: liveURL(r, s),
+  }));
+  return { settings: s, lists };
 }
 export function safeLink(url: string = "") {
   return /^(https?:\/\/|\/(?![\/\\])|#)/i.test(url.trim()) ? url.trim() : "";
@@ -447,10 +664,12 @@ export function validContent(value: unknown): value is Content {
     )
   )
     return false;
-  if (Object.keys(lists).length !== Object.keys(seed.lists).length)
+  if (Object.keys(lists).some((k) => !Object.hasOwn(seed.lists, k)))
     return false;
   return Object.keys(seed.lists).every((k) => {
     const records = lists[k];
+    if (records === undefined && ["zones", "logos", "footer"].includes(k))
+      return true;
     if (!Array.isArray(records) || records.length > 600) return false;
     const ids = new Set<string>(),
       slugs = new Set<string>();
@@ -461,6 +680,10 @@ export function validContent(value: unknown): value is Content {
       if (k === "sections") return Object.hasOwn(sectionNames, r.kind);
       if (!r.title?.trim()) return false;
       if (k === "navigation") return !!safeLink(r.link);
+      if (k === "zones") return validZone(r);
+      if (k === "footer")
+        return ["@github", "@linkedin"].includes(r.link) || !!safeLink(r.link);
+      if (k === "logos") return !!safeLink(r.image);
       if (k === "projects" || k === "posts") {
         if (!r.slug || r.slug !== slugify(r.slug) || slugs.has(r.slug))
           return false;

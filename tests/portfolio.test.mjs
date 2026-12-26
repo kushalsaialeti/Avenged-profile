@@ -127,7 +127,15 @@ test("Public routes with no credentials, protected routes fail closed", async (t
     const res = await page(path);
     assert.equal(res.status, 200, path);
     const text = await res.text();
-    if (path === "/") assert.match(text, /Middle East/);
+    if (path === "/") {
+      const html = text.split("<script>self.__next_f")[0];
+      assert.match(html, /Middle East/);
+      assert.match(html, /agentic frameworks/);
+      assert.match(html, /class="earth"/);
+      assert.equal((html.match(/class="liveLink"/g) || []).length, 3);
+      assert.match(html, /fastapi.svg/);
+      assert.match(html, /href="https:\/\/cartfinder.vercel.app\/"/);
+    }
     if (path === "/contact") assert.match(text, /Message me on LinkedIn/);
     if (path === "/admin") assert.match(text, /Email me a code/);
   }
@@ -323,6 +331,104 @@ test(
           409,
         );
         await api(path, undefined, "", 404);
+        await appTest.test(
+          "Validate cities, migrate old backups and honor publishing controls",
+          async () => {
+            content.settings.portrait = old;
+            const start = withoutImage.id;
+            const invalid = structuredClone(content);
+            invalid.lists.zones[0].zone = "Invalid/Clock";
+            await api(
+              "save",
+              { ...edit, base: start, content: invalid },
+              b,
+              400,
+            );
+            invalid.lists.zones[0].zone = "Asia/Kolkata";
+            invalid.lists.zones[0].latitude = "91";
+            await api(
+              "save",
+              { ...edit, base: start, content: invalid },
+              b,
+              400,
+            );
+            const legacy = structuredClone(content);
+            delete legacy.settings.showGlobe;
+            for (const key of ["zones", "logos", "footer"])
+              delete legacy.lists[key];
+            const { data: prior } = await api(
+              "save",
+              { ...edit, base: start, content: legacy },
+              b,
+            );
+            const { data: updated } = await api("studio", undefined, b);
+            assert.equal(updated.content.lists.zones[0].region, "India");
+            assert.equal(
+              updated.content.settings.headline,
+              content.settings.headline,
+            );
+            const changes = structuredClone(content);
+            changes.lists.projects[0].live = "no";
+            changes.lists.projects[1].liveLabel = "Go shopping";
+            changes.lists.zones[0].title = "City override";
+            changes.lists.logos = [
+              { id: "test-image", title: "Python", image: "/favicon.svg" },
+            ];
+            const { data: partial } = await api(
+              "save",
+              { ...edit, base: prior.id, content: changes },
+              b,
+            );
+            const preview = await (await page("/?preview=1", b)).text();
+            assert.ok(
+              preview.includes("City override") &&
+                preview.includes("Go shopping"),
+            );
+            assert.equal((preview.match(/class="liveLink"/g) || []).length, 2);
+            assert.ok(
+              !(await (await page("/")).text()).includes("City override"),
+            );
+            for (const key of [
+              "showGlobe",
+              "showClocks",
+              "showIcons",
+              "showLive",
+              "showLab",
+              "showForm",
+              "showAnalytics",
+              "showFooter",
+              "showSearch",
+              "showLayers",
+              "showServices",
+            ])
+              changes.settings[key] = "no";
+            await api(
+              "save",
+              { ...edit, kind: "publish", base: partial.id, content: changes },
+              b,
+            );
+            const home = await (await page("/")).text();
+            assert.ok(
+              !/class="(earth|techMark|liveLink|stackScene|worldTimes|shortcut)"/.test(
+                home,
+              ),
+            );
+            assert.ok(!home.includes("<footer"));
+            assert.equal((await page("/lab")).status, 404);
+            assert.equal((await page("/services")).status, 404);
+            await api("contact", contact, "", 403);
+            await api("track", {
+              session: randomUUID(),
+              action: "visit",
+              path: "/",
+              value: 0,
+            });
+            assert.equal(
+              (await api("stats", undefined, b)).data.overview.views,
+              1,
+            );
+          },
+        );
         await api("logout", {}, b);
         await api("studio", undefined, b, 403);
         const expired = await challenge();

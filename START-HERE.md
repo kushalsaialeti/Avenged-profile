@@ -62,6 +62,23 @@ The migration targets MIGRATION_DATABASE_URL when supplied and otherwise uses DA
 
 To rotate a forgotten password, use `npm.cmd run admin:setup -- --rotate`. Update all three generated variables on the host and restart or redeploy. Previous sessions and pending codes will stop working there.
 
+### Manage the public site in /admin
+
+Start with **Save draft**, review both preview sizes, then choose **Publish**. Use **History** to load an earlier version into the editor.
+
+| To change | Studio controls |
+| --- | --- |
+| Headline and availability | **Hero & buttons** edits the headline, introduction, status and links. Turning availability off here overrides every city. Availability means willingness to work across that region, independent of its current time. |
+| Hero interaction | **Globe settings** selects the initial view, rotation speed, paths, clocks and profile cards. **Theme** controls site motion and colours. |
+| Time zones | **Globe cities** takes a city, region, latitude, longitude, availability and IANA zone such as `America/New_York`. Group cities under the same region name to create a selector. The first visible city in each region is the default. Reorder cities to change the defaults. |
+| Skill artwork | **Skills** edits each layer and its comma-separated technologies. In **Skill icons**, enter the matching technology name and a public image URL or a PNG from **Media library**. The same override appears on project technology lists. |
+| Live demos | **Projects** → **Live project URL** accepts the deployed site. Enable **Show live project link** and optionally set a custom label. Leave the URL empty for private projects. The case study is a separate action. |
+| Homepage and links | **Homepage sections**, **Navigation**, **Page copy** and **Footer links** control order, labels, links and calls to action. Check custom links after hiding pages. |
+| Enquiries and pricing | Edit **Project brief** questions and match their project types under **Services & prices**. **Site features** can turn off the planner, contact form or pricing. |
+| Public features | **Site features** controls optional pages, filters, project buttons, skill layers, technology icons, scrolling effects, analytics and other interactions. Disabled optional pages return 404. |
+
+Account credentials and email, database and storage keys stay in the server environment. This update uses the existing database schema. Older content receives defaults for missing controls. The original starter headline and introduction upgrade automatically when unchanged. Review custom copy and project URLs in the preview.
+
 ## 4. Carry over optional changes from the previous site
 
 The repository includes the refreshed portfolio copy and bundled artwork. If the old studio has additional edits, open its **History** and choose **Export content**. In the new studio use **History → Load backup**, choose your own `portfolio-content.json`, then save a draft. The export includes the old hero settings, so review them before publishing. Re-upload any old hosted assets through **Media library** and replace their links. The editor checks linked media before publishing.

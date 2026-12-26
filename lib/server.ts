@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import type { Version, Asset } from "@/app/admin/Studio";
-import { type Content, seed } from "./portfolio";
+import { type Content, seed, withDefaults } from "./portfolio";
 import { connect } from "./connection.mjs";
 const shared = globalThis as typeof globalThis & {
   portfolioDb?: ReturnType<typeof connect>;
@@ -15,7 +15,7 @@ export const current = cache(async (draft = false) => {
   const [row] = await sql<{ id: number; body: Content; kind: string }[]>`
     select id,body,kind from portfolio.versions where ${draft} or kind='publish' order by id desc limit 1`;
   return {
-    content: row?.body ?? seed,
+    content: row?.body ? withDefaults(row.body) : seed,
     id: row?.id ?? 0,
     kind: row?.kind ?? "publish",
   };

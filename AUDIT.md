@@ -1,12 +1,15 @@
-# Migration checks · 26 December 2026
+# Portfolio checks · 26 December 2026
 
 ## Changes and verification
 
 | Area | Result |
 | --- | --- |
 | Runtime | The production build contains file-based App Router pages, dynamic project and article pages, and Node route handlers. The previous Vinext, Workers, D1 and R2 setup is no longer required. |
-| Public site | Chromium checks at 320, 390, 820, 1024, 1366 and 1440 pixels confirmed the introduction and availability clocks fit within the tested first screens. Detail pages, contact and studio login were checked at 360 pixels and desktop width. |
-| Navigation | Tested mobile navigation, scroll to Work and Skills, keyboard selection of a skill, US city switching and a reduced-motion page load. |
+| Public site | Checked the hero and clocks in Chromium from 320 to 1440 CSS pixels, including narrow layouts and reduced motion. No horizontal overflow was observed in the tested layouts. Detail pages, contact and studio login were checked at 360 pixels and desktop width. |
+| Navigation | Fixed a scroll offset that accumulated on repeated section visits. Tested mobile navigation, project search, case study navigation and repeated desktop clicks and keyboard jumps. |
+| Availability | Tested globe rotation, pause, drag, arrow keys, selection of Los Angeles, reduced motion and switching to the interactive profile cards. |
+| Showcase | Checked skill icons on layer selection. The configured Blush & Bae, IntentCart and MakeAWish demo URLs responded with HTTP 200 at review time. |
+| Studio controls | Tested an invalid zone, a changed city and marker, a custom skill icon, a live button label and a disabled Lab page through draft preview and publishing. Regression tests also cover older backups and disabled features. |
 | Identity | Tested incorrect passwords, the code request cooldown, challenge binding, single use, expiry, the five-attempt limit and the required second step. The six-digit code is verified against a keyed digest. |
 | Sessions | Checked production cookie flags and database expiry for seven and 21 days. Tested an absent device cookie, replacement by another sign-in, stale logout, explicit logout and server-side expiration. Replaced sessions fail API authorization immediately. Open studio tabs also check again when visible and once a minute. |
 | Editing | Verified a private draft, protected previews, public publishing, revision retrieval, conflicting edits, malformed content rejection and a JSON backup round trip. Publishing reports missing media. |

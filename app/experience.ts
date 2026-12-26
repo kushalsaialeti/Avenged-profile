@@ -2,12 +2,12 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 
-export function start() {
+export function start(smooth = true, tilt = true) {
   gsap.registerPlugin(ScrollTrigger);
   gsap.ticker.lagSmoothing(0);
   const lenis = new Lenis({
     lerp: 0.125,
-    smoothWheel: true,
+    smoothWheel: smooth,
     stopInertiaOnNavigate: true,
   });
   lenis.on("scroll", ScrollTrigger.update);
@@ -17,6 +17,7 @@ export function start() {
   // Keep fragment URLs and keyboard navigation without a native jump preceding the tween.
   const jump = (e: MouseEvent) => {
     if (
+      !smooth ||
       e.defaultPrevented ||
       e.button ||
       e.metaKey ||
@@ -39,26 +40,26 @@ export function start() {
     e.preventDefault();
     if (location.hash !== link.hash)
       history.pushState(history.state, "", link.hash);
-    const distance = Math.abs(target.getBoundingClientRect().top);
-    lenis.scrollTo(
+    // A focus or browser scroll can move the viewport between Lenis frames.
+    // Resolve the absolute position from a single layout snapshot.
+    const top = target.getBoundingClientRect().top;
+    const distance = Math.abs(top);
+    const home =
       target.id === "hero" &&
-        target === document.querySelector("main>:first-child")
-        ? 0
-        : target,
-      {
-        offset: target.classList.contains("section")
-          ? Math.min(70, parseFloat(getComputedStyle(target).paddingTop) - 25)
-          : 0,
-        duration: Math.min(0.94, 0.44 + distance / 5500),
-        easing: (t) => 1 - Math.pow(1 - t, 4),
-        onComplete: () => {
-          if (e.detail === 0) {
-            if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
-            target.focus({ preventScroll: true });
-          }
-        },
+      target === document.querySelector("main>:first-child");
+    const inset = target.classList.contains("section")
+      ? Math.max(0, 108 - parseFloat(getComputedStyle(target).paddingTop))
+      : 88;
+    lenis.scrollTo(home ? 0 : window.scrollY + top - inset, {
+      duration: Math.min(0.94, 0.44 + distance / 5500),
+      easing: (t) => 1 - Math.pow(1 - t, 4),
+      onComplete: () => {
+        if (e.detail === 0) {
+          if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
+          target.focus({ preventScroll: true });
+        }
       },
-    );
+    });
   };
   document.addEventListener("click", jump);
   const ctx = gsap.context(() => {
@@ -84,14 +85,15 @@ export function start() {
           opacity: 0.55,
           stagger: 0.065,
         });
-        gsap.from(".fanWrapper", {
-          ...entry,
-          duration: 1.02,
-          rotation: 6,
-          scale: 0.93,
-          y: 26,
-          ease: "power4.out",
-        });
+        if (all(".fanWrapper").length)
+          gsap.from(".fanWrapper", {
+            ...entry,
+            duration: 1.02,
+            rotation: 6,
+            scale: 0.93,
+            y: 26,
+            ease: "power4.out",
+          });
       }
       if (all(".arrive").length)
         gsap.from(".arrive", { ...entry, y: 14, opacity: 0.65, stagger: 0.09 });
@@ -251,7 +253,7 @@ export function start() {
         scrollTrigger: trigger(el),
       });
     });
-    if (matchMedia("(hover:hover) and (pointer:fine)").matches) {
+    if (tilt && matchMedia("(hover:hover) and (pointer:fine)").matches) {
       all(".workcard,.magnetic").forEach((node) => {
         const card = node.classList.contains("workcard");
         if (card) gsap.set(node, { transformPerspective: 1150 });

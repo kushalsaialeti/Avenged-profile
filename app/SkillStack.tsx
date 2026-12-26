@@ -5,15 +5,33 @@ import {
   Database,
   BrainCircuit,
   AudioLines,
+  Code2,
+  Cloud,
+  Smartphone,
+  PenTool,
   ArrowUpRight,
   Plus,
   Minus,
 } from "lucide-react";
-import { commas, safeLink, type Row } from "@/lib/portfolio";
+import { commas, skillSymbols, safeLink, type Row } from "@/lib/portfolio";
 import { SiteLink } from "./SiteLink";
+import { TechIcon } from "./Tech";
 import "./skills.css";
 
-const symbols = [PanelsTopLeft, Database, BrainCircuit, AudioLines];
+const symbols = [
+  PanelsTopLeft,
+  Database,
+  BrainCircuit,
+  AudioLines,
+  Code2,
+  Cloud,
+  Smartphone,
+  PenTool,
+];
+function glyph(row: Row, i: number) {
+  const id = skillSymbols.findIndex((name) => name === row.glyph);
+  return symbols[id > 0 ? id - 1 : i % 4];
+}
 const number = (n: number) => String(n + 1).padStart(2, "0");
 
 function Circuit() {
@@ -56,7 +74,13 @@ function Circuit() {
   );
 }
 
-export default function SkillStack({ items }: { items: Row[] }) {
+export default function SkillStack({
+  items,
+  layersVisible,
+}: {
+  items: Row[];
+  layersVisible: boolean;
+}) {
   const [idx, select] = useState(0);
   const active = Math.min(idx, items.length - 1);
   const item = items[active];
@@ -65,84 +89,86 @@ export default function SkillStack({ items }: { items: Row[] }) {
   const start = Math.max(0, Math.min(active - 1, items.length - 4));
   const layers = items.slice(start, start + 4);
   return (
-    <div className="skillsLayout">
-      <div
-        className="stackScene"
-        role="group"
-        aria-label="Skill layers"
-        onPointerMove={(e) => {
-          if (
-            e.pointerType !== "mouse" ||
-            e.currentTarget.closest(".still") ||
-            window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          )
-            return;
-          const b = e.currentTarget.getBoundingClientRect();
-          e.currentTarget.style.setProperty(
-            "--spin",
-            ((e.clientX - b.left) / b.width - 0.5) * 21 + "deg",
-          );
-          e.currentTarget.style.setProperty(
-            "--tilt",
-            ((e.clientY - b.top) / b.height - 0.5) * -12 + "deg",
-          );
-        }}
-        onPointerLeave={(e) => {
-          e.currentTarget.style.removeProperty("--spin");
-          e.currentTarget.style.removeProperty("--tilt");
-        }}
-      >
-        <div className="boardGrid" />
-        <div className="boardStack">
-          {layers.map((t, i) => {
-            const index = start + i;
-            const Icon = symbols[index % symbols.length];
-            const offset = (i - (layers.length - 1) / 2) * 29;
-            return (
-              <div
-                className="layerSlot"
-                key={t.id}
-                style={
-                  {
-                    "--spread": offset + "%",
-                    "--gap":
-                      index === active
-                        ? active === start
-                          ? "-3%"
-                          : "6%"
-                        : index < active
-                          ? "-10%"
-                          : "9%",
-                    zIndex: 5 - i,
-                  } as CSSProperties
-                }
-              >
-                <button
-                  className={"board" + (index === active ? " powered" : "")}
-                  tabIndex={-1}
-                  type="button"
-                  onClick={() => select(index)}
-                  aria-label={t.title + " layer"}
-                  aria-pressed={index === active}
-                >
-                  <span className="edge" />
-                  <span className="pcb">
-                    <Circuit />
-                    <span className="processor">
-                      <Icon size="58%" strokeWidth={1.6} />
-                    </span>
-                    <span className="indexStamp">{number(index)}</span>
-                    <span className="contacts" />
-                  </span>
-                </button>
-              </div>
+    <div className={"skillsLayout" + (layersVisible ? "" : " listOnly")}>
+      {layersVisible && (
+        <div
+          className="stackScene"
+          role="group"
+          aria-label="Skill layers"
+          onPointerMove={(e) => {
+            if (
+              e.pointerType !== "mouse" ||
+              e.currentTarget.closest(".still") ||
+              window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            )
+              return;
+            const b = e.currentTarget.getBoundingClientRect();
+            e.currentTarget.style.setProperty(
+              "--spin",
+              ((e.clientX - b.left) / b.width - 0.5) * 21 + "deg",
             );
-          })}
+            e.currentTarget.style.setProperty(
+              "--tilt",
+              ((e.clientY - b.top) / b.height - 0.5) * -12 + "deg",
+            );
+          }}
+          onPointerLeave={(e) => {
+            e.currentTarget.style.removeProperty("--spin");
+            e.currentTarget.style.removeProperty("--tilt");
+          }}
+        >
+          <div className="boardGrid" />
+          <div className="boardStack">
+            {layers.map((t, i) => {
+              const index = start + i;
+              const Icon = glyph(t, index);
+              const offset = (i - (layers.length - 1) / 2) * 29;
+              return (
+                <div
+                  className="layerSlot"
+                  key={t.id}
+                  style={
+                    {
+                      "--spread": offset + "%",
+                      "--gap":
+                        index === active
+                          ? active === start
+                            ? "-3%"
+                            : "6%"
+                          : index < active
+                            ? "-10%"
+                            : "9%",
+                      zIndex: 5 - i,
+                    } as CSSProperties
+                  }
+                >
+                  <button
+                    className={"board" + (index === active ? " powered" : "")}
+                    tabIndex={-1}
+                    type="button"
+                    onClick={() => select(index)}
+                    aria-label={t.title + " layer"}
+                    aria-pressed={index === active}
+                  >
+                    <span className="edge" />
+                    <span className="pcb">
+                      <Circuit />
+                      <span className="processor">
+                        <Icon size="58%" strokeWidth={1.6} />
+                      </span>
+                      <span className="indexStamp">{number(index)}</span>
+                      <span className="contacts" />
+                    </span>
+                  </button>
+                </div>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
       <div className="skillSelector">
         {items.map((t, i) => {
-          const Icon = symbols[i % symbols.length],
+          const Icon = glyph(t, i),
             expanded = i === active;
           return (
             <div className="skillRow" key={t.id}>
@@ -181,7 +207,10 @@ export default function SkillStack({ items }: { items: Row[] }) {
                 <p>{t.summary}</p>
                 <ul>
                   {commas(t.stack).map((label, n) => (
-                    <li key={n}>{label}</li>
+                    <li key={n}>
+                      <TechIcon name={label} />
+                      {label}
+                    </li>
                   ))}
                 </ul>
                 {safeLink(t.link) && (
