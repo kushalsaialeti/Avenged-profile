@@ -1,0 +1,584 @@
+.studio {
+  --muted: #a3a4b2;
+  --line: #292930;
+  --accent: #ff712f;
+  --display: Inter;
+  min-height: 100vh;
+  background: #0d0d13;
+  color: #faf9f6;
+  font-size: 1rem;
+  letter-spacing: -0.014em;
+}
+.studio :where(button, .control) {
+  border: 1px solid #34343c;
+  background: #1b1b23;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  min-height: 39px;
+  border-radius: 9px;
+  padding: 8px 14px;
+  line-height: 1.35;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.18s;
+}
+.studio :is(button, .control):hover,
+.studio [aria-pressed="true"] {
+  background: #31313e;
+}
+.studio button:disabled {
+  cursor: default;
+  opacity: 0.44;
+}
+.studio .primary {
+  background: var(--accent);
+  color: #120b07;
+  font-weight: 650;
+  border-color: var(--accent);
+}
+.studio .primary:hover {
+  background: #ff915e;
+}
+.studio h1 {
+  font-size: clamp(1.7rem, 2.4vw, 2.6rem);
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -0.044em;
+}
+.studio h3 {
+  font-size: 1.17rem;
+  font-weight: 600;
+  letter-spacing: -0.018em;
+}
+.studio p {
+  font-size: 1rem;
+  margin: 9px 0 0;
+}
+.studio small,
+.studio .state {
+  display: block;
+  color: var(--muted);
+  font-size: 0.84rem;
+  letter-spacing: 0;
+}
+.studio .state {
+  margin-right: auto;
+}
+.studio strong {
+  font-weight: 580;
+}
+.studio > aside {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 230px;
+  border-right: 1px solid var(--line);
+  background: #0b0b10;
+  padding: 0 15px 24px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #33333d transparent;
+  z-index: 6;
+}
+.studio .brand {
+  height: 86px;
+  padding-left: 10px;
+}
+.studio .brand b {
+  font-size: 0.78rem;
+  width: 50px;
+  height: 37px;
+}
+.studio nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.studio nav button {
+  background: transparent;
+  border: none;
+  color: #bcbcc7;
+  justify-content: flex-start;
+  padding: 10px 13px;
+  gap: 13px;
+  min-height: 42px;
+}
+.studio nav button:is(:nth-child(4), :nth-child(16), :nth-child(20)) {
+  margin-top: 16px;
+}
+.studio nav button[aria-current] {
+  background: #20202a;
+  color: white;
+  font-weight: 600;
+}
+.studio nav button[aria-current] svg {
+  color: var(--accent);
+}
+.studio em {
+  color: var(--accent);
+  margin-left: auto;
+  text-transform: uppercase;
+  font: 400 0.77rem Mono;
+  font-style: normal;
+}
+.studio .desk {
+  margin-left: 230px;
+}
+.studio .actions,
+.studio .deskHead,
+.studio .toolbox,
+.studio .panelhead,
+.studio .line,
+.studio .newActions,
+.studio .record,
+.studio .toolsBottom,
+.studio .rowActions,
+.studio .checkField,
+.studio .assetPick,
+.studio .colorEdit,
+.studio .swatches {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.studio .actions {
+  padding: 13px 4%;
+  border-bottom: 1px solid var(--line);
+  background: #0d0d13ed;
+  backdrop-filter: blur(10px);
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  justify-content: flex-end;
+}
+.studio .desk main {
+  margin: auto;
+  max-width: 1400px;
+  padding: 40px 4% 100px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.studio .deskHead,
+.studio .panelhead {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.studio .deskHead {
+  margin-bottom: 7px;
+}
+.studio .stats,
+.studio .columns,
+.studio .formgrid,
+.studio .assetGrid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.studio .panel {
+  background: #15151d;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: clamp(16px, 1.8vw, 36px);
+  min-width: 0;
+}
+.studio .stats strong {
+  display: block;
+  font-size: 2rem;
+  margin-top: 12px;
+  letter-spacing: -0.06em;
+}
+.studio .stats .panel:nth-child(2) strong {
+  color: var(--accent);
+}
+.studio .columns,
+.studio .formgrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.studio .columns .panelhead,
+.studio .panel > h3 {
+  margin-bottom: 18px;
+}
+.studio button.quick,
+.studio .line {
+  width: 100%;
+  background: transparent;
+  text-align: left;
+  min-height: 48px;
+  padding: 10px 0;
+  border: none;
+  border-radius: 0;
+  white-space: normal;
+  justify-content: space-between;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+.studio .quick + .quick,
+.studio .line + .line {
+  border-top: 1px solid var(--line);
+}
+.studio .quick:hover {
+  background: transparent;
+  color: var(--accent);
+}
+.studio .line {
+  flex-wrap: wrap;
+}
+.studio .line > div {
+  margin-right: auto;
+}
+.studio .quick small,
+.studio .line small {
+  margin-top: 6px;
+}
+.studio .toolbox,
+.studio .newActions,
+.studio .assetPick {
+  flex-wrap: wrap;
+}
+.studio .swatches {
+  gap: 6px;
+}
+.swatches i {
+  height: 27px;
+  width: 27px;
+  border: 1px solid #fff2;
+  border-radius: 7px;
+}
+.studio .checkField,
+.studio .colorEdit {
+  min-height: 46px;
+  font-size: 0.95rem;
+}
+.studio button.flip {
+  padding: 0;
+  min-height: 24px;
+  width: 44px;
+  border-radius: 20px;
+  display: block;
+  position: relative;
+  flex-shrink: 0;
+  background: #383841;
+  border: none;
+}
+.studio .flip[aria-checked="true"] {
+  background: var(--accent);
+}
+.flip i {
+  display: block;
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  top: 3px;
+  left: 3px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.25s;
+}
+.flip[aria-checked="true"] i {
+  transform: translateX(20px);
+}
+.studio .panel.records {
+  padding-block: 5px;
+}
+.studio .record {
+  gap: 22px;
+  min-height: 81px;
+  padding: 16px 0;
+}
+.studio .record + .record {
+  border-top: 1px solid var(--line);
+}
+.studio .record > svg {
+  color: #8f8d9d;
+  cursor: grab;
+}
+.studio .record img,
+.studio .assetPick img {
+  width: 66px;
+  height: 48px;
+  border-radius: 7px;
+  object-fit: cover;
+}
+.studio .assetPick img {
+  object-position: 50% 21%;
+}
+.studio .recordName {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.studio .recordName small {
+  margin-top: 4px;
+}
+.studio .rowActions {
+  gap: 6px;
+}
+.studio .rowActions button {
+  padding: 8px 10px;
+}
+.studio .rowActions button:last-child {
+  color: #faaca3;
+}
+.studio .overlay {
+  position: fixed;
+  z-index: 9;
+  inset: 0;
+  background: #040406ba;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(7px);
+  padding: 3vh 20px;
+}
+body:has(.overlay) {
+  overflow: hidden;
+}
+.studio .editor {
+  width: min(100%, 810px);
+  max-height: 94dvh;
+  overflow: auto;
+  background: #15151d;
+  border-radius: 20px;
+  border: 1px solid #343441;
+  scrollbar-width: thin;
+}
+.studio .editor > .panelhead,
+.studio .toolsBottom {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 17px 25px;
+  background: #15151d;
+  border-bottom: 1px solid var(--line);
+}
+.studio .toolsBottom {
+  bottom: 0;
+  top: auto;
+  border-bottom: none;
+  border-top: 1px solid var(--line);
+  justify-content: flex-end;
+}
+.studio .formgrid {
+  padding: 27px;
+  gap: 22px;
+}
+.studio .spread {
+  grid-column: 1/-1;
+}
+.studio .field label {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+  font-size: 0.94rem;
+}
+.studio .field small {
+  margin-top: 5px;
+}
+.studio .field :is(input:not([hidden]), textarea, select),
+.studio .toolbox :is(input, select),
+.studio .newActions select {
+  font-size: 1rem;
+  border: 1px solid #373742;
+  padding: 10px 13px;
+  background: #0c0c12;
+  color: white;
+  border-radius: 9px;
+  min-width: 0;
+  max-width: 100%;
+  resize: vertical;
+  color-scheme: dark;
+}
+.studio .field .assetPick {
+  margin-top: 12px;
+}
+.studio .field .assetPick label {
+  flex-direction: row;
+  align-items: center;
+}
+.studio .assetPick select,
+.studio .toolbox select,
+.studio .newActions select {
+  width: auto;
+  max-width: 220px;
+}
+.studio .field input[type="color"] {
+  padding: 2px;
+  cursor: pointer;
+  width: 62px;
+  height: 42px;
+}
+.studio .assetGrid {
+  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+}
+.studio .assetGrid .panel {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  overflow-wrap: anywhere;
+}
+.studio .assetGrid img {
+  width: 100%;
+  height: 145px;
+  object-fit: contain;
+  border-radius: 12px;
+}
+.studio .msg p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #dddde8;
+  margin-bottom: 16px;
+}
+.studio .preview {
+  flex-direction: column;
+  gap: 12px;
+}
+.studio .preview iframe {
+  border: 1px solid #ffffff20;
+  border-radius: 14px;
+  max-width: 100%;
+  background: #0a0a0f;
+  flex: 1;
+}
+.studio .toast {
+  position: fixed;
+  bottom: 24px;
+  max-width: 90%;
+  right: 4%;
+  font-size: 0.95rem;
+  z-index: 12;
+  box-shadow: 0 10px 35px #0007;
+  background: #fbf7ee;
+  color: #16161b;
+  padding: 14px 21px;
+  border-radius: 12px;
+}
+.studio .smMenu {
+  display: none;
+}
+@media (max-width: 1040px) {
+  .studio .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .studio .columns {
+    grid-template-columns: 1fr;
+  }
+  .studio .record {
+    gap: 12px;
+  }
+  .studio .record img {
+    display: none;
+  }
+  .studio .rowActions button {
+    padding: 8px;
+  }
+}
+@media (max-width: 820px) {
+  .studio > aside {
+    display: none;
+  }
+  .studio > aside.drawer {
+    display: block;
+  }
+  .studio .desk {
+    margin: 0;
+  }
+  .studio .smMenu {
+    display: flex;
+  }
+  .studio .shade {
+    position: fixed;
+    inset: 0;
+    background: #000a;
+    z-index: 5;
+    border: none;
+    border-radius: 0;
+  }
+  .studio .actions {
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .studio .actions button {
+    padding: 8px 11px;
+  }
+  .studio .state {
+    display: none;
+  }
+  .studio .desk main {
+    padding-top: 24px;
+  }
+  .studio .stats {
+    gap: 10px;
+  }
+}
+@media (max-width: 570px) {
+  .studio .formgrid {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+  .studio .record {
+    flex-wrap: wrap;
+    gap: 11px;
+  }
+  .studio .rowActions {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+  .studio .rowActions button {
+    padding: 9px 12px;
+  }
+  .studio .overlay {
+    padding: 8px;
+  }
+  .studio .preview .toolbox {
+    gap: 6px;
+  }
+  .studio .preview .toolbox select {
+    max-width: 146px;
+  }
+  .studio .preview .toolbox button {
+    padding: 8px;
+  }
+  .studio .stats .panel {
+    padding: 13px;
+  }
+  .studio .actions button {
+    font-size: 0.84rem;
+    padding: 8px;
+  }
+  .studio .actions button:nth-child(3) svg {
+    display: none;
+  }
+  .studio .formgrid > .field {
+    min-width: 0;
+  }
+  .studio .panelhead h3 {
+    font-size: 1.03rem;
+  }
+}
+
+.studio .desk .panel > h3 {
+  margin-bottom: 17px;
+}
+.studio .desk .panel .panelhead {
+  margin-bottom: 12px;
+}
+.studio .desk button.quick:hover {
+  color: #ffb890;
+}
+.studio .desk button.flip[aria-checked="true"] {
+  background: var(--accent);
+}
+.studio button[aria-current="page"] {
+  color: white;
+}
+.studio .overlay .toolbox {
+  justify-content: center;
+}
+.studio .deskHead > div:first-child {
+  max-width: 100%;
+}

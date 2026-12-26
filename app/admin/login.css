@@ -1,0 +1,92 @@
+.ownerGate {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(ellipse at 55% -20%, #492518, transparent 53%), #0a0a0f;
+}
+.ownerGate form {
+  width: min(100%, 420px);
+  min-width: 0;
+  display: grid;
+  padding: clamp(24px, 5vw, 42px);
+  border-radius: 24px;
+  background: #131318;
+  border: 1px solid #ffffff1f;
+  box-shadow: 0 22px 95px #0006;
+}
+.ownerBrand,
+.ownerLabel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 650;
+  width: fit-content;
+}
+.ownerLabel {
+  color: #ff8856;
+  margin: 36px 0 12px;
+  text-transform: uppercase;
+  font:
+    12px Mono,
+    monospace;
+  letter-spacing: 0.08em;
+}
+.ownerGate h1 {
+  font:
+    700 clamp(26px, 5vw, 36px)/1.14 Inter,
+    sans-serif;
+  letter-spacing: -0.05em;
+  margin: 0 0 12px;
+}
+.ownerGate label {
+  font-size: 14px;
+  margin: 19px 0 7px;
+}
+.ownerGate input {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #393941;
+  background: #0b0b10;
+  border-radius: 9px;
+  padding: 13px;
+  color: white;
+}
+.ownerGate input:focus-visible {
+  outline: 2px solid #ff8650;
+  outline-offset: 1px;
+}
+.ownerGate .passInput {
+  position: relative;
+}
+.ownerGate #password {
+  padding-right: 49px;
+}
+.passInput button {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 48px;
+  height: 100%;
+  color: #bcbcc7;
+}
+.ownerGate [role="alert"] {
+  font-size: 14px;
+  color: #ffaf91;
+  margin-top: 15px;
+}
+.ownerGate .signIn {
+  background: #ff7335;
+  color: #100d0c;
+  height: 50px;
+  gap: 10px;
+  border-radius: 10px;
+  font-weight: 650;
+  margin: 25px 0 20px;
+}
+.ownerGate .returnLink {
+  font-size: 14px;
+  color: #c0c0cc;
+  justify-self: center;
+}

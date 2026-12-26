@@ -1,0 +1,430 @@
+export type Row = Record<string, string>;
+export type Content = { settings: Row; lists: Record<string, Row[]> };
+export const lines = (s: string = "") =>
+  s
+    .split("\n")
+    .map((v) => v.trim())
+    .filter(Boolean);
+export const commas = (s: string = "") =>
+  s
+    .split(",")
+    .map((v) => v.trim())
+    .filter(Boolean);
+export const slugify = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+export const sectionNames: Row = {
+  hero: "Introduction",
+  strip: "Highlights",
+  work: "Selected work",
+  services: "Services",
+  process: "How I work",
+  skills: "Skills",
+  testimonials: "Testimonials",
+  about: "About me",
+  blog: "Writing",
+  contact: "Contact",
+  custom: "Custom content",
+};
+export const labels: Row = {
+  sections: "Homepage sections",
+  projects: "Projects",
+  services: "Services & prices",
+  process: "Process",
+  skills: "Skills",
+  timeline: "Journey",
+  testimonials: "Testimonials",
+  posts: "Blog",
+  faq: "FAQs",
+  tools: "Tools",
+  navigation: "Navigation",
+};
+export const fields: Row = {
+  sections: "title,eyebrow,description,image,button,link",
+  projects:
+    "title,slug,type,status,featured,summary,image,alt,video,role,stack,timeline,problem,steps,result,metrics,gallery,link,repo",
+  services: "title,eyebrow,summary,includes,inr,usd,timeline",
+  process: "title,eyebrow,summary",
+  skills: "title,stack,summary,link",
+  timeline: "title,eyebrow,summary",
+  testimonials: "title,role,summary,image,link",
+  posts: "title,slug,summary,tags,body,image,published,seoTitle,description",
+  faq: "title,summary",
+  tools: "title,summary",
+  navigation: "title,link",
+};
+export const settingFields: Row = {
+  "Identity & links":
+    "brand,name,role,location,bio,story,portrait,education,resume,email,linkedin,github,whatsapp,booking,seoTitle,description,workTitle,blogTitle,serviceTitle,serviceHighlight,serviceLine",
+  "Hero & buttons":
+    "available,availability,unavailable,headline,highlight,intro,primary,secondary,navContact,reply,highlights,contactTitle,contactText",
+  Theme: "theme,font,accent,glow,background,surface,text,muted,motion",
+  "Project brief": "projectTypes,features,deadlines,budgets,scopeText,helpText",
+};
+export const seed: Content = {
+  settings: {
+    workTitle: "All projects.",
+    blogTitle: "Engineering notes.",
+    serviceTitle: "Pick a",
+    serviceHighlight: "package.",
+    serviceLine: "I’ll handle the rest.",
+    brand: "Kushal Aleti",
+    name: "Kushal Sai Aleti",
+    role: "Full-stack developer",
+    location: "Bhimavaram, Andhra Pradesh, India",
+    bio: "I’m a full-stack developer and a final-year computer science student at SRKR Engineering College in Bhimavaram. My favourite part of building software is the first conversation, when a frustrating everyday task finally turns into a clear idea.",
+    story:
+      "I like sitting down with the people who will use a product. A conversation about selling accessories can turn into a question about packing orders, tracking colours or handling a last-minute change. Those details shape what I build.\n\nOutside coding, I volunteer with the Art of Living and travel whenever I can. Both give me a reason to listen to people I might never otherwise meet.",
+    education:
+      "B.Tech in Computer Science and Engineering, SRKR Engineering College · 2023–2027 (expected)",
+    github: "https://github.com/kushalsaialeti",
+    linkedin: "https://www.linkedin.com/in/kushalsaialeti/",
+    available: "yes",
+    availability: "Available for new projects",
+    unavailable: "Booking future projects",
+    headline: "I build custom\nsystems and",
+    highlight: "agentic AI\ninfrastructure.",
+    intro:
+      "I’m Kushal, a full-stack developer in India. I tailor dashboards, APIs and AI agents to your team’s workflows, data and tools.",
+    primary: "Discuss a project",
+    navContact: "Let’s talk",
+    secondary: "View client work",
+    reply: "",
+    highlights:
+      "Next.js\nReact\nTypeScript\nNode.js\nPostgreSQL\nPython\nTailwind CSS\nSupabase",
+    portrait: "/kushal.jpeg",
+    contactTitle: "Got an idea?\nLet’s build it.",
+    contactText:
+      "Describe the workflow you want to improve and the tools you already use. I’ll reply with a suggested first version, a timeline and a quote.",
+    seoTitle: "Kushal Aleti — Custom systems & agentic AI infrastructure",
+    description:
+      "Custom software systems and agentic AI infrastructure tailored to your requirements. Explore my client work, AI search projects and voice agent experiments.",
+    theme: "Midnight Forge",
+    font: "Syne",
+    accent: "#ff6b2c",
+    glow: "#7c5cff",
+    background: "#0a0a0f",
+    surface: "#15151d",
+    text: "#f4f1ea",
+    muted: "#adacbb",
+    motion: "yes",
+    projectTypes: "Custom system,AI agent,Dashboard,Web app,Online store,Other",
+    features:
+      "API integration,Admin panel,AI search,Voice calls,Human approval,Sign-in,Payments,Other",
+    deadlines: "In 3 days,In 1–2 weeks,Within a month,Flexible",
+    budgets:
+      "Under ₹15,000\n₹15,000–₹30,000\n₹30,000–₹60,000\nAbove ₹60,000\nLet’s discuss",
+    scopeText:
+      "We agree on requirements, deliverables and a quote before development starts.",
+    helpText:
+      "The three-day target applies only to a scoped MVP sprint. Custom systems and agent pilots have their own timelines.",
+  },
+  lists: {
+    navigation: [
+      { title: "Work", link: "/work" },
+      { title: "Services", link: "/services" },
+      { title: "Process", link: "/#process" },
+      { title: "Skills", link: "/#skills" },
+      { title: "About", link: "/about" },
+      { title: "Blog", link: "/blog" },
+    ],
+    sections: Object.keys(sectionNames)
+      .filter((k) => k !== "custom")
+      .map((kind) => ({
+        kind,
+        eyebrow: sectionNames[kind],
+        title:
+          (
+            {
+              work: "Client work & side projects.",
+              services: "What I can build for you.",
+              process: "How we’ll work together.",
+              skills: "Tools behind the work.",
+              testimonials: "In their words.",
+              about: "Beyond code.",
+              blog: "Notes from the build.",
+            } as Row
+          )[kind] || sectionNames[kind],
+      })),
+    projects: [
+      {
+        title: "Blush & Bae",
+        slug: "blush-and-bae",
+        type: "Client",
+        status: "Storefront live",
+        featured: "yes",
+        summary:
+          "A custom inventory system that lets the owner update products and track stock by colour and style.",
+        image: "/blush.webp",
+        alt: "Blush & Bae gift box with a satin bow and pearl charm",
+        role: "Requirements, design, frontend and backend",
+        stack: "Next.js, Node.js, Express, PostgreSQL, Cloudinary",
+        timeline: "Storefront deployed · Checkout in testing",
+        problem:
+          "A hair clip can come in several colours, and each colour sells out independently. The owner needed a way to manage those differences without rebuilding the storefront every time a product changed.",
+        steps:
+          "Mapped the shopping flow from browsing accessories to choosing a variant and placing an order.\nSeparated the product catalogue from its inventory so each variant can have its own stock count.\nBuilt a custom admin interface for catalogue changes, gift bundles and orders.\nConnected the payment flow for testing and kept cash on delivery under the store owner’s control.",
+        result:
+          "The storefront is deployed. The owner can manage the catalogue through a dedicated interface. Online checkout is still in testing.",
+        link: "https://blushandbaein.vercel.app/",
+      },
+      {
+        title: "MakeAWish",
+        slug: "makeawish",
+        type: "Personal project",
+        featured: "yes",
+        summary:
+          "A digital celebration library for sending personal wishes with photos, messages and a shareable link.",
+        image: "/wish.webp",
+        alt: "MakeAWish greeting card in a lavender envelope",
+        role: "Design, frontend, backend and deployment",
+        stack: "Next.js, PostgreSQL, Node.js, Express, Resend, Cloudinary",
+        timeline: "Deployed",
+        problem:
+          "A birthday wish can disappear into a busy group chat. I wanted people to have a place to collect favourite memories and give a friend a page they could return to.",
+        steps:
+          "Designed occasion templates that combine a personal message and a sequence of photos.\nBuilt a Next.js page for each recipient and a backend to organise wishes and delivery details.\nUsed Cloudinary for the media and Resend for email delivery.",
+        result:
+          "A sender can put a celebration together and share it through a single link. The recipient can open it on a phone without a design tool.",
+        link: "https://makeawishh.vercel.app/",
+      },
+      {
+        title: "IntentCart",
+        slug: "intentcart",
+        featured: "yes",
+        type: "Personal project",
+        summary:
+          "AI search that checks a shopper’s budget and exclusions before ranking products from 74,128 entries.",
+        role: "Full-stack development and retrieval design",
+        stack: "Python, FastAPI, React, FAISS, SQLite",
+        timeline: "V2 in development",
+        problem:
+          "“A simple summer wedding kurta under ₹1,500, no florals.” A keyword search can match floral prints even when a shopper explicitly asks to avoid them.",
+        steps:
+          "Turn the request into structured preferences, including exclusions and price limits.\nRetrieve candidates using product embeddings and a FAISS index.\nApply hard filters before ranking the remaining options and explaining each match.",
+        result:
+          "The second iteration works with a local index of 74,128 product vectors. I’m exploring how to combine it with verified web results.",
+        metrics: "74,128 product vectors\n50 initial local candidates",
+        link: "https://cartfinder.vercel.app/",
+        repo: "https://github.com/kushalsaialeti/Intentcart",
+      },
+      {
+        title: "Sushifyyyy",
+        slug: "sushifyyyy",
+        type: "Experiment",
+        status: "Beta",
+        summary:
+          "A mobile recording studio designed around a singer’s first take.",
+        role: "Product design and mobile development",
+        stack: "React Native, Expo, Supabase",
+        timeline: "Creator beta",
+        problem:
+          "A singer wants to try a verse before committing to a full recording session. A busy production interface gets in the way of that first take.",
+        steps:
+          "Designed the studio around a single record control and a clear waveform.\nMade a backing track optional, so the singer can start with just their voice.\nSeparated creator approval from recording using a small admin app and Supabase.",
+        result:
+          "The project is in creator beta. The focus is recording, reviewing and exporting a take.",
+      },
+
+      {
+        title: "AgentChintu",
+        slug: "agentchintu",
+        featured: "yes",
+        type: "Experiment",
+        status: "In development",
+        summary:
+          "A voice agent prototype exploring how to connect phone calls, backend tools and follow-up tasks.",
+        role: "System design and prototyping",
+        stack: "FastAPI, Exotel, PostgreSQL, Redis",
+        timeline: "In development",
+        problem:
+          "A phone call can leave a team with a second job. Someone still has to capture the request, check the details and pass it to the right person.",
+        steps:
+          "Map the call flow and identify which actions require a person’s approval.\nDesign a FastAPI service to connect the phone provider to the workflow.\nPlan how PostgreSQL will store call outcomes and how Redis could manage short-lived state.",
+        result:
+          "I’m working on the architecture and prototype. The next milestone is a test call that captures a request and hands it to a person for review.",
+      },
+    ],
+    services: [
+      {
+        title: "Custom systems",
+        eyebrow: "For your operations",
+        summary:
+          "Bring orders, inventory, customer requests or reporting into one tool built around how your team works.",
+        includes:
+          "Requirements and workflow review\nDashboards and role-based access\nAPI and database integrations",
+        timeline: "Estimated after a workflow review",
+      },
+      {
+        title: "Agentic AI infrastructure",
+        eyebrow: "For a pilot workflow",
+        summary:
+          "Prototype an AI agent that can look up information, call your APIs and ask a person to approve sensitive actions.",
+        includes:
+          "One clearly defined workflow\nTool and data connections\nTest cases, review steps and handover",
+        timeline: "Scoped after a feasibility check",
+      },
+      {
+        title: "MVP sprint",
+        eyebrow: "For a first launch",
+        summary:
+          "Test a single workflow with a small, working app before investing in the full system.",
+        includes:
+          "Up to five screens\nSign-in and a database\nOne integration and deployment",
+        timeline: "Three-day target for an agreed small scope",
+      },
+    ],
+    process: [
+      {
+        eyebrow: "First call",
+        title: "Listen",
+        summary: "We talk through the problem and who needs it solved.",
+      },
+      {
+        eyebrow: "Before coding",
+        title: "Scope",
+        summary:
+          "You get a written plan, a price and a clear definition of done.",
+      },
+      {
+        eyebrow: "Development",
+        title: "Build",
+        summary: "I design, code and connect the first agreed workflow.",
+      },
+      {
+        eyebrow: "During the build",
+        title: "Update",
+        summary: "You see what works, what changed and what’s next.",
+      },
+      {
+        eyebrow: "After launch",
+        title: "Support",
+        summary: "We review feedback, fix issues and plan improvements.",
+      },
+    ],
+    skills: [
+      {
+        title: "Interfaces",
+        stack: "React, Next.js, TypeScript, Expo",
+        summary:
+          "I design dashboards, admin tools and mobile screens around the tasks people repeat every day.",
+        link: "/work/blush-and-bae",
+      },
+      {
+        title: "Backend systems",
+        stack: "Node.js, Express, PostgreSQL, Supabase",
+        summary:
+          "I connect accounts, structured data, media uploads and email delivery.",
+        link: "/work/makeawish",
+      },
+      {
+        title: "Applied AI",
+        stack: "Python, FastAPI, FAISS, SQLite",
+        summary:
+          "I combine semantic retrieval with explicit rules for price, category and exclusions.",
+        link: "/work/intentcart",
+      },
+      {
+        title: "Voice agents",
+        stack: "FastAPI, Exotel, Redis, PostgreSQL",
+        summary:
+          "I’m prototyping a phone agent that captures requests, records the outcome and hands decisions to a person for review.",
+        link: "/work/agentchintu",
+      },
+    ],
+    timeline: [
+      {
+        eyebrow: "2023–2027 · Expected",
+        title: "SRKR Engineering College",
+        summary: "B.Tech in Computer Science and Engineering, Bhimavaram.",
+      },
+      {
+        eyebrow: "Team project",
+        title: "Smart India Hackathon",
+        summary: "Shortlisted at the college level.",
+      },
+      {
+        eyebrow: "Community",
+        title: "Art of Living",
+        summary:
+          "Volunteering and working with people outside my engineering courses.",
+      },
+    ],
+    testimonials: [],
+    posts: [
+      {
+        title: "What fits in a three-day MVP?",
+        slug: "three-day-mvp",
+        tags: "Product, Planning",
+        summary:
+          "A small store is a useful way to draw the line between a first release and a full product.",
+        body: "Imagine a shop owner wants to take online orders. The first conversation is about the order, from choosing a product to seeing it appear in the owner’s queue. That gives us something concrete to test by the third day.\n\n## Pick one journey\nI sketch five screens. A catalogue, a product detail page, a basket, an order form and a simple order list for the owner. I ask which single integration matters most. If it’s email, a payment gateway waits for the next phase.\n\n## Make the handover specific\nI write down who supplies the product photos, which account holds the data and how we’ll test a successful order. The clock starts once we agree on those details.\n\n## Keep the second list\nDiscount rules, analytics and returns still matter. I keep them in a second list so the owner can decide what earns a place in the next release after trying the first one.",
+      },
+      {
+        title: "Why “no florals” changed my search pipeline",
+        slug: "no-florals",
+        tags: "AI, Search",
+        summary:
+          "How one small phrase in a fashion query changes the order of retrieval and filtering.",
+        body: "When someone types “a summer kurta, no florals,” the word florals is still part of the query. A similarity search may return beautiful floral kurtas. All of them miss the point.\n\n## Separate taste from requirements\nIn IntentCart I treat summer style as a preference and the print exclusion as a rule. A price ceiling belongs in the second group too.\n\n## Filter before explaining\nI use vector retrieval to find candidates, then check the structured fields. A convincing explanation cannot rescue an item that breaks a hard constraint. When metadata is missing, the honest thing to do is to flag uncertainty or leave the item out.",
+      },
+    ],
+    faq: [
+      {
+        title: "When does the three-day MVP sprint start?",
+        summary:
+          "Once we agree on a written scope and I have the content, access and integration credentials I need. External approvals can take longer.",
+      },
+      {
+        title: "What if I need more than five screens?",
+        summary:
+          "We can split the product into phases or scope a custom build. You’ll have a timeline and price before work starts.",
+      },
+      {
+        title: "Can you work with an existing app?",
+        summary:
+          "Yes. Send a short description of the current stack and the change you need. I’ll start with an integration review.",
+      },
+      {
+        title: "What happens after launch?",
+        summary:
+          "I walk you through the handover. We agree on fixes and any ongoing maintenance separately.",
+      },
+    ],
+    tools: [
+      {
+        title: "VS Code & GitHub",
+        summary: "Writing, reviewing and tracking changes.",
+      },
+      {
+        title: "Windows & Ubuntu on WSL",
+        summary: "A local environment for web projects and Python experiments.",
+      },
+      {
+        title: "Vercel, Render & Supabase",
+        summary: "Deploying frontends, running APIs and managing data.",
+      },
+    ],
+  },
+};
+for (const [key, items] of Object.entries(seed.lists))
+  items.forEach((item, i) => {
+    item.id = key + "-" + i;
+    item.visible = "yes";
+  });
+export function publicContent(data: Content): Content {
+  const lists: Content["lists"] = {};
+  for (const [key, items] of Object.entries(data.lists))
+    lists[key] = items.filter(
+      (r) =>
+        r.visible !== "no" &&
+        !r.deleted &&
+        (!r.published || Date.parse(r.published) <= Date.now()),
+    );
+  return { settings: data.settings, lists };
+}
+export function safeLink(url: string = "") {
+  return /^(https?:\/\/|\/(?![\/\\])|#)/i.test(url.trim()) ? url.trim() : "";
+}
