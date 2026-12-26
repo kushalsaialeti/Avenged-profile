@@ -48,9 +48,15 @@ These are server settings. Keep the original variable names without a `NEXT_PUBL
 ## 3. Apply the schema and test locally
 
 ```powershell
-npm.cmd run db:migrate
-npm.cmd run dev
+npm.cmd run db:check
+if ($LASTEXITCODE -eq 0) { npm.cmd run db:migrate }
 ```
+
+The check runs a read-only connection test on DATABASE_URL and any separate migration URI. It reports which file supplies each variable without displaying the URL. The commands use the Next.js development environment by default. An empty `DATABASE_URL=` in `.env.local` takes priority over a value in `.env`. Fill in that line or remove the blank override. Check shell variables and `.env.development.local` too if the reported source differs from what you expect.
+
+For local use, copy the **Session pooler** URI from **Connect** in your Supabase project into DATABASE_URL. Replace the password placeholder with the URL-encoded database password. You can leave MIGRATION_DATABASE_URL and SUPABASE_CA_PEM blank for this setup. Keep connection strings private.
+
+After the migration succeeds, run `npm.cmd run dev` once. If Next already lists a server for this folder, use its URL. To restart, press Ctrl+C in the terminal running the original server first.
 
 The migration targets MIGRATION_DATABASE_URL when supplied and otherwise uses DATABASE_URL. It creates the private portfolio schema. Alternatively, run the SQL in [the migration](supabase/migrations/202612260001_portfolio.sql) through the Supabase SQL Editor under the same database owner used at runtime.
 

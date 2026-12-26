@@ -1,9 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { randomUUID, randomBytes, pbkdf2Sync } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
@@ -14,6 +15,52 @@ const salt = randomBytes(16).toString("hex");
 const verifier =
   salt + "." + pbkdf2Sync(password, salt, 600000, 32, "sha256").toString("hex");
 const testUrl = process.env.TEST_DATABASE_URL;
+
+function migrationCLI(t) {
+  const cwd = mkdtempSync(join(tmpdir(), "portfolio-env-"));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const script = fileURLToPath(
+    new URL("../scripts/migrate.mjs", import.meta.url),
+  );
+  const env = { ...process.env, NODE_ENV: "development" };
+  for (const name of [
+    "DATABASE_URL",
+    "MIGRATION_DATABASE_URL",
+    "SUPABASE_CA_PEM",
+    "__NEXT_PROCESSED_ENV",
+  ])
+    delete env[name];
+  return {
+    write(file, input) {
+      writeFileSync(join(cwd, file), input, { mode: 0o600 });
+    },
+    run(...args) {
+      const result = spawnSync(process.execPath, [script, ...args], {
+        cwd,
+        env,
+        encoding: "utf8",
+        timeout: 15000,
+      });
+      if (result.error) throw result.error;
+      return { status: result.status, log: result.stdout + result.stderr };
+    },
+  };
+}
+
+test("Migration CLI identifies missing and shadowed URLs without printing credentials", (t) => {
+  const cli = migrationCLI(t);
+  assert.match(cli.run().log, /DATABASE_URL is missing/);
+  cli.write(".env", "DATABASE_URL=https://example.invalid/secret-marker");
+  const bad = cli.run("--check");
+  assert.equal(bad.status, 1);
+  assert.match(bad.log, /Using DATABASE_URL from \.env\./);
+  assert.doesNotMatch(bad.log, /secret-marker/);
+  cli.write(".env.local", "DATABASE_URL=\n");
+  const blank = cli.run();
+  assert.equal(blank.status, 1);
+  assert.match(blank.log, /DATABASE_URL is empty in \.env\.local/);
+  assert.doesNotMatch(blank.log, /secret-marker/);
+});
 
 async function server(t, database = "") {
   const root = mkdtempSync(join(tmpdir(), "portfolio-test-"));
@@ -171,17 +218,28 @@ test(
     url.pathname = "/" + database;
     const sql = connect(url.href);
     try {
-      await sql
-        .unsafe(
-          readFileSync(
-            new URL(
-              "../supabase/migrations/202612260001_portfolio.sql",
-              import.meta.url,
-            ),
-            "utf8",
-          ),
-        )
-        .simple();
+      await t.test(
+        "CLI reads .env, checks read-only and migrates via .env.local",
+        async (dbTest) => {
+          const cli = migrationCLI(dbTest);
+          cli.write(".env", "DATABASE_URL=" + url.href);
+          cli.write(".env.local", "MIGRATION_DATABASE_URL=\n");
+          const check = cli.run("--check");
+          assert.equal(check.status, 0, check.log);
+          assert.match(check.log, /DATABASE_URL connection OK/);
+          const [before] =
+            await sql`select to_regnamespace('portfolio') is null as empty`;
+          assert.equal(before.empty, true);
+          cli.write(".env.local", "MIGRATION_DATABASE_URL=" + url.href);
+          const migrated = cli.run();
+          assert.equal(migrated.status, 0, migrated.log);
+          assert.match(
+            migrated.log,
+            /Using MIGRATION_DATABASE_URL from \.env\.local/,
+          );
+          assert.match(migrated.log, /Applied 202612260001_portfolio.sql/);
+        },
+      );
       await t.test("Portfolio workflow", async (appTest) => {
         const { api, page, mail } = await server(appTest, url.href);
         const credentials = { email: loginEmail, password };
