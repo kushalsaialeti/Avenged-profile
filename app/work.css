@@ -1,0 +1,887 @@
+.site .work .sectionTitle,
+.workArchive > .eyebrow {
+  position: relative;
+  justify-content: center;
+  text-align: center;
+  margin: 0;
+}
+.site .work .sectionTitle {
+  padding-bottom: clamp(32px, 4vw, 72px);
+}
+.site .work .sectionTitle .eyebrow {
+  justify-content: center;
+}
+.site .work .sectionTitle > .under {
+  position: absolute;
+  right: 0;
+  bottom: calc(4vw + 10px);
+}
+.site .work .sectionTitle h2,
+.site .workArchive h1 {
+  font-family: "Instrument Serif", serif;
+  font-size: clamp(3.2rem, 6.1vw, 7.5rem);
+  letter-spacing: -0.035em;
+  font-weight: 400;
+  line-height: 1.03;
+  text-align: center;
+}
+.site .work :is(h2, .eyebrow) em,
+.workArchive h1 em {
+  color: var(--accent);
+  background: linear-gradient(115deg, var(--accent), #ff597e 66%, #e571fa);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  padding-right: 0.1em;
+}
+.projectRail {
+  --gutter: clamp(10px, 1.2vw, 20px);
+  position: relative;
+  padding-block: clamp(34px, 4vw, 72px);
+  border-block: 1px solid var(--line);
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 59% minmax(0, 1fr);
+  grid-template-rows: repeat(var(--rows), auto);
+  row-gap: clamp(48px, 6.4vw, 102px);
+}
+.projectRail:before {
+  content: "";
+  position: absolute;
+  inset: 0 41% 0 0;
+  border-inline: 1px solid var(--line);
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--fg) 10%, transparent) 0.75px,
+    transparent 0.9px
+  );
+  background-size: 6px 6px;
+  z-index: -1;
+  pointer-events: none;
+}
+.site .workcard.projectSlide {
+  display: contents;
+}
+.workVisual {
+  grid-column: 1;
+  grid-row: var(--row);
+  min-width: 0;
+  align-self: center;
+  padding-inline: var(--gutter);
+  perspective: 1100px;
+  scroll-margin: 110px;
+}
+.projectBrowser {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1.51;
+  border: clamp(5px, 0.59vw, 10px) solid transparent;
+  border-radius: clamp(19px, 1.9vw, 32px);
+  background:
+    radial-gradient(
+        ellipse at 51% 48%,
+        color-mix(in srgb, var(--tone) 32%, #090910),
+        color-mix(in srgb, var(--tone) 10%, #07070c) 88%
+      )
+      padding-box,
+    linear-gradient(135deg, #505055, #222226 25%, #16161a 78%, #43434b)
+      border-box;
+  box-shadow:
+    0 18px 34px #0003,
+    inset 0 0 0 1px #ffffff26;
+  color: white;
+}
+.screenTarget {
+  position: absolute;
+  inset: 0;
+  border-radius: clamp(14px, 1.4vw, 24px);
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  color: white;
+  text-align: center;
+}
+.projectIdentity {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 53%;
+  gap: clamp(10px, 1.1vw, 18px);
+  margin: auto;
+  width: 49%;
+  font-weight: 600;
+  font-size: clamp(0.92rem, 1.4vw, 1.55rem);
+  line-height: 1.2;
+  letter-spacing: -0.036em;
+  text-wrap: balance;
+  transition:
+    transform 0.64s var(--ease),
+    opacity 0.34s;
+}
+.projectIdentity > span {
+  display: grid;
+  place-items: center;
+  width: clamp(48px, 5.2vw, 92px);
+  aspect-ratio: 1;
+  color: #fff;
+  border-radius: 30%;
+  background: linear-gradient(
+    145deg,
+    var(--tone),
+    color-mix(in srgb, var(--tone) 56%, #1c0b36)
+  );
+  box-shadow:
+    0 10px 40px color-mix(in srgb, var(--tone) 24%, transparent),
+    inset 0 2px 3px #fffa,
+    inset 0 -3px 4px #0002;
+}
+.projectIdentity svg {
+  width: 56%;
+  height: 56%;
+  filter: drop-shadow(0 2px 3px #0003);
+}
+.projectCanvas {
+  position: absolute;
+  top: 56%;
+  left: 5.5%;
+  width: 89%;
+  aspect-ratio: 1.6;
+  background: #111;
+  border-radius: clamp(9px, 0.94vw, 17px);
+  overflow: hidden;
+  border: 1px solid #ffffff45;
+  box-shadow: 0 12px 55px #0006;
+  transition: top 0.84s cubic-bezier(0.22, 0.75, 0.18, 1);
+}
+.projectCanvas > img,
+.projectCanvas > video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.projectCanvas > video {
+  position: absolute;
+  inset: 0;
+}
+.screenBar,
+.screenBar :is(button, a),
+.screenPicker,
+.dialogBar,
+.dialogBar a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.screenBar {
+  position: absolute;
+  z-index: 2;
+  top: 3%;
+  left: 5.5%;
+  right: 5.5%;
+  color: #fff;
+  font-size: 0.81rem;
+  transform: translateY(-6px);
+  opacity: 0;
+  transition:
+    opacity 0.25s,
+    transform 0.35s;
+}
+.screenBar :is(a, button) {
+  min-height: 32px;
+}
+.screenPicker {
+  font:
+    0.76rem Mono,
+    monospace;
+  gap: 2px;
+}
+.screenPicker button {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+.screenPicker button:hover {
+  background: #8883;
+}
+.screenBar :is(a, button):hover {
+  color: var(--tone);
+}
+.browserLights {
+  display: flex;
+  gap: 5px;
+  margin-right: auto;
+}
+.browserLights i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff6;
+}
+.browserLights i:first-child {
+  background: var(--tone);
+}
+.projectInsight {
+  display: flex;
+  align-items: start;
+  gap: 14px;
+  position: absolute;
+  bottom: 4%;
+  inset-inline: 7%;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.3s,
+    transform 0.4s var(--ease);
+  background: #0b0b12eb;
+  color: white;
+  border: 1px solid #ffffff21;
+  border-radius: 12px;
+  text-align: left;
+  padding: 10px 14px;
+  font-size: clamp(0.7rem, 0.91vw, 0.9rem);
+}
+.projectInsight span {
+  flex: 1;
+}
+.projectInsight b {
+  display: block;
+  color: var(--tone);
+  margin-bottom: 2px;
+  font-size: 0.85em;
+}
+.projectBrowser:focus-within .screenTarget {
+  outline-offset: -4px;
+}
+@media (hover: hover) {
+  .projectBrowser:is(:hover, :focus-within) .projectCanvas {
+    top: 15%;
+  }
+  .projectBrowser:is(:hover, :focus-within) .projectIdentity {
+    opacity: 0;
+    transform: translateY(-42%);
+  }
+  .projectBrowser:is(:hover, :focus-within) :is(.screenBar, .projectInsight) {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.18s;
+  }
+}
+
+.projectEye {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .screenTarget[data-pointing="true"] {
+    cursor: none;
+  }
+  .projectEye {
+    display: block;
+    position: fixed;
+    inset: 0 auto auto 0;
+    z-index: 999;
+    pointer-events: none;
+    width: 0;
+    height: 0;
+  }
+  .projectEye svg {
+    position: absolute;
+    width: 102px;
+    height: 80px;
+    left: -51px;
+    top: -40px;
+    overflow: visible;
+    filter: drop-shadow(0 5px 7px #0005)
+      drop-shadow(0 0 10px color-mix(in srgb, currentColor 45%, transparent));
+    animation: eyeOpen 0.32s cubic-bezier(0.24, 1.8, 0.46, 1) both;
+    transition: scale 0.14s ease-out;
+  }
+  .projectEye[data-press] svg {
+    scale: 0.75;
+  }
+  .eyeBlink {
+    transform-origin: 0 0;
+    animation: eyeBlink 4.2s ease-in-out infinite;
+  }
+  .eyeGlint {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: eyeShine 1.9s ease-in-out infinite alternate;
+  }
+  .eyeGlint.mini {
+    animation-delay: -1.4s;
+  }
+  @keyframes eyeOpen {
+    from {
+      transform: scale(0.28) rotate(-18deg);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+  @keyframes eyeBlink {
+    0%,
+    39%,
+    44%,
+    85%,
+    90%,
+    100% {
+      transform: scaleY(1);
+    }
+    41.5%,
+    87.5% {
+      transform: scaleY(0.065);
+    }
+  }
+  @keyframes eyeShine {
+    from {
+      transform: scale(0.65) rotate(-12deg);
+    }
+    to {
+      transform: scale(1.16) rotate(15deg);
+    }
+  }
+}
+
+.projectCopy {
+  grid-column: 2;
+  grid-row: var(--row);
+  min-width: 0;
+  align-self: center;
+  padding-left: clamp(32px, 3.45vw, 62px);
+  overflow-wrap: anywhere;
+}
+.projectRail[data-pinned="true"] .projectCopy {
+  position: sticky;
+  top: var(--details-top);
+  grid-row: 1/-1;
+  align-self: start;
+  margin-top: clamp(10px, 1.3vw, 26px);
+}
+.projectCopy[inert] {
+  pointer-events: none;
+}
+.workTicks {
+  position: sticky;
+  top: var(--details-top);
+  align-self: start;
+  grid-column: 2;
+  grid-row: 1/-1;
+  display: flex;
+  flex-direction: column;
+  margin-top: calc(clamp(10px, 1.3vw, 26px) + 2px);
+  padding-top: clamp(30px, 3.05vw, 50px);
+  width: clamp(27px, 2.85vw, 48px);
+  max-height: 50svh;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.workTicks button {
+  min-height: 14px;
+  justify-content: start;
+  padding-left: 24%;
+}
+.workTicks i {
+  height: 2px;
+  width: 34%;
+  background: var(--muted);
+  opacity: 0.48;
+  border-radius: 4px;
+  transition:
+    width 0.32s var(--ease),
+    opacity 0.3s,
+    background 0.3s;
+}
+.workTicks button:is([aria-pressed="true"], :hover) i {
+  width: 82%;
+  background: var(--accent);
+  opacity: 1;
+}
+.projectMeta,
+.stackCaption {
+  align-items: center;
+  display: flex;
+  font:
+    500 clamp(0.66rem, 0.78vw, 0.78rem)/1.45 Mono,
+    monospace;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.projectMeta {
+  gap: 6px 12px;
+  flex-wrap: wrap;
+}
+.projectOrdinal,
+.stackCaption:after {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.projectOrdinal {
+  color: var(--tone);
+  font-weight: 650;
+}
+.projectOrdinal:after {
+  content: "";
+  display: block;
+  width: 24px;
+  height: 1px;
+  background: currentColor;
+}
+.projectStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  padding: 4px 9px;
+  background: color-mix(in srgb, var(--tone) 7%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--tone) 19%, transparent);
+  border-radius: 20px;
+  color: color-mix(in srgb, var(--tone) 65%, var(--fg));
+  font:
+    520 clamp(0.69rem, 0.83vw, 0.84rem)/1.35 Inter,
+    sans-serif;
+  text-transform: none;
+  letter-spacing: -0.01em;
+}
+.projectStatus:before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--tone);
+}
+.projectHeadline h3 {
+  font-family: "Instrument Serif", serif;
+  font-size: clamp(2.85rem, 4.35vw, 5.1rem);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+  margin: clamp(10px, 1vw, 18px) 0 0;
+}
+.projectHeadline a:hover,
+.projectCopy .studyLink:hover {
+  color: var(--tone);
+}
+.projectCopy p {
+  color: color-mix(in srgb, var(--fg) 88%, var(--muted));
+  font-size: clamp(1rem, 1.18vw, 1.24rem);
+  font-weight: 450;
+  line-height: 1.57;
+  margin-top: 14px;
+  letter-spacing: -0.018em;
+  max-width: 47ch;
+  text-wrap: pretty;
+}
+.projectPoints {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: clamp(16px, 1.5vw, 22px) 0 0;
+  font-size: clamp(0.88rem, 1.01vw, 1.04rem);
+  line-height: 1.5;
+  letter-spacing: -0.012em;
+  color: color-mix(in srgb, var(--fg) 60%, var(--muted));
+}
+.projectPoints li {
+  display: flex;
+  align-items: baseline;
+  gap: 11px;
+}
+.projectPoints svg {
+  color: var(--tone);
+  flex: none;
+  width: 11px;
+  height: 11px;
+}
+.projectStack {
+  margin-top: clamp(19px, 1.8vw, 30px);
+}
+.stackCaption {
+  gap: 14px;
+}
+.stackCaption:after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.projectSlide .projectCopy .techNames {
+  display: flex;
+  gap: 7px;
+  margin: 11px 0 0;
+}
+.projectCopy .techItem {
+  --logo: var(--fg);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: nowrap;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--fg) 4.5%, var(--bg));
+  font-size: clamp(0.755rem, 0.91vw, 0.9rem);
+  font-weight: 510;
+  letter-spacing: -0.014em;
+  line-height: 1.4;
+  padding: 6px 10px;
+  color: var(--fg);
+  border-radius: 9px;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    translate 0.22s var(--ease);
+}
+.projectCopy .techItem:hover {
+  translate: 0 -2px;
+  background: color-mix(in srgb, var(--logo) 10%, var(--bg));
+  border-color: color-mix(in srgb, var(--logo) 42%, transparent);
+}
+.projectCopy .techItem .techMark {
+  color: var(--logo);
+  width: 16px;
+  height: 16px;
+}
+.projectCopy .techMark :is(i, img) {
+  width: 100%;
+  height: 100%;
+}
+.projectCopy [data-tech="node.js"] {
+  --logo: #84d564;
+}
+.projectCopy [data-tech="postgresql"] {
+  --logo: #72bcec;
+}
+.projectCopy [data-tech="cloudinary"] {
+  --logo: #81a3ff;
+}
+.projectCopy [data-tech="python"] {
+  --logo: #ffd35a;
+}
+.projectCopy [data-tech="fastapi"] {
+  --logo: #40d4be;
+}
+.projectCopy [data-tech="react"],
+.projectCopy [data-tech="react native"] {
+  --logo: #62dafb;
+}
+.projectCopy [data-tech="redis"] {
+  --logo: #ff6861;
+}
+.projectCopy [data-tech="sqlite"] {
+  --logo: #76cafa;
+}
+.projectCopy [data-tech="typescript"] {
+  --logo: #62a5fd;
+}
+.projectCopy [data-tech="supabase"] {
+  --logo: #43d49a;
+}
+.projectCopy [data-tech="faiss"],
+.projectCopy [data-tech="exotel"] {
+  --logo: #c3a3ff;
+}
+.projectCopy .projectActions {
+  padding-top: 0;
+  border-top: 0;
+  margin: clamp(20px, 1.9vw, 30px) 0 0;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.projectCopy .studyLink svg {
+  border-radius: 50%;
+  width: 31px;
+  height: 31px;
+  padding: 7px;
+  background: var(--soft);
+}
+.projectCopy .projectActions .liveLink {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  color: var(--fg);
+  padding: 10px 15px;
+}
+.projectCopy .projectActions .liveLink:hover {
+  border-color: var(--tone);
+}
+.paper .projectSlide {
+  --tone-ink: color-mix(in srgb, var(--tone) 48%, #222);
+}
+.paper .projectSlide :is(.projectOrdinal, .projectStatus, .projectPoints svg) {
+  color: var(--tone-ink);
+}
+.closeScreen {
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+.closeScreen:hover {
+  background: var(--soft);
+}
+/* The live app only receives input after a visitor explicitly opens it. */
+html:has(.projectDialog[open]) {
+  overflow: hidden;
+}
+.projectDialog {
+  width: min(95vw, 1440px);
+  height: 90dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+  border-radius: 18px;
+  box-shadow: 0 28px 90px #0006;
+}
+.projectDialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.projectDialog::backdrop {
+  background: #050509cf;
+  backdrop-filter: blur(12px);
+}
+.dialogBar {
+  gap: 16px;
+  padding: 10px 16px;
+  font-size: 0.9rem;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.dialogBar strong {
+  margin-right: auto;
+  font-size: 1.05rem;
+}
+.dialogBar :is(a, button) {
+  min-height: 36px;
+}
+.dialogBar .closeScreen {
+  width: 36px;
+  height: 36px;
+}
+.screenImage,
+.projectDialog iframe {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  border: 0;
+}
+.screenImage {
+  overflow: auto;
+  padding: 0;
+  overscroll-behavior: contain;
+}
+.screenImage button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: zoom-in;
+}
+.screenImage button:focus-visible {
+  outline-offset: -3px;
+}
+.screenImage button img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.screenImage button span {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #101016d9;
+  color: white;
+}
+.screenImage[data-zoom="true"] button {
+  width: max(140%, min(1360px, 290vw));
+  height: auto;
+  cursor: zoom-out;
+}
+.screenImage[data-zoom="true"] img {
+  height: auto;
+}
+
+@media (max-width: 1080px) {
+  .projectRail {
+    grid-template-columns: 55% minmax(0, 1fr);
+  }
+  .projectRail:before {
+    right: 45%;
+  }
+  .projectCopy .techItem {
+    padding: 5px 8px;
+  }
+  .screenBar {
+    top: 1%;
+    font-size: 0.74rem;
+  }
+  .projectInsight {
+    display: none;
+  }
+}
+@media (max-width: 860px) {
+  .site .work .sectionTitle > .under {
+    position: static;
+    margin: 18px auto 0;
+  }
+  .site .work .sectionTitle {
+    display: block;
+  }
+  .projectRail {
+    display: block;
+    padding: 0;
+    border-inline: 1px solid var(--line);
+  }
+  .projectRail:before {
+    display: none;
+  }
+  .site .workcard.projectSlide {
+    display: flex;
+    padding: 26px 0 36px;
+    border: 0;
+    background: none;
+    border-radius: 0;
+    overflow: visible;
+  }
+  .site .workcard.projectSlide + .projectSlide {
+    border-top: 1px solid var(--line);
+  }
+  .projectCopy {
+    display: contents;
+  }
+  .projectHeadline {
+    order: -1;
+    margin: 0 5% 14px;
+  }
+  .projectHeadline h3 {
+    font-size: clamp(2.4rem, 7vw, 3.1rem);
+  }
+  .projectMeta {
+    gap: 6px 8px;
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
+  }
+  .projectStatus {
+    font-size: 0.65rem;
+  }
+  .projectOrdinal {
+    gap: 8px;
+  }
+  .projectOrdinal:after {
+    width: 14px;
+  }
+  .workVisual {
+    width: 100%;
+    padding: 10px 2%;
+    background: repeating-linear-gradient(
+      155deg,
+      transparent 0px 4px,
+      var(--soft) 4px 5px
+    );
+  }
+  .projectCopy p,
+  .projectPoints,
+  .projectStack,
+  .projectCopy .projectActions {
+    margin-inline: 5%;
+  }
+  .projectCopy p {
+    font-size: 1rem;
+    max-width: none;
+  }
+  .projectCopy .projectActions {
+    gap: 7px;
+    margin-top: 22px;
+  }
+  .projectCopy .projectActions a {
+    font-size: 0.82rem;
+  }
+  .projectCopy .projectActions .liveLink {
+    padding-inline: 10px;
+  }
+  .projectIdentity {
+    gap: 8px;
+    width: 60%;
+    font-size: clamp(0.77rem, 2.7vw, 1.1rem);
+  }
+  .projectIdentity > span {
+    width: clamp(36px, 10vw, 64px);
+  }
+}
+@media (hover: none), (max-width: 500px) {
+  .screenBar {
+    opacity: 1;
+    transform: none;
+    inset: auto 4% 4% auto;
+    background: #0c0d13df;
+    padding: 1px 8px;
+    border-radius: 18px;
+  }
+  .browserLights {
+    display: none;
+  }
+}
+@media (max-width: 500px) {
+  .projectCopy .techItem .techMark {
+    width: 14px;
+    height: 14px;
+  }
+  .projectSlide .projectCopy .techNames {
+    gap: 6px;
+  }
+  .projectCopy .techItem {
+    font-size: 0.73rem;
+    gap: 5px;
+  }
+}
+@media (max-width: 390px) {
+  .projectCopy .projectActions .liveLink {
+    padding: 9px;
+  }
+  .projectCopy .projectActions a {
+    font-size: 0.76rem;
+    gap: 4px;
+  }
+  .projectStatus {
+    padding: 3px 7px;
+  }
+}
+@media (max-width: 800px) {
+  .dialogBar {
+    font-size: 0.8rem;
+    gap: 10px;
+    padding: 10px;
+  }
+  .dialogBar strong {
+    width: calc(100% - 54px);
+  }
+  .closeScreen {
+    order: -1;
+  }
+  .projectDialog:has(.screenImage) {
+    height: fit-content;
+    max-height: 94dvh;
+  }
+  .screenImage {
+    flex: 0 1 auto;
+    max-height: 62dvh;
+  }
+  .screenImage button,
+  .screenImage button img {
+    height: auto;
+  }
+  .dialogBar a {
+    padding: 0;
+  }
+}

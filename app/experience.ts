@@ -157,35 +157,23 @@ export function start(smooth = true, tilt = true) {
       if (el.querySelector("a"))
         tl.from(all("a", el), { ...entry, x: 14, opacity: 0.4 }, 0.14);
     });
-    // Target inner artwork separately from hover tilt and use the grid row's own trigger.
-    all("main>.section .workcard").forEach((el, i) => {
-      gsap.from(el, {
-        ...entry,
-        opacity: 0.35,
-        y: wide ? 54 : 28,
-        delay: wide ? (i % 2) * 0.095 : 0,
-        scrollTrigger: trigger(el),
-      });
-    });
-    all("main>.section .workgrid .cover img, .story .cover img").forEach(
-      (img) => {
-        gsap.fromTo(
-          img,
-          { scale: 1.105, yPercent: -4 },
-          {
-            scale: 1.105,
-            yPercent: 4,
-            ease: "none",
-            scrollTrigger: {
-              trigger: img.parentElement!,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 0.48,
-            },
+    all(".story .cover img").forEach((img) => {
+      gsap.fromTo(
+        img,
+        { scale: 1.105, yPercent: -4 },
+        {
+          scale: 1.105,
+          yPercent: 4,
+          ease: "none",
+          scrollTrigger: {
+            trigger: img.parentElement!,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.48,
           },
-        );
-      },
-    );
+        },
+      );
+    });
     all(".offergrid .offer").forEach((el, i) => {
       gsap.from(el, {
         ...entry,
@@ -227,7 +215,7 @@ export function start(smooth = true, tilt = true) {
       }),
     );
     all(
-      ".skillsLayout .skillSelector,.aboutSplit>div,.story:not(.resume)>section,.facts,.brief:not(.standalone),.faq,.next,.section>.bodytext",
+      ".skillsLayout .skillSelector,.aboutSplit>div,.story>section,.facts,.brief:not(.standalone),.faq,.next,.section>.bodytext",
     ).forEach((el) => {
       gsap.from(el, {
         ...entry,
@@ -254,21 +242,19 @@ export function start(smooth = true, tilt = true) {
       });
     });
     if (tilt && matchMedia("(hover:hover) and (pointer:fine)").matches) {
-      all(".workcard,.magnetic").forEach((node) => {
-        const card = node.classList.contains("workcard");
-        if (card) gsap.set(node, { transformPerspective: 1150 });
-        const x = gsap.quickTo(node, card ? "rotationY" : "x", {
+      all(".magnetic").forEach((node) => {
+        const x = gsap.quickTo(node, "x", {
           duration: 0.36,
           ease: "power3.out",
         });
-        const y = gsap.quickTo(node, card ? "rotationX" : "y", {
+        const y = gsap.quickTo(node, "y", {
           duration: 0.36,
           ease: "power3.out",
         });
         const move = (e: PointerEvent) => {
           const b = node.getBoundingClientRect();
-          x(((e.clientX - b.left) / b.width - 0.5) * (card ? 6 : 9));
-          y(((e.clientY - b.top) / b.height - 0.5) * (card ? -6 : 8));
+          x(((e.clientX - b.left) / b.width - 0.5) * 9);
+          y(((e.clientY - b.top) / b.height - 0.5) * 8);
         };
         const leave = () => {
           x(0);

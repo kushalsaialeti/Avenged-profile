@@ -1,10 +1,10 @@
 # Kushal Aleti · Portfolio
 
-A full-stack portfolio built with the Next.js App Router. I build custom solutions and agentic frameworks. My profile and project cards stay visible alongside a compact globe. The globe connects each region to its local time. Visitors can select a city, try live projects and explore the technical decisions behind them. The studio manages the public content, regional clocks, project actions and interactive features.
+A full-stack portfolio built with the Next.js App Router. I build custom solutions and agentic frameworks. My profile and project cards sit alongside a rotating dotted globe. It shows the current time and my availability in India, the Middle East and the United States, one region at a time. Visitors can choose a region, try live projects and explore the technical decisions behind them. The studio manages the public content, regional clocks, project actions and interactive features.
 
-![Portfolio homepage with interactive profile cards, green availability ring and local times connected to a rotating globe](docs/portfolio.jpg)
+![Portfolio homepage with profile cards, a rotating dotted globe and the active region’s clock](docs/portfolio.jpg)
 
-[Mobile preview](docs/mobile.jpg) · [Project showcase](docs/work.jpg) · [Skills](docs/skills.jpg) · [Set up on Windows and Vercel](START-HERE.md) · [Verification and limitations](AUDIT.md)
+[Mobile preview](docs/mobile.jpg) · [Project showcase](docs/work.jpg) · [Preview on hover](docs/project-preview.jpg) · [Skills](docs/skills.jpg) · [Set up on Windows and Vercel](START-HERE.md) · [Verification and limitations](AUDIT.md)
 
 ## Local preview
 
@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). On Windows PowerShell, use `npm.cmd` if script execution is disabled. With no database URL the site renders its bundled content, offers a LinkedIn contact link and skips analytics. Set up the services before using the studio.
+Open [localhost:3000](http://localhost:3000). On Windows PowerShell, use `npm.cmd` if script execution is disabled. With no database URL the site renders its bundled content, lets visitors copy a message to send on LinkedIn and skips analytics. Set up the services before using the studio.
 
 ## Architecture
 
@@ -25,16 +25,18 @@ Open [localhost:3000](http://localhost:3000). On Windows PowerShell, use `npm.cm
 | Visual design | Custom CSS, local fonts, Lucide icons and Next Image for bundled artwork. |
 | Motion | GSAP, ScrollTrigger, Lenis, CSS 3D transforms and Three.js for the portrait effect. The site respects reduced motion. |
 | Availability | A 3D globe projected onto Canvas with draggable rotation, keyboard controls and regional clocks using Intl. Availability is set by the owner. The times reflect local clock changes. |
+| Work | Project screens scroll vertically beside a pinned description, highlights and technology list. Hover to preview a screen or open the gallery. Small screens and reduced motion keep each description with its preview. |
+| Search and résumé | The navbar opens a cmdk search with Ctrl/⌘ K. The résumé page displays the published PDF with React-PDF, a stable share link and a download action. |
 | Server | Node.js route handlers under `app/api` with Zod validation and private, uncached responses. |
 | Database | Supabase PostgreSQL via Postgres.js. The private `portfolio` schema has row-level security and no public client access. |
 | Owner login | A custom email and password check followed by a single-use code emailed via Resend. PostgreSQL stores the challenge and active session digests. |
-| Enquiries | Stored in PostgreSQL before Resend sends a notification. The visitor is the reply-to address. |
+| Enquiries | Stored in PostgreSQL before Resend sends a notification. The visitor is the reply-to address. Configure WhatsApp, LinkedIn, X.com and Google Meet booking URLs in **Identity & links**. Missing links use form requests, with meeting proposals recorded in the visitor’s time zone and UTC. |
 | Media | Signed uploads from the studio directly to Cloudinary. The server verifies the asset through Cloudinary before storing its metadata and CDN link. Bundled demo files are in `public`. |
 | Source and hosting | GitHub and a standard Next.js deployment on Vercel or another Node host. No Cloudflare runtime bindings are required. |
 
 ## Project map
 
-- `app/page.tsx`, `app/work/[slug]/page.tsx` and `app/blog/[slug]/page.tsx` are the home and detail routes. About, work, services, contact, résumé, blog, lab and uses have their own pages.
+- `app/page.tsx`, `app/work/[slug]/page.tsx` and `app/blog/[slug]/page.tsx` are the home and detail routes. About, work, services, contact, résumé, blog and uses have their own pages.
 - `app/Portfolio.tsx`, `app/Portrait.tsx`, `app/WorkHours.tsx` and `app/SkillStack.tsx` control the visitor experience.
 - `app/globals.css`, `app/showcase.css` `app/skills.css` and `app/polish.css` contain the public styles.
 - `lib/portfolio.ts` contains starting content. After the first publish the database takes precedence.

@@ -9,12 +9,94 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { connect } from "../lib/connection.mjs";
+import {
+  seed,
+  publicContent,
+  withDefaults,
+  validContent,
+  zoneStatus,
+  zoneAvailable,
+  settingFields,
+  copySections,
+} from "../lib/portfolio.ts";
 const loginEmail = "owner@example.test";
 const password = randomBytes(24).toString("hex");
 const salt = randomBytes(16).toString("hex");
 const verifier =
   salt + "." + pbkdf2Sync(password, salt, 600000, 32, "sha256").toString("hex");
 const testUrl = process.env.TEST_DATABASE_URL;
+
+test("Work links and previews respect settings, custom navigation and older drafts", () => {
+  const data = structuredClone(seed);
+  delete data.settings.moreLabel;
+  delete data.settings.showPreviews;
+  const [work, services, about, process, skills, blog] = data.lists.navigation;
+  data.lists.navigation = [work, services, process, skills, about, blog];
+  delete data.lists.projects[0].gallery;
+  data.lists.projects[1].gallery = "/mine.webp";
+  const upgraded = withDefaults(data);
+  assert.deepEqual(
+    upgraded.lists.navigation.slice(0, 3).map((n) => n.title),
+    ["Work", "Services", "About"],
+  );
+  assert.match(upgraded.lists.projects[0].gallery, /screen-shop/);
+  assert.equal(upgraded.lists.projects[1].gallery, "/mine.webp");
+  assert.equal(upgraded.settings.showPreviews, "yes");
+  upgraded.settings.showLive = "no";
+  assert.ok(publicContent(upgraded).lists.projects.every((r) => !r.link));
+  data.lists.navigation.reverse();
+  assert.deepEqual(withDefaults(data).lists.navigation, data.lists.navigation);
+});
+
+test("Retired Lab links disappear from saved portfolios and PDF settings survive", () => {
+  const data = structuredClone(seed);
+  for (const list of ["navigation", "footer"])
+    data.lists[list].push({ id: "retired", title: "Lab", link: "/lab" });
+  data.settings.resume =
+    "https://res.cloudinary.com/example/image/upload/cv.pdf";
+  const upgraded = publicContent(withDefaults(data));
+  for (const list of ["navigation", "footer"])
+    assert.ok(upgraded.lists[list].every((row) => row.link !== "/lab"));
+  assert.equal(upgraded.settings.resume, data.settings.resume);
+  assert.equal(upgraded.settings.pinWorkDetails, "yes");
+});
+test("Globe settings preserve the editor's city list and respect status overrides", () => {
+  const data = structuredClone(seed);
+  const s = data.settings,
+    zones = data.lists.zones;
+  assert.ok(validContent(data));
+  assert.deepEqual(
+    zones.map((z) => z.zone),
+    ["Asia/Kolkata", "Asia/Dubai", "America/New_York"],
+  );
+  const dubai = zones[1];
+  dubai.activeText = "Taking bookings";
+  assert.equal(zoneStatus(s, dubai), "Taking bookings");
+  s.available = "no";
+  assert.equal(zoneAvailable(s, dubai), false);
+  assert.equal(zoneStatus(s, dubai), s.globeUnavailable);
+  s.available = "yes";
+  dubai.available = "no";
+  dubai.inactiveText = "Back in June";
+  assert.equal(zoneStatus(s, dubai), "Back in June");
+  zones.unshift({ ...dubai, id: "extra", region: "Extra", visible: "no" });
+  s.zoneLimit = "2";
+  assert.deepEqual(
+    publicContent(data).lists.zones.map((z) => z.region),
+    ["India", "Middle East"],
+  );
+  delete s.zoneLimit;
+  delete s.globeAvailable;
+  s.zoneLabel = "My own caption";
+  zones[0].visible = "yes";
+  const legacy = withDefaults(data);
+  assert.equal(legacy.lists.zones.length, 4);
+  assert.equal(legacy.settings.zoneLabel, "My own caption");
+  assert.equal(legacy.settings.globeAvailable, "Available to work");
+  assert.equal(publicContent(legacy).lists.zones.length, 3);
+  assert.ok(!settingFields["Globe settings"].includes("showRoutes"));
+  assert.ok(copySections["Contact page"]["Google Meet"].bookingAction);
+});
 
 function migrationCLI(t) {
   const cwd = mkdtempSync(join(tmpdir(), "portfolio-env-"));
@@ -168,7 +250,6 @@ test("Public routes with no credentials, protected routes fail closed", async (t
     "/blog",
     "/resume",
     "/about",
-    "/lab",
     "/admin",
   ]) {
     const res = await page(path);
@@ -186,16 +267,66 @@ test("Public routes with no credentials, protected routes fail closed", async (t
       assert.match(hero, /class="showcase"/);
       assert.match(hero, /class="profileBadge"/);
       assert.match(hero, /data-available="true"/);
-      assert.match(hero, /class="zoneLeaders"/);
-      assert.equal((hero.match(/class="zoneNote"/g) || []).length, 3);
-      assert.doesNotMatch(hero, /worldTimes|viewSwitch/);
+      assert.doesNotMatch(
+        hero,
+        /zoneLeaders|zoneNote|cityOption|worldwide|Asia Pacific|Africa|Europe/,
+      );
+      assert.match(hero, /Available to work/);
+      for (const region of ["India", "Middle East", "United States"])
+        assert.ok(hero.includes('aria-label="Show ' + region + " ·"), region);
+      assert.equal((hero.match(/class="zonePick"/g) || []).length, 3);
+      assert.equal((hero.match(/class="zoneReading"/g) || []).length, 1);
+      assert.equal((hero.match(/<time>/g) || []).length, 1);
+      assert.ok(
+        hero.indexOf('class="availabilityMap"') <
+          hero.indexOf('class="heroScene"'),
+      );
+      assert.doesNotMatch(
+        hero,
+        /worldTimes|viewSwitch|playToggle|Pause globe rotation/,
+      );
+      const nav = html.split('<nav id="menu"')[1].split("</nav>")[0];
+      assert.equal((nav.split("<button")[0].match(/<a /g) || []).length, 4);
+      assert.match(nav, /class="navMore"/);
+      assert.match(nav, /class="morePanel"/);
+      assert.doesNotMatch(html, /githubActivity|heatmap|href="\/lab"/);
+      assert.match(html, /class="navSearch"/);
+      assert.match(html, /class="projectRail"/);
+      assert.equal((html.match(/class="workVisual"/g) || []).length, 4);
+      assert.match(html, /class="projectPoints"/);
+      assert.match(html, /screen-blush.webp/);
+      assert.match(html, /class="projectStack"/);
+      assert.match(html, /data-tech="postgresql"/);
+      assert.doesNotMatch(html, /class="exploreCursor"|class="workSegments"/);
       assert.equal((html.match(/class="liveLink"/g) || []).length, 3);
       assert.match(html, /fastapi.svg/);
       assert.match(html, /href="https:\/\/cartfinder.vercel.app\/"/);
     }
-    if (path === "/contact") assert.match(text, /Message me on LinkedIn/);
+    if (path === "/resume") {
+      const html = text.split("<script>self.__next_f")[0];
+      assert.match(html, /class="resumeMissing"/);
+      assert.doesNotMatch(
+        html,
+        /resumeProject|Print or save PDF|Technical skills/,
+      );
+    }
+    if (path === "/contact") {
+      const html = text.split("<script>self.__next_f")[0];
+      assert.match(html, /<form id="contactForm"/);
+      assert.match(html, /Copy message/);
+      assert.match(html, /Message me on LinkedIn/);
+      assert.equal((html.match(/class="channel"/g) || []).length, 4);
+      for (const label of ["WhatsApp", "LinkedIn", "X.com", "Google Meet"])
+        assert.ok(html.includes(">" + label + "<"), label);
+      assert.equal(
+        (html.match(/aria-controls="contactForm"/g) || []).length,
+        3,
+      );
+    }
     if (path === "/admin") assert.match(text, /Email me a code/);
   }
+  assert.equal((await page("/lab")).status, 404);
+  assert.equal((await page("/api/github")).status, 404);
   assert.equal((await page("/work/does-not-exist")).status, 404);
   await api("studio", undefined, "", 403);
   await api("login", {}, "", 503);
@@ -304,6 +435,9 @@ test(
         assert.equal(studio.id, 0);
         const content = studio.content;
         content.settings.headline = "Unpublished test headline";
+        content.settings.whatsapp = "https://wa.me/12025550123";
+        content.settings.x = "https://x.com/example";
+        content.settings.booking = "https://calendar.app.google/example";
         const edit = { content, base: 0, kind: "draft", note: "Test" };
         const { data: draft } = await api("save", edit, b);
         await api("save", edit, b, 409);
@@ -330,6 +464,20 @@ test(
           await (await page("/")).text(),
           /Unpublished test headline/,
         );
+        const contactPage = (await (await page("/contact")).text()).split(
+          "<script>self.__next_f",
+        )[0];
+        assert.match(contactPage, /<form id="contactForm"/);
+        assert.match(contactPage, /Send message/);
+        assert.doesNotMatch(
+          contactPage,
+          /Copy message|aria-controls="contactForm"/,
+        );
+        for (const key of ["whatsapp", "linkedin", "x", "booking"])
+          assert.ok(
+            contactPage.includes('href="' + content.settings[key] + '"'),
+            key,
+          );
         await api("track", {
           session: randomUUID(),
           action: "visit",
@@ -437,6 +585,9 @@ test(
             );
             const changes = structuredClone(content);
             changes.settings.available = "no";
+            changes.settings.globeUnavailable = "Booked until next month";
+            changes.settings.formTitle = "Tell me about your project";
+            changes.settings.showX = "no";
             changes.settings.mobileFirst = "Globe";
             changes.lists.projects[0].live = "no";
             changes.lists.projects[1].liveLabel = "Go shopping";
@@ -456,6 +607,15 @@ test(
             );
             assert.match(preview, /data-available="false"/);
             assert.match(
+              preview.split("<script>self.__next_f")[0],
+              /Booked until next month/,
+            );
+            const contactDraft = (
+              await (await page("/contact?preview=1", b)).text()
+            ).split("<script>self.__next_f")[0];
+            assert.match(contactDraft, /Tell me about your project/);
+            assert.doesNotMatch(contactDraft, /https:\/\/x.com\/example/);
+            assert.match(
               preview,
               /class="availabilityMap".*class="heroScene"/s,
             );
@@ -468,7 +628,6 @@ test(
               "showGlobe",
               "showIcons",
               "showLive",
-              "showLab",
               "showForm",
               "showAnalytics",
               "showFooter",
@@ -492,6 +651,10 @@ test(
             assert.ok(!home.includes("<footer"));
             assert.equal((await page("/lab")).status, 404);
             assert.equal((await page("/services")).status, 404);
+            assert.doesNotMatch(
+              await (await page("/contact")).text(),
+              /<form id="contactForm"/,
+            );
             await api("contact", contact, "", 403);
             await api("track", {
               session: randomUUID(),

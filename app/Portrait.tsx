@@ -195,7 +195,7 @@ export function Portrait({ s, projects }: { s: Row; projects: Row[] }) {
       className="showcase"
       role="region"
       aria-roledescription="carousel"
-      aria-label="Kushal and featured work"
+      aria-label={s.name + " and featured work"}
       ref={root}
       onKeyDown={(e) => {
         if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
@@ -248,7 +248,7 @@ export function Portrait({ s, projects }: { s: Row; projects: Row[] }) {
                           tabIndex={depth === 0 ? 0 : -1}
                           onClick={() => track("project", 0, "/work/" + c.slug)}
                         >
-                          View case study
+                          {s.cardLink}
                         </SiteLink>
                       </div>
                     </div>
@@ -271,7 +271,7 @@ export function Portrait({ s, projects }: { s: Row; projects: Row[] }) {
             aria-label="Show next card"
           >
             <Hand size={16} strokeWidth={1.8} />
-            <span>Drag to explore</span>
+            <span>{s.cardHint}</span>
           </button>
           <div className="pips">
             {cards.map((c, i) => (

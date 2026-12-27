@@ -3,7 +3,7 @@
 export function scrollScenes() {
   const entries = Array.from(
     document.querySelectorAll<HTMLElement>(
-      ".hero,.sectionTitle,.workgrid,.offergrid,.steps,.stackScene,.aboutSplit,.cta",
+      ".hero,.sectionTitle,.offergrid,.steps,.stackScene,.aboutSplit,.cta",
     ),
   );
   let frame = 0;

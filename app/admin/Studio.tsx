@@ -48,6 +48,9 @@ import {
 import {
   fields,
   features,
+  copySections,
+  globeCities,
+  zoneStatus,
   withDefaults,
   validZone,
   liveURL,
@@ -116,7 +119,10 @@ const menus: Record<string, string> = {
   versions: "History",
   trash: "Trash",
   "Globe settings": "Globe settings",
-  zones: "Globe cities",
+  zones: labels.zones,
+  "Contact page": "Contact page",
+  "Public labels": "Public labels",
+  "Search metadata": "Search metadata",
   logos: "Skill icons",
   "Site features": "Site features",
   "Page copy": "Page copy",
@@ -129,6 +135,7 @@ const icons = {
   "Hero & buttons": PanelsTopLeft,
   "Globe settings": Globe2,
   zones: Orbit,
+  "Contact page": MessageCircle,
   "Site features": SlidersHorizontal,
   sections: Layers3,
   projects: FolderKanban,
@@ -147,6 +154,8 @@ const icons = {
   Theme: Palette,
   "Identity & links": UserRound,
   "Page copy": Type,
+  "Public labels": Type,
+  "Search metadata": Globe2,
   "Project brief": FileText,
   versions: History,
   trash: Trash2,
@@ -188,11 +197,47 @@ const longSet = [
   "budgets",
   "scopeText",
   "helpText",
-  "labIntro",
 ];
-const colors = ["accent", "glow", "background", "surface", "text", "muted"];
+const colors = [
+  "accent",
+  "glow",
+  "background",
+  "surface",
+  "text",
+  "muted",
+  "landColor",
+  "availableColor",
+  "projectColor",
+  "unavailableColor",
+];
+const channelSwitches: Row = {
+  showWhatsapp: "Show WhatsApp",
+  showLinkedin: "Show LinkedIn",
+  showX: "Show X.com",
+  showBooking: "Show Google Meet",
+};
+const contactFields: Record<string, string[]> = {
+  "Form and topics": [
+    "showForm",
+    "showTopic",
+    "showBudget",
+    "contactTitle",
+    "contactText",
+    "reply",
+    "submitLabel",
+    "successTitle",
+    "successText",
+  ],
+  WhatsApp: ["whatsapp"],
+  LinkedIn: ["linkedin"],
+  "X.com": ["x"],
+  "Google Meet": ["booking"],
+  "Replies and alternate contact": ["email", "offlineText"],
+};
 const titles: Row = {
+  favicon: "Browser tab icon",
   ...features,
+  ...channelSwitches,
   glyph: "Skill group icon",
   matchTypes: "Planner project types",
   plannerTitle: "Planner heading",
@@ -208,7 +253,19 @@ const titles: Row = {
   zone: "IANA time zone",
   region: "Region",
   mobileFirst: "Show first on mobile",
-  zoneLabel: "Globe accessibility label",
+  zoneLabel: "Optional caption above the region",
+  zoneLimit: "Time zones in rotation",
+  zoneSeconds: "Seconds per region",
+  clockFormat: "Clock format",
+  globeSize: "Globe size",
+  zoneShort: "Time zone label",
+  globeAvailable: "Available message",
+  globeUnavailable: "Unavailable message",
+  activeText: "Custom available message",
+  inactiveText: "Custom unavailable message",
+  landColor: "Map dot colour",
+  availableColor: "Available dot colour",
+  unavailableColor: "Unavailable dot colour",
   spinSpeed: "Rotation speed",
   primaryURL: "Main button link",
   secondaryURL: "Work button link",
@@ -221,10 +278,6 @@ const titles: Row = {
   ctaSecondary: "Planner button",
   ctaURL: "Contact button link",
   plannerURL: "Planner link",
-  labTitle: "Lab heading",
-  labIntro: "Lab instructions",
-  labQuery: "Example search",
-  labProject: "Lab project link",
   usesTitle: "Tools heading",
   faqTitle: "FAQ heading",
   packageLabel: "Compare button",
@@ -243,7 +296,8 @@ const titles: Row = {
   github: "GitHub URL",
   linkedin: "LinkedIn URL",
   whatsapp: "WhatsApp link",
-  booking: "Booking link",
+  x: "X.com profile URL",
+  booking: "Google Meet booking link",
   seoTitle: "SEO title",
   name: "Full name",
   highlights: "Scrolling highlights",
@@ -270,8 +324,14 @@ const titles: Row = {
 const hints: Row = {
   matchTypes:
     "Enter comma-separated project types from Project brief. A match recommends this service.",
-  region:
-    "Group cities by using the same region name. The first visible city is the default.",
+  region: "Heading above the local time, such as Middle East.",
+  zoneShort:
+    "A short label such as IST, GST or ET. The UTC offset follows your chosen clock.",
+  activeText: "Leave blank to use the message in Globe settings.",
+  inactiveText: "Leave blank to use the message in Globe settings.",
+  zoneLimit: "The first visible entries in Globe time zones appear in order.",
+  extraTopics:
+    "Separate topics with commas. Visible services are included automatically.",
   zone: "Use a time zone like Asia/Kolkata or America/New_York.",
   latitude: "Degrees from −90 to 90. South is negative.",
   longitude: "Degrees from −180 to 180. West is negative.",
@@ -282,7 +342,11 @@ const hints: Row = {
   portrait:
     "Use a vertical photo for your profile card. Set /kushal.jpeg to restore the original portrait.",
   image: "Paste a URL or upload a photo.",
-  gallery: "One image URL per line.",
+  tagline: "One short line for the top of the project preview.",
+  resume:
+    "Upload a PDF or choose one from your media library. Publish to update the viewer, share link and download on /resume.",
+  gallery:
+    "One screen URL per line. The first is the project preview. Add more for an interactive gallery.",
   steps: "One step per line.",
   includes: "One item per line.",
   stack: "Separate technologies with commas.",
@@ -299,8 +363,11 @@ const hints: Row = {
   projectTypes: "Separate options with commas.",
   features: "Separate options with commas.",
   deadlines: "Separate options with commas.",
-  booking: "Use a complete https:// booking URL.",
-  whatsapp: "Use a full https://wa.me/ link.",
+  booking:
+    "Paste a public appointment schedule with Google Meet enabled. Leave blank to take meeting requests by form.",
+  whatsapp:
+    "Use https://wa.me/ followed by your number with country code, digits only.",
+  x: "Use your full https://x.com/ profile link.",
   email: "Optional public contact address.",
 };
 const choices: Record<string, string[]> = {
@@ -308,6 +375,10 @@ const choices: Record<string, string[]> = {
   font: ["Syne", "Space Grotesk", "Inter", "Instrument Serif"],
   mobileFirst: ["Cards", "Globe"],
   spinSpeed: ["Slow", "Normal", "Fast"],
+  zoneLimit: ["1", "2", "3", "All"],
+  zoneSeconds: ["2", "3", "4", "5", "6", "8", "10", "15", "20", "30", "60"],
+  clockFormat: ["12-hour", "24-hour"],
+  globeSize: ["Small", "Medium", "Large"],
   theme: ["Midnight Forge", "Paper and Ink", "Signal"],
   type: ["Client", "Personal project", "Product", "Experiment", "Research"],
 };
@@ -391,6 +462,7 @@ export default function Studio({ initial }: { initial: Initial }) {
         .includes(filter.toLowerCase()),
   );
   const settings = settingFields[page];
+  const rotation = globeCities(l.zones, s);
   const curr = edit?.kind || "";
   const listKeys =
     (curr === "hero"
@@ -700,18 +772,23 @@ export default function Studio({ initial }: { initial: Initial }) {
     const value = obj[k] ?? (k === "live" ? "yes" : ""),
       changeValue = (v: string) => update(k, v);
     const title =
-      (page === "projects" && k === "link"
-        ? "Live project URL"
-        : page === "projects" && k === "liveLabel"
-          ? "Custom live label (optional)"
-          : page === "logos" && k === "title"
-            ? "Technology name"
-            : page === "zones" && k === "title"
-              ? "City name"
-              : titles[k]) || k[0].toUpperCase() + k.slice(1);
+      (page === "projects" && k === "highlights"
+        ? "Project highlights"
+        : page === "projects" && k === "link"
+          ? "Live project URL"
+          : page === "projects" && k === "liveLabel"
+            ? "Custom live label (optional)"
+            : page === "logos" && k === "title"
+              ? "Technology name"
+              : page === "zones" && k === "title"
+                ? "City name"
+                : titles[k]) ||
+      k[0].toUpperCase() +
+        k.slice(1).replace(/[A-Z]/g, (c) => " " + c.toLowerCase());
     const mediaField = [
       "portrait",
       "brandIcon",
+      "favicon",
       "image",
       "video",
       "resume",
@@ -720,24 +797,30 @@ export default function Studio({ initial }: { initial: Initial }) {
     const pick = (url: string) =>
       changeValue(k === "gallery" && value ? value + "\n" + url : url);
     if (
-      ["available", "featured", "motion", "live"].includes(k) ||
-      Object.hasOwn(features, k)
+      ["available", "featured", "motion", "live", "embed"].includes(k) ||
+      Object.hasOwn(features, k) ||
+      Object.hasOwn(channelSwitches, k)
     )
       return (
         <div className="checkField" key={k}>
           <Flip
-            label={title}
+            label={k === "embed" ? "Allow live preview" : title}
             on={value === "yes"}
             change={() => changeValue(value === "yes" ? "no" : "yes")}
           />
-          {title}
+          {k === "embed"
+            ? "Allow live preview for sites that permit embedding"
+            : title}
         </div>
       );
     return (
       <div
         key={k}
         className={
-          "field " + (longSet.includes(k) || mediaField ? "spread" : "")
+          "field " +
+          (longSet.includes(k) || k.endsWith("SeoDescription") || mediaField
+            ? "spread"
+            : "")
         }
       >
         <label>
@@ -767,7 +850,7 @@ export default function Studio({ initial }: { initial: Initial }) {
                 )
               }
             />
-          ) : longSet.includes(k) ? (
+          ) : longSet.includes(k) || k.endsWith("SeoDescription") ? (
             <textarea
               rows={
                 k === "body"
@@ -788,7 +871,13 @@ export default function Studio({ initial }: { initial: Initial }) {
             />
           )}
         </label>
-        {hints[k] && <small>{hints[k]}</small>}
+        {hints[k] && (
+          <small>
+            {page === "projects" && k === "highlights"
+              ? "Add one short point per line for the project details."
+              : hints[k]}
+          </small>
+        )}
         {k === "stack" && value && (
           <IconSettings.Provider
             value={{
@@ -923,16 +1012,23 @@ export default function Studio({ initial }: { initial: Initial }) {
   const info =
     (
       {
+        navigation:
+          "Home and the first three visible links appear in the bar. Drag links to move them into or out of More.",
         zones:
-          "Group cities by region. Drag to choose the order and default city. Each time zone follows local clock changes.",
+          "Each row is one dot and clock. Drag to change the rotation order. The first visible row appears first. Use Globe settings to change the number shown.",
         logos:
           "Built-in icons appear automatically. Add a technology here to use your own image everywhere its name appears.",
         "Globe settings":
-          "The cards and globe appear together. Choose their mobile order, rotation and labels here. Turning the globe off also hides its clocks. Hero availability overrides each city.",
+          "Set the globe’s appearance, timing and status. Turning availability off in Hero & buttons overrides every city. Preview the homepage before publishing.",
+        "Search metadata":
+          "Override page titles and search descriptions. Blank fields use the default page title and site description. Edit individual projects and posts for their own metadata.",
+        "Public labels":
+          "Edit visitor-facing headings, prompts and links. Use Page copy for main page titles and calls to action.",
+        "Contact page":
+          "Edit the form, links, channel buttons and messages. Leave a link blank to let visitors request that channel through the form.",
         "Site features":
           "Control features across the public site. A disabled page also disappears from navigation and search.",
-        "Page copy":
-          "Manage button labels, footer credit, page headings and the search lab.",
+        "Page copy": "Manage button labels, footer credit and page headings.",
         footer:
           "Reorder footer links. Use @github and @linkedin to follow Identity & links.",
       } as Row
@@ -1025,7 +1121,13 @@ export default function Studio({ initial }: { initial: Initial }) {
             onClick={async () => {
               if (!dirty || (await store("draft"))) {
                 device(390);
-                previewPage(page === "services" ? "/services" : "/");
+                previewPage(
+                  page === "Contact page"
+                    ? "/contact"
+                    : page === "services"
+                      ? "/services"
+                      : "/",
+                );
               }
             }}
           >
@@ -1279,19 +1381,27 @@ export default function Studio({ initial }: { initial: Initial }) {
             <div className="panel globeNote">
               <Globe2 size={28} />
               <span>
-                {
-                  new Set(
-                    l.zones
-                      .filter((t) => !t.deleted && t.visible !== "no")
-                      .map((t) => t.region),
-                  ).size
-                }{" "}
-                regions ·{" "}
-                {s.available === "yes" ? s.availability : s.unavailable}
+                {s.showGlobe === "no"
+                  ? "Globe hidden"
+                  : rotation.map((r) => r.region).join(" → ") ||
+                    "No visible time zones"}
               </span>
-              <button onClick={() => go("zones")}>Manage cities</button>
+              <button onClick={() => go("zones")}>Manage time zones</button>
             </div>
           )}
+          {copySections[page] &&
+            Object.entries(copySections[page]).map(([group, defaults], i) => (
+              <details className="panel copyGroup" key={group} open={i === 0}>
+                <summary>{group}</summary>
+                <div className="formgrid">
+                  {Object.keys(defaults).map((k) => renderField(k, s, setting))}
+                  {page === "Contact page" &&
+                    contactFields[group]?.map((k) =>
+                      renderField(k, s, setting),
+                    )}
+                </div>
+              </details>
+            ))}
           {settings && (
             <div
               className={
@@ -1328,9 +1438,10 @@ export default function Studio({ initial }: { initial: Initial }) {
                           ? [
                               r.region,
                               r.zone,
-                              r.available === "yes"
-                                ? "Available"
-                                : "Unavailable",
+                              zoneStatus(s, r),
+                              rotation.includes(r)
+                                ? "In rotation"
+                                : "Outside rotation",
                             ].join(" · ")
                           : r.type,
                         page === "projects"
@@ -1702,7 +1813,6 @@ export default function Studio({ initial }: { initial: Initial }) {
                 "/blog",
                 "/contact",
                 "/resume",
-                "/lab",
                 "/uses",
                 ...l.posts
                   .filter((r) => r.visible !== "no" && !r.deleted)

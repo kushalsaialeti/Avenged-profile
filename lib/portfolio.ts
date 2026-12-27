@@ -40,14 +40,14 @@ export const labels: Row = {
   faq: "FAQs",
   tools: "Tools",
   navigation: "Navigation",
-  zones: "Globe cities",
+  zones: "Globe time zones",
   logos: "Skill icons",
   footer: "Footer links",
 };
 export const fields: Row = {
   sections: "title,eyebrow,description,image,button,link",
   projects:
-    "title,slug,type,status,featured,live,liveLabel,summary,image,alt,video,role,stack,timeline,problem,steps,result,metrics,gallery,link,repo",
+    "title,slug,type,status,featured,live,liveLabel,tagline,projectColor,summary,image,alt,video,role,stack,timeline,highlights,problem,steps,result,metrics,gallery,link,embed,repo,seoTitle,description",
   services: "title,eyebrow,summary,includes,inr,usd,timeline,matchTypes",
   process: "title,eyebrow,summary",
   skills: "title,glyph,stack,summary,link",
@@ -57,7 +57,8 @@ export const fields: Row = {
   faq: "title,summary",
   tools: "title,summary",
   navigation: "title,link",
-  zones: "title,region,zone,latitude,longitude,available",
+  zones:
+    "region,title,zone,zoneShort,latitude,longitude,available,activeText,inactiveText",
   logos: "title,image",
   footer: "title,link",
 };
@@ -72,20 +73,36 @@ export const skillSymbols = [
   "Mobile",
   "Design",
 ] as const;
-export const features: Row = {
+const globeFeatures: Row = {
   showGlobe: "3D globe",
   rotateGlobe: "Automatic rotation",
-  showRoutes: "Flight paths",
-  showClocks: "Globe time labels",
+  showClocks: "Local time",
+  showCity: "Reference city",
+  showOffset: "UTC offset",
+  showMarkers: "Location dots",
+  pulseMarker: "Pulse the active dot",
+  showZoneStatus: "Availability beside the globe",
   showPortrait: "Portrait and project cards",
+};
+export const features: Row = {
+  ...globeFeatures,
+  showBadge: "Hero availability badge",
+  showPrimary: "Hero contact button",
+  showSecondary: "Hero work button",
+  showCardProjects: "Featured projects in the portrait deck",
+  showBudget: "Budget field on the contact page",
+  showTopic: "Topic selector on the contact page",
   smoothScroll: "Smooth scrolling",
-  showTilt: "Card tilt and magnetic buttons",
+  showTilt: "Project depth and magnetic buttons",
   showIcons: "Technology icons",
   showLayers: "3D skill layers",
   showLive: "Live project buttons",
   showStack: "Project technologies",
   showCode: "Source code links",
   showWorkFilters: "Project search and filters",
+  pinWorkDetails: "Pin details beside vertically scrolling projects",
+  showProjectCursor: "Animated eye cursor on project previews",
+  showPreviews: "Interactive project previews",
   showVideo: "Project videos",
   showTags: "Blog filters",
   showPricing: "Service pricing",
@@ -97,36 +114,203 @@ export const features: Row = {
   showProgress: "Scroll progress",
   showFooter: "Footer",
   showAnalytics: "Visitor analytics",
-  showLab: "Search lab",
   showUses: "Tools page",
   showResume: "Résumé page",
   showBlog: "Blog",
   showAbout: "About page",
   showServices: "Services page",
 };
+// Each group supplies both the studio fields and the defaults for older drafts.
+export const copySections: Record<string, Record<string, Row>> = {
+  "Public labels": {
+    "Navigation and hero": {
+      homeLabel: "Home",
+      moreLabel: "More",
+      resumeLabel: "Résumé",
+      toolsLabel: "Tools",
+      pagesLabel: "Pages",
+      searchLabel: "Search pages and projects",
+      noMatches: "No matches",
+      allFilter: "All",
+      cardHint: "Drag to explore",
+      cardLink: "View case study",
+      allProjects: "All projects",
+      allPosts: "All posts",
+      viewProject: "View project",
+      skillLink: "See it in a project",
+      moreAbout: "More about me",
+      viewResume: "View résumé",
+    },
+    "Work and case studies": {
+      portfolioLabel: "Portfolio",
+      builtWith: "Built with",
+      openScreens: "View screens",
+      tryApp: "Try app",
+      projectSearch: "Search work or stack",
+      noProjects: "No matching projects.",
+      roleLabel: "Role",
+      stackLabel: "Stack",
+      timelineLabel: "Timeline",
+      problemTitle: "The problem",
+      stepsTitle: "How I built it",
+      approachTitle: "How I’m approaching it",
+      resultTitle: "The result",
+      progressTitle: "Current progress",
+      similarProject: "Discuss a similar project",
+      nextProject: "Next project",
+    },
+    "Services, writing and résumé": {
+      servicesLabel: "Services",
+      pricePrefix: "From",
+      blogLabel: "Blog",
+      writingLabel: "Writing",
+      moreWriting: "More writing",
+      readTimeLabel: "min read",
+      shareResume: "Share",
+      resumeEmpty: "My résumé isn’t available yet.",
+      resumeCopied: "Résumé link copied",
+      openResume: "Open PDF",
+      downloadResume: "Download",
+      toolkitLink: "My toolkit",
+    },
+  },
+  "Contact page": {
+    "Form and topics": {
+      contactLabel: "Contact",
+      formTitle: "Send a message",
+      nameLabel: "Your name",
+      nameHint: "Your full name",
+      emailLabel: "Email address",
+      emailHint: "you@company.com",
+      topicLabel: "What’s this about?",
+      defaultTopic: "Project enquiry",
+      extraTopics: "Hiring,Collaboration,Other",
+      budgetLabel: "Budget (optional)",
+      budgetHint: "Amount and currency",
+      messageLabel: "Message",
+      messageHint: "What should the system do, and who will use it?",
+      plannerLink: "Help me scope it",
+    },
+    WhatsApp: {
+      showWhatsapp: "yes",
+      whatsappName: "WhatsApp",
+      whatsappAction: "Start a chat",
+      whatsappRequest: "Request a reply",
+      phoneLabel: "Your WhatsApp number with country code",
+    },
+    LinkedIn: {
+      showLinkedin: "yes",
+      linkedinName: "LinkedIn",
+      linkedinAction: "View profile",
+      linkedinRequest: "Request a reply",
+      linkedinLink: "Message me on LinkedIn",
+    },
+    "X.com": {
+      showX: "yes",
+      xName: "X.com",
+      xAction: "View profile",
+      xRequest: "Request a reply",
+    },
+    "Google Meet": {
+      showBooking: "yes",
+      bookingName: "Google Meet",
+      bookingAction: "Schedule a call",
+      bookingRequest: "Propose a time",
+      bookingLink: "Schedule a Google Meet",
+      meetingLabel: "Preferred Google Meet time",
+      meetingHint: "I’ll confirm by email and send a Meet link.",
+      meetingSubmit: "Request meeting",
+      meetingSuccess:
+        "Thanks for suggesting a time. I’ll confirm the Google Meet by email.",
+    },
+    "Replies and alternate contact": {
+      replySuccess:
+        "Thanks for reaching out. I’ll follow up using your preferred contact method.",
+      exploreLink: "Explore my work",
+      offlineTitle: "Let’s connect.",
+      draftTitle: "Draft a message",
+      copyLabel: "Copy message",
+    },
+    "Project planner buttons": {
+      plannerLabel: "Project planner · 4 questions",
+      briefLabel: "Project brief",
+      offlineLabel: "Get in touch",
+      offlineHeading: "Talk through your project.",
+      briefTitle: "Your project brief.",
+      selectHint: "Select all that apply.",
+      backLabel: "Back",
+      reviewLabel: "Review brief",
+      nextQuestion: "Next question",
+      skipLabel: "Skip to message",
+      editLabel: "Edit answers",
+      recapLabel: "Suggested starting point",
+    },
+  },
+  "Search metadata": Object.fromEntries(
+    ["Work", "Services", "Contact", "About", "Blog", "Uses", "Resume"].map(
+      (page) => [
+        page,
+        {
+          [page.toLowerCase() + "SeoTitle"]: "",
+          [page.toLowerCase() + "SeoDescription"]: "",
+        },
+      ],
+    ),
+  ),
+};
+const copyDefaults: Row = Object.assign(
+  {},
+  ...Object.values(copySections).flatMap((groups) => Object.values(groups)),
+);
 export const settingFields: Row = {
   "Identity & links":
-    "brand,brandIcon,name,role,location,bio,story,portrait,education,resume,email,linkedin,github,whatsapp,booking,seoTitle,description,workTitle,blogTitle,serviceTitle,serviceHighlight,serviceLine",
+    "brand,brandIcon,favicon,name,role,location,bio,story,portrait,resume,email,linkedin,github,whatsapp,x,booking,seoTitle,description,workTitle,blogTitle,serviceTitle,serviceHighlight,serviceLine",
   "Hero & buttons":
     "available,availability,unavailable,headline,highlight,intro,primary,primaryURL,secondary,secondaryURL,navContact,navURL,reply,highlights,contactTitle,contactText",
-  "Globe settings":
-    "showGlobe,rotateGlobe,showRoutes,showClocks,showPortrait,mobileFirst,zoneLabel,spinSpeed",
-  "Site features": Object.keys(features).slice(5).join(","),
+  "Globe settings": [
+    ...Object.keys(globeFeatures),
+    "mobileFirst",
+    "zoneLimit",
+    "zoneSeconds",
+    "spinSpeed",
+    "clockFormat",
+    "globeSize",
+    "zoneLabel",
+    "globeAvailable",
+    "globeUnavailable",
+    "landColor",
+    "availableColor",
+    "unavailableColor",
+  ].join(","),
+  "Site features": Object.keys(features)
+    .filter((key) => !Object.hasOwn(globeFeatures, key))
+    .join(","),
   "Page copy":
-    "liveLabel,caseLabel,codeLabel,ctaPrimary,ctaSecondary,ctaURL,plannerURL,labTitle,labIntro,labQuery,labProject,usesTitle,faqTitle,packageLabel,quoteLabel,footerNote",
+    "liveLabel,caseLabel,codeLabel,ctaPrimary,ctaSecondary,ctaURL,plannerURL,usesTitle,faqTitle,packageLabel,quoteLabel,footerNote",
   Theme: "theme,font,accent,glow,background,surface,text,muted,motion",
   "Project brief":
     "plannerTitle,questionOne,projectTypes,questionTwo,features,questionThree,deadlines,questionFour,budgets,scopeText,helpText,submitLabel,successTitle,successText,offlineText",
 };
 export const seed: Content = {
   settings: {
+    ...copyDefaults,
     ...Object.fromEntries(Object.keys(features).map((k) => [k, "yes"])),
     brandIcon: "/favicon.svg",
+    favicon: "/favicon.svg",
     navURL: "/contact",
     primaryURL: "/contact",
     secondaryURL: "#work",
-    zoneLabel: "Available to work across",
-    mobileFirst: "Cards",
+    zoneLabel: "",
+    globeAvailable: "Available to work",
+    globeUnavailable: "Currently unavailable",
+    zoneLimit: "3",
+    zoneSeconds: "6",
+    clockFormat: "12-hour",
+    globeSize: "Medium",
+    landColor: "#ff8247",
+    availableColor: "#66edaa",
+    unavailableColor: "#efae60",
+    mobileFirst: "Globe",
     spinSpeed: "Normal",
     liveLabel: "Live project",
     caseLabel: "Case study",
@@ -135,11 +319,7 @@ export const seed: Content = {
     ctaSecondary: "Plan my project",
     ctaURL: "/contact",
     plannerURL: "/services#brief",
-    labTitle: "Inside a search.",
-    labIntro:
-      "Try a small rule-based version of the filter step. Change the price or add “without stripes”.",
-    labQuery: "A summer kurta under ₹1500, no florals",
-    labProject: "/work/intentcart",
+    resume: "",
     usesTitle: "What I use.",
     faqTitle: "Common questions.",
     packageLabel: "Compare packages",
@@ -180,7 +360,7 @@ export const seed: Content = {
       "Describe the workflow you want to improve and the tools you already use. I’ll reply with a suggested first version, a timeline and a quote.",
     seoTitle: "Kushal Aleti — Custom software & agentic frameworks",
     description:
-      "See how Kushal Aleti built a shop’s inventory system and designed search for 74,128 products. Available for work across India, the United States and the Middle East.",
+      "See how Kushal Aleti built a shop’s inventory system and designed search for 74,128 products. Available to work with clients in India, the Middle East and the United States.",
     theme: "Midnight Forge",
     font: "Syne",
     accent: "#ff6b2c",
@@ -213,24 +393,21 @@ export const seed: Content = {
   },
   lists: {
     zones: [
-      ["India", "Kolkata", "Asia/Kolkata", "22.57", "88.36"],
-      ["United States", "New York", "America/New_York", "40.71", "-74.01"],
-      ["Middle East", "Dubai", "Asia/Dubai", "25.20", "55.27"],
-      ["United States", "Chicago", "America/Chicago", "41.88", "-87.63"],
-      ["United States", "Denver", "America/Denver", "39.74", "-104.99"],
+      ["India", "Kolkata", "Asia/Kolkata", "22.57", "88.36", "IST"],
+      ["Middle East", "Dubai", "Asia/Dubai", "25.20", "55.27", "GST"],
       [
         "United States",
-        "Los Angeles",
-        "America/Los_Angeles",
-        "34.05",
-        "-118.24",
+        "New York",
+        "America/New_York",
+        "40.71",
+        "-74.01",
+        "ET",
       ],
-      ["Middle East", "Riyadh", "Asia/Riyadh", "24.71", "46.68"],
-      ["Middle East", "Doha", "Asia/Qatar", "25.29", "51.53"],
-    ].map(([region, title, zone, latitude, longitude]) => ({
+    ].map(([region, title, zone, latitude, longitude, zoneShort]) => ({
       region,
       title,
       zone,
+      zoneShort,
       latitude,
       longitude,
       available: "yes",
@@ -238,7 +415,6 @@ export const seed: Content = {
     logos: [],
     footer: [
       { title: "Work", link: "/work" },
-      { title: "Lab", link: "/lab" },
       { title: "Résumé", link: "/resume" },
       { title: "GitHub", link: "@github" },
       { title: "LinkedIn", link: "@linkedin" },
@@ -247,10 +423,12 @@ export const seed: Content = {
     navigation: [
       { title: "Work", link: "/work" },
       { title: "Services", link: "/services" },
+      { title: "About", link: "/about" },
       { title: "Process", link: "/#process" },
       { title: "Skills", link: "/#skills" },
-      { title: "About", link: "/about" },
       { title: "Blog", link: "/blog" },
+      { title: "Tools", link: "/uses" },
+      { title: "Résumé", link: "/resume" },
     ],
     sections: Object.keys(sectionNames)
       .filter((k) => k !== "custom")
@@ -274,12 +452,17 @@ export const seed: Content = {
       {
         title: "Blush & Bae",
         slug: "blush-and-bae",
+        tagline: "A gift shop that tracks every colour and style.",
+        projectColor: "#ff87ac",
+        highlights:
+          "Inventory by colour and style\nCustom gift bundles\nOne dashboard for orders and stock",
         type: "Client",
         status: "Storefront live",
         featured: "yes",
         summary:
           "When pink sells out, blue stays on sale. The owner can track stock by colour and style from one dashboard.",
         image: "/blush.webp",
+        gallery: "/screen-blush.webp\n/screen-shop.webp\n/screen-gift.webp",
         alt: "Blush & Bae gift box with a satin bow and pearl charm",
         role: "Requirements, design, frontend and backend",
         stack: "Next.js, Node.js, Express, PostgreSQL, Cloudinary",
@@ -295,6 +478,10 @@ export const seed: Content = {
       {
         title: "IntentCart",
         slug: "intentcart",
+        tagline: "Find the right outfit in your own words.",
+        projectColor: "#80aaff",
+        highlights:
+          "Natural-language product search\nBudget and exclusion filters\nSimilarity ranking with FAISS",
         status: "74,128 products indexed",
         featured: "yes",
         type: "Personal project",
@@ -311,16 +498,24 @@ export const seed: Content = {
           "The second iteration works with a local index of 74,128 product vectors. I’m exploring how to combine it with verified web results.",
         metrics: "74,128 product vectors\n50 initial local candidates",
         link: "https://cartfinder.vercel.app/",
+        gallery: "/screen-intent.webp\n/screen-query.webp",
+        embed: "yes",
         repo: "https://github.com/kushalsaialeti/Intentcart",
       },
       {
         title: "MakeAWish",
         slug: "makeawish",
+        tagline: "Turn a birthday wish into a story.",
+        projectColor: "#ff9164",
+        highlights:
+          "Personalised celebration templates\nPhoto and message sequences\nShareable pages for mobile",
         type: "Personal project",
         featured: "yes",
         summary:
           "A digital celebration library for sending personal wishes with photos, messages and a shareable link.",
         image: "/wish.webp",
+        gallery: "/screen-wish.webp\n/screen-demo.webp",
+        embed: "yes",
         alt: "MakeAWish greeting card in a lavender envelope",
         role: "Design, frontend, backend and deployment",
         stack: "Next.js, PostgreSQL, Node.js, Express, Resend, Cloudinary",
@@ -336,6 +531,10 @@ export const seed: Content = {
       {
         title: "Sushifyyyy",
         slug: "sushifyyyy",
+        tagline: "A mobile studio for the first take.",
+        projectColor: "#c09aff",
+        highlights:
+          "Single-tap recording\nLive waveform preview\nOptional backing tracks",
         type: "Experiment",
         status: "Beta",
         summary:
@@ -354,6 +553,10 @@ export const seed: Content = {
       {
         title: "AgentChintu",
         slug: "agentchintu",
+        tagline: "From a phone call to a clear next step.",
+        projectColor: "#53dfbc",
+        highlights:
+          "Call flow design\nBackend tool integration\nFollow-up approval workflow",
         featured: "yes",
         type: "Experiment",
         status: "In development",
@@ -546,6 +749,26 @@ for (const [key, items] of Object.entries(seed.lists))
   });
 export function withDefaults(data: Content): Content {
   const settings = { ...seed.settings, ...data.settings };
+  if (!data.settings.zoneLimit) {
+    if (
+      [
+        "Available to work across",
+        "I work with clients across time zones.",
+      ].includes(settings.zoneLabel)
+    )
+      settings.zoneLabel = seed.settings.zoneLabel;
+    if (settings.availability === "Available for work worldwide")
+      settings.availability = seed.settings.availability;
+    if (
+      settings.description.endsWith(
+        "Based in India and available to work with clients worldwide.",
+      ) &&
+      settings.description.startsWith(
+        "See how Kushal Aleti built a shop’s inventory system",
+      )
+    )
+      settings.description = seed.settings.description;
+  }
   if (data.settings.showGlobe === undefined) {
     if (
       data.settings.headline === "I build web apps" &&
@@ -567,7 +790,92 @@ export function withDefaults(data: Content): Content {
     )
       settings.seoTitle = seed.settings.seoTitle;
   }
-  return { settings, lists: { ...seed.lists, ...data.lists } };
+  const lists = { ...seed.lists, ...data.lists };
+  if (
+    !data.settings.moreLabel &&
+    lists.navigation.map((n) => n.link).join(",") ===
+      "/work,/services,/#process,/#skills,/about,/blog"
+  ) {
+    const [work, services, process, skills, about, blog] = lists.navigation;
+    lists.navigation = [
+      work,
+      services,
+      about,
+      process,
+      skills,
+      blog,
+      ...seed.lists.navigation.slice(6),
+    ];
+  }
+  for (const list of ["navigation", "footer"]) {
+    lists[list] = lists[list].filter(
+      (row) => !/^\/lab(?:[?#/]|$)/.test(row.link),
+    );
+  }
+  if (
+    data.settings.showPreviews === undefined ||
+    data.settings.pinWorkDetails === undefined
+  ) {
+    lists.projects = lists.projects.map((project) => {
+      const original = seed.lists.projects.find(
+        (p) => p.slug === project.slug && p.link === project.link,
+      );
+      if (!original) return project;
+      const card = {
+        highlights: original.highlights || "",
+        tagline: original.tagline || "",
+        projectColor: original.projectColor || "",
+        ...project,
+      };
+      if (
+        !original.gallery ||
+        project.gallery ||
+        data.settings.showPreviews !== undefined
+      )
+        return card;
+      return {
+        embed: original.embed || "no",
+        ...card,
+        gallery: original.gallery,
+      };
+    });
+  }
+  // Keep every saved city for the editor, including those outside the rotation.
+  if (!data.settings.zoneLimit && data.lists.zones)
+    lists.zones = lists.zones.map((city) => {
+      const original = seed.lists.zones.find((z) => z.zone === city.zone);
+      if (!original) return city;
+      return {
+        zoneShort: original.zoneShort,
+        ...city,
+        region:
+          city.region === "Americas" && city.zone === "America/New_York"
+            ? original.region
+            : city.region,
+      };
+    });
+  return { settings, lists };
+}
+export function globeCities(zones: Row[], settings: Row) {
+  const count = Number(settings.zoneLimit);
+  return zones
+    .filter((r) => !r.deleted && r.visible !== "no")
+    .slice(
+      0,
+      settings.zoneLimit === "All"
+        ? undefined
+        : Number.isInteger(count) && count > 0
+          ? count
+          : 3,
+    );
+}
+export function zoneAvailable(s: Row, city: Row) {
+  return s.available === "yes" && city.available !== "no";
+}
+export function zoneStatus(s: Row, city: Row) {
+  return zoneAvailable(s, city)
+    ? city.activeText || s.globeAvailable
+    : city.inactiveText || s.globeUnavailable;
 }
 export function validZone(r: Row) {
   if (
@@ -604,8 +912,9 @@ export function liveURL(r: Row, s: Row) {
 export function enabled(s: Row, link = "") {
   const key = link.split(/[?#]/)[0].split("/")[1] || "";
   return (
-    !["lab", "blog", "about", "services", "resume", "uses"].includes(key) ||
-    s["show" + key[0].toUpperCase() + key.slice(1)] !== "no"
+    key !== "lab" &&
+    (!["blog", "about", "services", "resume", "uses"].includes(key) ||
+      s["show" + key[0].toUpperCase() + key.slice(1)] !== "no")
   );
 }
 export function publicContent(data: Content): Content {
@@ -618,6 +927,7 @@ export function publicContent(data: Content): Content {
         (!r.published || Date.parse(r.published) <= Date.now()),
     );
   const s = data.settings;
+  lists.zones = globeCities(lists.zones, s);
   lists.footer = lists.footer
     .map((r) => ({
       ...r,

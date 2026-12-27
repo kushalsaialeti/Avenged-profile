@@ -4,19 +4,18 @@ import { SiteLink, DraftPreview } from "./SiteLink";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   Menu,
+  ChevronDown,
   X,
   MessageCircle,
   ArrowUpRight,
   ArrowDown,
   ArrowRight,
   ExternalLink,
-  Code2,
   Layers,
   Boxes,
   Sparkles,
   Plus,
   Search,
-  FileText,
   Command,
 } from "lucide-react";
 import {
@@ -37,6 +36,12 @@ import SkillStack from "./SkillStack";
 import { scrollScenes } from "./scroll-scenes";
 import Contact, { Direct } from "./Contact";
 import "./polish.css";
+import dynamic from "next/dynamic";
+import Resume from "./Resume";
+import ProjectRail from "./ProjectRail";
+import "./work.css";
+import "./navigation.css";
+const Cmd = dynamic(() => import("./PortfolioSearch"));
 
 function Brand({ s }: { s: Row }) {
   return (
@@ -53,14 +58,28 @@ function Brand({ s }: { s: Row }) {
   );
 }
 
-function Nav({ data, path }: { data: Content; path: string }) {
+function Nav({
+  data,
+  path,
+  search,
+}: {
+  data: Content;
+  path: string;
+  search: () => void;
+}) {
   const { settings: s, lists: l } = data;
   const [open, setOpen] = useState(false);
+  const [more, setMore] = useState(false);
+  const disclosure = useRef<HTMLButtonElement>(null);
+  const closeMenus = () => {
+    setOpen(false);
+    setMore(false);
+  };
   const [current, focus] = useState(path.split("/")[0] || "hero");
   const header = useRef<HTMLElement>(null);
   const menu = useRef<HTMLButtonElement>(null);
   const links = l.navigation.map((n) => {
-    const id = n.link.replace(/^\/#?/, "");
+    const id = n.link.replace(/^(?:\/#?|#)/, "");
     const target =
       l.sections.some((t) => t.kind === id) &&
       (id !== "blog" || l.posts.length > 0) &&
@@ -74,15 +93,29 @@ function Nav({ data, path }: { data: Content; path: string }) {
           : n.link === "/#skills" && !target
             ? "/resume"
             : safeLink(n.link);
-    return { ...n, title: n.title, id: n.id, href, key: id };
+    return { title: n.title, id: n.id, href, key: id || "hero" };
   });
-  if (!links.some((n) => n.href === "/" || n.href === "#hero"))
-    links.unshift({
-      title: "Home",
-      id: "start",
-      href: path || !l.sections.some((t) => t.kind === "hero") ? "/" : "#hero",
-      key: "hero",
-    });
+  const home = links.find((n) => n.key === "hero") ?? {
+    title: s.homeLabel,
+    id: "start",
+    href: path || !l.sections.some((t) => t.kind === "hero") ? "/" : "#hero",
+    key: "hero",
+  };
+  const rest = links.filter((n) => n.key !== "hero");
+  const primary = [home, ...rest.slice(0, 3)];
+  const secondary = rest.slice(3);
+  const navItem = (n: typeof home) => (
+    <SiteLink
+      key={n.id}
+      href={n.href}
+      aria-current={
+        current === n.key ? (path ? "page" : "location") : undefined
+      }
+      onClick={closeMenus}
+    >
+      {n.title}
+    </SiteLink>
+  );
   useEffect(() => {
     const el = header.current!;
     let frame = 0;
@@ -93,7 +126,7 @@ function Nav({ data, path }: { data: Content; path: string }) {
     );
     const ids = [
       "hero",
-      ...l.navigation.map((n) => n.link.replace(/^\/#?/, "")),
+      ...l.navigation.map((n) => n.link.replace(/^(?:\/#?|#)/, "")),
     ];
     const check = () => {
       frame = 0;
@@ -118,8 +151,18 @@ function Nav({ data, path }: { data: Content; path: string }) {
     };
     const close = (e: Event) => {
       if (!el.contains(e.target as Node)) setOpen(false);
+      if (!(e.target as Element).closest(".navMore, .morePanel"))
+        setMore(false);
     };
     const escape = (e: KeyboardEvent) => {
+      if (
+        e.key === "Escape" &&
+        disclosure.current?.getAttribute("aria-expanded") === "true"
+      ) {
+        setMore(false);
+        disclosure.current.focus();
+        return;
+      }
       if (
         e.key === "Escape" &&
         menu.current?.getAttribute("aria-expanded") === "true"
@@ -147,7 +190,9 @@ function Nav({ data, path }: { data: Content; path: string }) {
     const el = header.current!;
     const bar = el.querySelector("nav")!;
     const update = () => {
-      const item = bar.querySelector<HTMLElement>("[aria-current]");
+      const item = bar.querySelector<HTMLElement>(
+        ":scope > [aria-current], .navMore[data-current=true]",
+      );
       bar.style.setProperty("--active-x", (item?.offsetLeft || 0) + "px");
       bar.style.setProperty("--active-w", (item?.offsetWidth || 0) + "px");
     };
@@ -160,35 +205,54 @@ function Nav({ data, path }: { data: Content; path: string }) {
     <header className={"nav" + (open ? " expanded" : "")} ref={header}>
       <div className="wrap navInner">
         <Brand s={s} />
-        <nav
-          id="menu"
-          data-lenis-prevent
-          aria-label="Main navigation"
-          className={open ? "open" : ""}
-        >
-          <i className="activePill" aria-hidden="true" />
-          {links.map((n) => (
-            <SiteLink
-              key={n.id}
-              href={n.href}
-              aria-current={
-                current === n.key ? (path ? "page" : "location") : undefined
-              }
-              onClick={() => setOpen(false)}
+        <div className="navGroup">
+          <nav
+            id="menu"
+            data-lenis-prevent
+            aria-label="Main navigation"
+            className={open ? "open" : ""}
+          >
+            <i className="activePill" aria-hidden="true" />
+            {primary.map(navItem)}
+            {secondary.length > 0 && (
+              <>
+                <button
+                  type="button"
+                  ref={disclosure}
+                  className="navMore"
+                  aria-expanded={more}
+                  aria-controls="more-links"
+                  data-current={secondary.some((n) => n.key === current)}
+                  onClick={() => setMore(!more)}
+                >
+                  {s.moreLabel} <ChevronDown size={15} />
+                </button>
+                <div id="more-links" className="morePanel" hidden={!more}>
+                  {secondary.map(navItem)}
+                </div>
+              </>
+            )}
+          </nav>
+          {s.showSearch !== "no" && (
+            <button
+              type="button"
+              className="navSearch"
+              aria-label={s.searchLabel}
+              aria-haspopup="dialog"
+              aria-keyshortcuts="Control+k Meta+k"
+              onClick={() => {
+                closeMenus();
+                search();
+              }}
             >
-              {n.title}
-            </SiteLink>
-          ))}
-          {s.showResume !== "no" && (
-            <SiteLink className="mobileResume" href="/resume">
-              Résumé
-            </SiteLink>
+              <Search size={19} strokeWidth={2.15} />
+            </button>
           )}
-        </nav>
+        </div>
         <SiteLink
           className="btn navContact magnetic"
           href={(enabled(s, s.navURL) && safeLink(s.navURL)) || "/contact"}
-          onClick={() => setOpen(false)}
+          onClick={closeMenus}
         >
           <MessageCircle size={17} strokeWidth={2.15} />
           {s.navContact || s.primary}
@@ -199,7 +263,10 @@ function Nav({ data, path }: { data: Content; path: string }) {
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
           aria-controls="menu"
-          onClick={() => setOpen(!open)}
+          onClick={() => {
+            setMore(false);
+            setOpen(!open);
+          }}
         >
           {open ? <X size={21} /> : <Menu size={21} />}
         </button>
@@ -213,6 +280,11 @@ function Nav({ data, path }: { data: Content; path: string }) {
 function Hero({ data }: { data: Content }) {
   const { settings: s, lists: l } = data;
   const featured = l.projects.filter((r) => r.featured === "yes");
+  const available =
+    s.available === "yes" &&
+    (s.showGlobe === "no" ||
+      !l.zones.length ||
+      l.zones.some((z) => z.available !== "no"));
   const workExists =
     l.projects.length > 0 && l.sections.some((t) => t.kind === "work");
   const secondary =
@@ -222,24 +294,26 @@ function Hero({ data }: { data: Content }) {
   return (
     <section id="hero" className="hero wrap">
       <div className="heroCopy">
-        <div
-          className="eyebrow availability arrive"
-          data-available={s.available === "yes"}
-        >
-          <span className="availabilityPhoto">
-            {s.showPortrait !== "no" && (
-              <SiteImage
-                className="profileBadge"
-                width={48}
-                height={48}
-                alt={s.name}
-                src={safeLink(s.portrait) || "/kushal.jpeg"}
-              />
-            )}
-            <i className={s.available === "yes" ? "on" : ""} />
-          </span>
-          {s.available === "yes" ? s.availability : s.unavailable}
-        </div>
+        {s.showBadge !== "no" && (
+          <div
+            className="eyebrow availability arrive"
+            data-available={available}
+          >
+            <span className="availabilityPhoto">
+              {s.showPortrait !== "no" && (
+                <SiteImage
+                  className="profileBadge"
+                  width={48}
+                  height={48}
+                  alt={s.name}
+                  src={safeLink(s.portrait) || "/kushal.jpeg"}
+                />
+              )}
+              <i className={available ? "on" : ""} />
+            </span>
+            {available ? s.availability : s.unavailable}
+          </div>
+        )}
         <h1>
           {[...lines(s.headline), ...lines(s.highlight)]
             .filter(Boolean)
@@ -257,31 +331,44 @@ function Hero({ data }: { data: Content }) {
             ))}
         </h1>
         <p className="arrive">{s.intro}</p>
-        <div className="buttons arrive">
-          <SiteLink
-            className="btn magnetic"
-            href={
-              (enabled(s, s.primaryURL) && safeLink(s.primaryURL)) || "/contact"
-            }
-          >
-            {s.primary}
-            <ArrowUpRight size={18} />
-          </SiteLink>
-          <SiteLink className="btn outline magnetic" href={secondary}>
-            {s.secondary}
-            {secondary.startsWith("#") ? (
-              <ArrowDown size={16} />
-            ) : (
-              <ArrowRight size={16} />
+        {(s.showPrimary !== "no" || s.showSecondary !== "no") && (
+          <div className="buttons arrive">
+            {s.showPrimary !== "no" && (
+              <SiteLink
+                className="btn magnetic"
+                href={
+                  (enabled(s, s.primaryURL) && safeLink(s.primaryURL)) ||
+                  "/contact"
+                }
+              >
+                {s.primary}
+                <ArrowUpRight size={18} />
+              </SiteLink>
             )}
-          </SiteLink>
-        </div>
+            {s.showSecondary !== "no" && (
+              <SiteLink className="btn outline magnetic" href={secondary}>
+                {s.secondary}
+                {secondary.startsWith("#") ? (
+                  <ArrowDown size={16} />
+                ) : (
+                  <ArrowRight size={16} />
+                )}
+              </SiteLink>
+            )}
+          </div>
+        )}
         {s.reply && <div className="reply">{s.reply}</div>}
       </div>
       <WorkHours
         s={s}
         zones={l.zones}
-        projects={featured.length ? featured : l.projects.slice(0, 2)}
+        projects={
+          s.showCardProjects === "no"
+            ? []
+            : featured.length
+              ? featured
+              : l.projects.slice(0, 2)
+        }
       />
     </section>
   );
@@ -339,6 +426,16 @@ function Cover({ r }: { r: Row }) {
     </div>
   );
 }
+function WorkTitle({ text }: { text: string }) {
+  const words = text.trim().split(/\s+/);
+  const end = words.pop();
+  return (
+    <>
+      {words.length > 0 && words.join(" ") + " "}
+      <em>{end}</em>
+    </>
+  );
+}
 function Work({
   rows,
   s,
@@ -370,7 +467,7 @@ function Work({
                 aria-pressed={f === filter}
                 onClick={() => change(f)}
               >
-                {f}
+                {f === "All" ? s.allFilter : f}
               </button>
             ))}
           </div>
@@ -380,81 +477,21 @@ function Work({
               type="search"
               aria-label="Search projects"
               value={search}
-              placeholder="Search work or stack"
+              placeholder={s.projectSearch}
               onChange={(e) => set(e.target.value)}
             />
           </label>
         </div>
       )}
-      <div className="workgrid">
-        {filtered.map((r) => {
-          const live = liveURL(r, s),
-            href = "/work/" + r.slug;
-          return (
-            <article className="workcard reveal" key={r.id}>
-              <SiteLink
-                className="caseCover"
-                href={href}
-                aria-label={"Read the " + r.title + " case study"}
-                onClick={() => track("project", 0, href)}
-              >
-                <Cover r={r} />
-                <span className="openCase">
-                  <ArrowUpRight size={19} />
-                </span>
-                <div className="cardtext">
-                  <div>
-                    <h3>{r.title}</h3>
-                    <span className="tag">
-                      {[r.type, r.status].filter(Boolean).join(" · ")}
-                    </span>
-                  </div>
-                  <p>{r.summary}</p>
-                  {s.showStack !== "no" && r.stack && (
-                    <Technologies stack={r.stack} />
-                  )}
-                </div>
-              </SiteLink>
-              <div className="projectActions">
-                <SiteLink
-                  className="studyLink"
-                  href={href}
-                  onClick={() => track("project", 0, href)}
-                >
-                  {s.caseLabel}
-                  <ArrowRight size={16} />
-                </SiteLink>
-                {safeLink(r.repo) && (
-                  <SiteLink
-                    className="repoLink"
-                    href={r.repo}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={s.codeLabel + " · " + r.title}
-                    title={s.codeLabel}
-                  >
-                    <Code2 size={17} />
-                  </SiteLink>
-                )}
-                {live && (
-                  <SiteLink
-                    href={live}
-                    className="liveLink"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => track("project", 0, href + "/live")}
-                    aria-label={(r.liveLabel || s.liveLabel) + " · " + r.title}
-                  >
-                    {r.liveLabel || s.liveLabel}
-                    <ExternalLink size={14} />
-                  </SiteLink>
-                )}
-              </div>
-            </article>
-          );
-        })}
-        {!filtered.length && <p>No matching projects.</p>}
-      </div>
+      {filtered.length ? (
+        <ProjectRail
+          key={filtered.map((r) => r.id).join("/")}
+          rows={filtered}
+          s={s}
+        />
+      ) : (
+        <p>{s.noProjects}</p>
+      )}
     </>
   );
 }
@@ -503,7 +540,10 @@ function Services({ data, full = false }: { data: Content; full?: boolean }) {
               )}
               <div className="quote">
                 {pricing && r[currency]
-                  ? "From " + (currency === "inr" ? "₹" : "$") + r[currency]
+                  ? s.pricePrefix +
+                    " " +
+                    (currency === "inr" ? "₹" : "$") +
+                    r[currency]
                   : s.quoteLabel}
                 <ArrowUpRight size={16} />
               </div>
@@ -547,7 +587,7 @@ function Posts({ items, s }: { items: Row[]; s: Row }) {
             new Set(["All", ...items.flatMap((p) => commas(p.tags))]),
           ).map((t) => (
             <button key={t} aria-pressed={tag === t} onClick={() => set(t)}>
-              {t}
+              {t === "All" ? s.allFilter : t}
             </button>
           ))}
         </div>
@@ -559,7 +599,7 @@ function Posts({ items, s }: { items: Row[]; s: Row }) {
             <div className="eyebrow">
               {r.tags} ·{" "}
               {Math.max(1, Math.ceil((r.body || "").split(/\s+/).length / 210))}{" "}
-              min read
+              {s.readTimeLabel}
             </div>
             <h3>
               {r.title}
@@ -623,16 +663,16 @@ function Home({ data }: { data: Content }) {
             <div className="sectionTitle reveal">
               <div>
                 <div className="eyebrow">{r.eyebrow}</div>
-                <h2>{r.title}</h2>
+                <h2>{k === "work" ? <WorkTitle text={r.title} /> : r.title}</h2>
               </div>
               {k === "work" && (
                 <SiteLink className="under" href="/work">
-                  All projects
+                  {s.allProjects}
                 </SiteLink>
               )}
               {k === "blog" && (
                 <SiteLink className="under" href="/blog">
-                  All posts
+                  {s.allPosts}
                 </SiteLink>
               )}
             </div>
@@ -646,7 +686,11 @@ function Home({ data }: { data: Content }) {
             {k === "services" && <Services data={data} />}
             {k === "process" && <Process items={items} />}
             {k === "skills" && (
-              <SkillStack layersVisible={s.showLayers !== "no"} items={items} />
+              <SkillStack
+                linkLabel={s.skillLink}
+                layersVisible={s.showLayers !== "no"}
+                items={items}
+              />
             )}
             {k === "testimonials" && (
               <div className="offergrid">
@@ -666,7 +710,7 @@ function Home({ data }: { data: Content }) {
                     <div>{t.role}</div>
                     {safeLink(t.link) && (
                       <SiteLink className="under" href={t.link}>
-                        View project
+                        {s.viewProject}
                       </SiteLink>
                     )}
                   </article>
@@ -686,12 +730,12 @@ function Home({ data }: { data: Content }) {
                   <div className="buttons">
                     {enabled(s, "/about") && (
                       <SiteLink className="under" href="/about">
-                        More about me
+                        {s.moreAbout}
                       </SiteLink>
                     )}
                     {enabled(s, "/resume") && (
                       <SiteLink className="under" href="/resume">
-                        View résumé
+                        {s.viewResume}
                       </SiteLink>
                     )}
                   </div>
@@ -717,7 +761,7 @@ function Story({ r, projects, s }: { r: Row; s: Row; projects: Row[] }) {
   return (
     <article className="wrap story">
       <SiteLink className="eyebrow" href="/work">
-        Case study · {r.type}
+        {s.caseLabel} · {r.type}
       </SiteLink>
       <h1 className="arrive">
         {r.title === "MakeAWish" ? (
@@ -731,15 +775,15 @@ function Story({ r, projects, s }: { r: Row; s: Row; projects: Row[] }) {
       <p className="deck">{r.summary}</p>
       <div className="facts">
         {[
-          ["Role", r.role],
-          ["Stack", s.showStack !== "no" ? r.stack : ""],
-          ["Timeline", r.timeline],
+          [s.roleLabel, r.role],
+          [s.stackLabel, s.showStack !== "no" ? r.stack : ""],
+          [s.timelineLabel, r.timeline],
         ].map(
-          ([label, v]) =>
+          ([label, v], i) =>
             v && (
-              <div key={label}>
+              <div key={i}>
                 <div className="eyebrow">{label}</div>
-                {label === "Stack" ? <Technologies stack={v} /> : v}
+                {i === 1 ? <Technologies stack={v} /> : v}
               </div>
             ),
         )}
@@ -750,16 +794,14 @@ function Story({ r, projects, s }: { r: Row; s: Row; projects: Row[] }) {
       )}
       {r.problem && (
         <section>
-          <h2>The problem</h2>
+          <h2>{s.problemTitle}</h2>
           <p>{r.problem}</p>
         </section>
       )}
       {r.steps && (
         <section>
           <h2>
-            {r.status === "In development"
-              ? "How I’m approaching it"
-              : "How I built it"}
+            {r.status === "In development" ? s.approachTitle : s.stepsTitle}
           </h2>
           <ol>
             {lines(r.steps).map((v, i) => (
@@ -782,7 +824,7 @@ function Story({ r, projects, s }: { r: Row; s: Row; projects: Row[] }) {
       {r.result && (
         <section>
           <h2>
-            {r.status === "In development" ? "Current progress" : "The result"}
+            {r.status === "In development" ? s.progressTitle : s.resultTitle}
           </h2>
           <p>{r.result}</p>
         </section>
@@ -809,23 +851,23 @@ function Story({ r, projects, s }: { r: Row; s: Row; projects: Row[] }) {
           </SiteLink>
         )}
         <SiteLink className="under" href="/contact">
-          Discuss a similar project
+          {s.similarProject}
         </SiteLink>
       </div>
       {next !== r && (
         <SiteLink className="next" href={"/work/" + next.slug}>
-          <span className="eyebrow">Next project</span>
+          <span className="eyebrow">{s.nextProject}</span>
           <h2>{next.title}</h2>
         </SiteLink>
       )}
     </article>
   );
 }
-function Article({ r }: { r: Row }) {
+function Article({ r, s }: { r: Row; s: Row }) {
   return (
     <article className="wrap story article">
       <SiteLink href="/blog" className="eyebrow">
-        Writing · {r.tags}
+        {s.writingLabel} · {r.tags}
       </SiteLink>
       <h1>{r.title}</h1>
       <p className="deck">{r.summary}</p>
@@ -840,176 +882,47 @@ function Article({ r }: { r: Row }) {
         ),
       )}
       <SiteLink className="under" href="/blog">
-        More writing
+        {s.moreWriting}
       </SiteLink>
     </article>
   );
 }
-function About({ data, resume }: { data: Content; resume: boolean }) {
+
+function About({ data }: { data: Content }) {
   const { settings: s, lists: l } = data;
   return (
-    <section className={"wrap story " + (resume ? "resume" : "")}>
+    <section className="wrap story">
       <div className="eyebrow">
         {s.role} · {s.location}
       </div>
       <h1>{s.name}</h1>
-      {resume ? (
-        <>
-          <div className="buttons">
-            <button className="btn" onClick={() => window.print()}>
-              <FileText size={17} />
-              Print or save PDF
-            </button>
-            {safeLink(s.resume) && (
-              <SiteLink href={s.resume} className="under">
-                Download résumé
-              </SiteLink>
-            )}
-            <SiteLink className="under" href="/contact?service=Hiring">
-              Hiring enquiry
-            </SiteLink>
-          </div>
-          <p>{s.education}</p>
-          <h2>Technical skills</h2>
-          {l.skills.map((t) => (
-            <p key={t.id}>
-              <strong>{t.title}</strong> <Technologies stack={t.stack} />
-            </p>
-          ))}
-          <h2>Selected projects</h2>
-          {l.projects.map((t) => (
-            <div key={t.id} className="resumeProject">
-              <SiteLink className="under" href={"/work/" + t.slug}>
-                {t.title}
-              </SiteLink>
-              <p>
-                {t.summary} {t.stack && <Technologies stack={t.stack} />}
-              </p>
-            </div>
-          ))}
-          <p>
-            {s.email} {s.linkedin} · {s.github}
-          </p>
-        </>
-      ) : (
-        <>
-          <div className="aboutSplit">
-            <SiteImage
-              src={safeLink(s.portrait) || "/kushal.jpeg"}
-              alt={s.name}
-            />
-            <div>
-              <p>{s.bio}</p>
-              <p className="bodytext">{s.story}</p>
-              {s.showResume !== "no" && (
-                <SiteLink href="/resume" className="under">
-                  View résumé
-                </SiteLink>
-              )}
-            </div>
-          </div>
-          {l.timeline.map((t) => (
-            <section key={t.id}>
-              <div>
-                <div className="eyebrow">{t.eyebrow}</div>
-                <h3>{t.title}</h3>
-              </div>
-              <p>{t.summary}</p>
-            </section>
-          ))}
-          {enabled(s, "/uses") && (
-            <SiteLink className="under" href="/uses">
-              My toolkit
+      <div className="aboutSplit">
+        <SiteImage src={safeLink(s.portrait) || "/kushal.jpeg"} alt={s.name} />
+        <div>
+          <p>{s.bio}</p>
+          <p className="bodytext">{s.story}</p>
+          {s.showResume !== "no" && (
+            <SiteLink href="/resume" className="under">
+              {s.viewResume}
             </SiteLink>
           )}
-        </>
+        </div>
+      </div>
+      {l.timeline.map((t) => (
+        <section key={t.id}>
+          <div>
+            <div className="eyebrow">{t.eyebrow}</div>
+            <h3>{t.title}</h3>
+          </div>
+          <p>{t.summary}</p>
+        </section>
+      ))}
+      {enabled(s, "/uses") && (
+        <SiteLink className="under" href="/uses">
+          {s.toolkitLink}
+        </SiteLink>
       )}
     </section>
-  );
-}
-function Lab({ link, s }: { link: string; s: Row }) {
-  const [v, set] = useState(s.labQuery);
-  const cap = v.match(/(?:under|below|max)\s*₹?\s*([\d,]+)/i)?.[1],
-    avoid = v.match(/(?:no|without)\s+([\w-]+)/i)?.[1];
-  return (
-    <div className="wrap section lab">
-      <div className="eyebrow">Search lab</div>
-      <h1>{s.labTitle}</h1>
-      <p>{s.labIntro}</p>
-      <label>
-        Shopping request
-        <input value={v} onChange={(e) => set(e.target.value)} />
-      </label>
-      <div className="tags">
-        <span>Price ceiling · {cap ? "₹" + cap : "Any"}</span>
-        <span>Exclude · {avoid || "Nothing"}</span>
-      </div>
-      <SiteLink className="under" href={link}>
-        {link === "/work" ? "All projects" : "Read the case study"}
-      </SiteLink>
-    </div>
-  );
-}
-function Cmd({ data, onClose }: { data: Content; onClose: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [q, set] = useState("");
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
-  const links = [
-    ...data.lists.navigation,
-    ...data.lists.projects.map((r) => ({
-      title: r.title,
-      link: "/work/" + r.slug,
-    })),
-    { title: "Résumé", link: "/resume" },
-    { title: "Contact", link: "/contact" },
-    { title: "Lab", link: "/lab" },
-    { title: "Tools", link: "/uses" },
-    ...data.lists.posts.map((r) => ({
-      title: r.title,
-      link: "/blog/" + r.slug,
-    })),
-  ].filter(
-    (r) =>
-      enabled(data.settings, r.link) &&
-      r.title.toLowerCase().includes(q.toLowerCase()),
-  );
-  return (
-    <dialog
-      data-lenis-prevent
-      ref={dialog}
-      onClose={onClose}
-      onClick={(e) => {
-        if (e.target === dialog.current) onClose();
-      }}
-    >
-      <div>
-        <div className="buttons">
-          <Search />
-          <input
-            autoFocus
-            value={q}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && links[0])
-                location.href = safeLink(links[0].link);
-            }}
-            onChange={(e) => set(e.target.value)}
-            placeholder="Search pages and projects"
-            aria-label="Search pages and projects"
-          />
-          <button aria-label="Close" onClick={onClose}>
-            <X />
-          </button>
-        </div>
-        {links.map((r, i) => (
-          <SiteLink key={i} href={safeLink(r.link)} onClick={onClose}>
-            {r.title}
-          </SiteLink>
-        ))}
-        {!links.length && <p>No matches</p>}
-      </div>
-    </dialog>
   );
 }
 export default function Portfolio({
@@ -1029,7 +942,7 @@ export default function Portfolio({
   const [key, slug] = path.split("/");
   const [cmd, palette] = useState(false);
 
-  const paper = key === "blog" || key === "resume" || (key === "work" && slug);
+  const paper = key === "blog" || (key === "work" && slug);
   const theme = paper
     ? "paper"
     : key === "services"
@@ -1080,6 +993,7 @@ export default function Portfolio({
       if (
         s.showSearch !== "no" &&
         (e.ctrlKey || e.metaKey) &&
+        !document.querySelector("dialog.projectDialog[open]") &&
         e.key.toLowerCase() === "k"
       ) {
         e.preventDefault();
@@ -1162,7 +1076,7 @@ export default function Portfolio({
           <a href="#main" className="skipContent">
             Skip to content
           </a>
-          <Nav data={data} path={path} />
+          <Nav data={data} path={path} search={() => palette(true)} />
           <main id="main" tabIndex={-1}>
             {!key && <Home data={data} />}
             {key === "work" &&
@@ -1173,20 +1087,26 @@ export default function Portfolio({
                   projects={l.projects}
                 />
               ) : (
-                <div className="wrap innerPage">
-                  <div className="eyebrow">Portfolio</div>
-                  <h1 className="arrive">{s.workTitle || "All projects."}</h1>
+                <div className="wrap innerPage workArchive">
+                  <div className="eyebrow">{s.portfolioLabel}</div>
+                  <h1 className="arrive">
+                    <WorkTitle text={s.workTitle} />
+                  </h1>
                   <Work s={s} rows={l.projects} archive />
                 </div>
               ))}
             {key === "services" && (
               <div className="wrap innerPage packages">
-                <div className="eyebrow">Services</div>
+                <div className="eyebrow">{s.servicesLabel}</div>
                 <h1 className="arrive">
-                  {s.serviceTitle || "Pick a"}{" "}
-                  <mark>{s.serviceHighlight || "package."}</mark>
-                  <br />
-                  {s.serviceLine || "I’ll handle the rest."}
+                  {s.serviceTitle}{" "}
+                  {s.serviceHighlight && <mark>{s.serviceHighlight}</mark>}
+                  {s.serviceLine && (
+                    <>
+                      <br />
+                      {s.serviceLine}
+                    </>
+                  )}
                 </h1>
                 <Services data={data} full />
                 {s.showPlanner !== "no" && (
@@ -1224,20 +1144,17 @@ export default function Portfolio({
             )}
             {key === "blog" &&
               (slug ? (
-                <Article r={l.posts.find((t) => t.slug === slug)!} />
+                <Article s={s} r={l.posts.find((t) => t.slug === slug)!} />
               ) : (
                 <div className="wrap innerPage">
-                  <div className="eyebrow">Blog</div>
-                  <h1>{s.blogTitle || "Engineering notes."}</h1>
+                  <div className="eyebrow">{s.blogLabel}</div>
+                  <h1>{s.blogTitle}</h1>
                   <Posts s={s} items={l.posts} />
                 </div>
               ))}
-            {key === "lab" && (
-              <Lab s={s} link={safeLink(s.labProject) || "/work"} />
-            )}
             {key === "uses" && (
               <div className="wrap story">
-                <div className="eyebrow">Tools</div>
+                <div className="eyebrow">{s.toolsLabel}</div>
                 <h1>{s.usesTitle}</h1>
                 {l.tools.map((r) => (
                   <section key={r.id}>
@@ -1247,9 +1164,8 @@ export default function Portfolio({
                 ))}
               </div>
             )}
-            {["about", "resume"].includes(key) && (
-              <About data={data} resume={key === "resume"} />
-            )}
+            {key === "about" && <About data={data} />}
+            {key === "resume" && <Resume s={s} preview={preview} />}
             {s.showCTA !== "no" &&
               key &&
               !["contact", "resume", "services"].includes(key) && <CTA s={s} />}

@@ -60,7 +60,11 @@ export function Technologies({ stack }: { stack: string }) {
   return (
     <span className="techNames">
       {commas(stack).map((name, i) => (
-        <span className="techItem" key={i}>
+        <span
+          className="techItem"
+          data-tech={name.toLowerCase().trim()}
+          key={i}
+        >
           <TechIcon name={name} />
           {name}
         </span>

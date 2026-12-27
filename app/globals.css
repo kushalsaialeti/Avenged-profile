@@ -260,8 +260,7 @@ p {
   z-index: 2;
   min-width: 0;
 }
-.eyebrow,
-.tag {
+.eyebrow {
   font:
     400 0.78rem/1.45 Mono,
     monospace;
@@ -368,11 +367,6 @@ p {
 .under:hover {
   color: var(--accent);
 }
-.workgrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 26px;
-}
 .workcard,
 .offer {
   background: var(--surface);
@@ -404,33 +398,6 @@ p {
 .cover video {
   position: absolute;
   inset: 0;
-}
-.workcard:hover .cover img {
-  scale: 1.055;
-}
-.cardtext {
-  padding: 23px 7px 10px;
-}
-.cardtext > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.tag {
-  font-size: 0.75rem;
-  letter-spacing: 0.03em;
-  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
-  border-radius: 7px;
-  padding: 4px 9px;
-}
-.midnight .workcard:nth-child(even) .tag {
-  color: #baaaff;
-}
-.cardtext p {
-  margin-top: 12px;
-  max-width: 48ch;
 }
 .graphic {
   display: grid;
@@ -562,11 +529,6 @@ p {
 .options button:hover {
   background: var(--fg);
   color: var(--bg);
-}
-.lab p,
-.lab .tags {
-  margin: 24px 0;
-  font-size: 1.12rem;
 }
 .quiz {
   animation: fadeUp 0.38s both;
@@ -713,8 +675,7 @@ dialog a:hover {
   padding-bottom: 70px;
 }
 .innerPage h1,
-.story h1,
-.lab h1 {
+.story h1 {
   margin-top: 22px;
   margin-bottom: 44px;
 }
@@ -820,10 +781,7 @@ dialog a:hover {
 .story .next h2,
 .story .aboutSplit,
 .article p,
-.article h2,
-.resume p,
-.resume h2,
-.resumeProject {
+.article h2 {
   margin-block: 24px;
 }
 .story .aboutSplit > img {
@@ -840,9 +798,6 @@ dialog a:hover {
   height: 60px;
   border-radius: 50%;
   object-fit: cover;
-}
-.resumeProject p {
-  margin: 6px 0;
 }
 .signal .brand b,
 .signal .offer > svg,
@@ -955,8 +910,7 @@ dialog a:hover {
   border: 1px solid var(--line);
   border-radius: 22px;
 }
-.leadForm label,
-.lab label {
+.leadForm label {
   display: flex;
   flex-direction: column;
   gap: 9px;
@@ -966,7 +920,6 @@ dialog a:hover {
 .leadForm input,
 .leadForm select,
 .leadForm textarea,
-.lab input,
 select {
   min-width: 0;
   width: 100%;
@@ -977,7 +930,7 @@ select {
   color: #fff;
   border-radius: 10px;
 }
-.paper :is(.leadForm input, .leadForm select, .leadForm textarea, .lab input) {
+.paper :is(.leadForm input, .leadForm select, .leadForm textarea) {
   background: white;
   color: black;
 }
@@ -1034,9 +987,6 @@ option {
 }
 .faq details p {
   margin-top: 17px;
-}
-.lab {
-  padding-bottom: 40px;
 }
 @media (min-width: 1001px) {
   .heroCopy > p {
@@ -1189,7 +1139,6 @@ option {
   .hero .reply {
     flex-basis: auto;
   }
-  .workgrid,
   .offergrid,
   .aboutSplit,
   .brief,
@@ -1240,7 +1189,6 @@ option {
     font-size: 0.74rem;
   }
   .offer h3,
-  .cardtext h3,
   .post h3 {
     font-size: 1.55rem;
   }
@@ -1354,9 +1302,6 @@ option {
   .story .aboutSplit img {
     aspect-ratio: 1;
   }
-  .tag {
-    font-size: 0.75rem;
-  }
   .paper .story h1 {
     overflow-wrap: anywhere;
   }
@@ -1419,27 +1364,6 @@ option {
   }
   .site.paper {
     --bg: white !important;
-  }
-  .resume {
-    width: auto;
-    padding: 0;
-  }
-  .resume h1 {
-    font-size: 38pt;
-    margin: 10px 0;
-  }
-  .resume h2 {
-    font-size: 24pt;
-    margin: 10px 0;
-  }
-  .resume p,
-  .resume .under {
-    font-size: 10pt;
-    margin: 5pt 0;
-  }
-  .resumeProject {
-    margin: 9pt 0;
-    break-inside: avoid;
   }
 }
 .midnight :is(h2, .innerPage h1) {

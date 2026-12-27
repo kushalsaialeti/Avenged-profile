@@ -1,0 +1,117 @@
+.resumePage {
+  max-width: 1060px;
+  padding: clamp(44px, 6vw, 82px) 0 60px;
+  min-height: 70svh;
+}
+.resumeHeading,
+.resumeActions,
+.resumeActions > *,
+.pdfTools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.resumeHeading {
+  justify-content: space-between;
+  margin-bottom: 28px;
+  gap: 24px;
+}
+.resumePage h1 {
+  font-size: clamp(2.2rem, 5vw, 4rem);
+}
+.resumeActions > * {
+  padding: 12px 16px;
+  border-radius: 32px;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 550;
+  border: 1px solid var(--line);
+}
+.resumeActions button:last-child {
+  background: var(--accent);
+  color: var(--ink);
+}
+.resumeActions > *:hover {
+  border-color: var(--accent);
+}
+.resumePage > input,
+.resumePage > p {
+  width: 100%;
+  text-align: center;
+  background: var(--soft);
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin-bottom: 22px;
+}
+.resumeMissing,
+.pdfReader {
+  background: var(--soft);
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  padding: 0 3% 3%;
+}
+.resumeMissing {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  text-align: center;
+  min-height: 40svh;
+  padding: 28px;
+}
+.resumeMissing svg {
+  color: var(--accent);
+}
+.pdfTools {
+  justify-content: center;
+  gap: 6px;
+  font:
+    0.8rem Mono,
+    monospace;
+  padding: 12px 0;
+}
+.pdfTools button {
+  min-width: 34px;
+  min-height: 36px;
+  border-radius: 16px;
+  padding-inline: 7px;
+}
+.pdfTools button:hover:enabled {
+  background: var(--soft);
+}
+.pdfTools span {
+  padding-inline: 5px;
+}
+.pdfViewport {
+  overflow-x: auto;
+  min-height: 26svh;
+}
+.pdfViewport .react-pdf__Page {
+  width: fit-content;
+}
+.pdfViewport .react-pdf__Document > p {
+  padding: 40px;
+  text-align: center;
+}
+@media (max-width: 550px) {
+  .resumeActions {
+    gap: 6px;
+  }
+  .resumeActions > * {
+    font-size: 0.78rem;
+    padding: 10px;
+    gap: 5px;
+  }
+  .pdfTools {
+    gap: 1px;
+  }
+  .resumeHeading {
+    gap: 14px;
+  }
+  .pdfReader {
+    padding: 0 2% 2%;
+    border-radius: 14px;
+  }
+}

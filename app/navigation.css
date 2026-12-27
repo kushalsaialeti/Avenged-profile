@@ -1,0 +1,138 @@
+.navGroup,
+.navSearch,
+.queryBar,
+.portfolioSearch [cmdk-item] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.navSearch {
+  height: 46px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 50px;
+  background: var(--soft);
+  transition:
+    color 0.2s,
+    border-color 0.2s;
+}
+.navSearch kbd {
+  font:
+    0.7rem Mono,
+    monospace;
+  color: var(--muted);
+}
+.navSearch:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.portfolioSearch {
+  width: min(550px, 92vw);
+  margin: max(10dvh, 32px) auto auto;
+  background: var(--bg);
+  box-shadow: 0 26px 110px #0006;
+}
+.portfolioSearch > div {
+  padding: 0;
+}
+.queryBar {
+  padding: 11px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.queryBar input {
+  outline: none;
+  padding-inline: 0;
+}
+.queryBar button {
+  width: 35px;
+  height: 35px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.portfolioSearch [cmdk-list] {
+  padding: 8px;
+  max-height: min(62dvh, 540px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 10px;
+}
+.portfolioSearch [cmdk-group-heading],
+.portfolioSearch [cmdk-empty] {
+  padding: 14px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.portfolioSearch [cmdk-group-heading] {
+  text-transform: uppercase;
+  font:
+    0.7rem Mono,
+    monospace;
+  letter-spacing: 0.08em;
+}
+.portfolioSearch [cmdk-item] {
+  padding: 12px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 0.96rem;
+}
+.portfolioSearch [cmdk-item] svg {
+  color: var(--muted);
+  flex: none;
+}
+.portfolioSearch [cmdk-item][data-selected="true"] {
+  background: var(--soft);
+}
+.portfolioSearch [cmdk-item][data-selected="true"] svg {
+  color: var(--accent);
+}
+html:has(.portfolioSearch[open]) {
+  overflow: hidden;
+}
+@media (max-width: 1160px) {
+  .navSearch kbd {
+    display: none;
+  }
+  .navSearch {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+  }
+}
+@media (max-width: 940px) {
+  .navGroup {
+    margin-left: auto;
+  }
+  .site .nav .navContact {
+    margin-left: 0;
+  }
+  .navGroup:has(nav:only-child) {
+    gap: 0;
+  }
+}
+@media (max-width: 560px) {
+  .navSearch {
+    width: 38px;
+    height: 38px;
+  }
+  .site .nav .navInner {
+    gap: 8px;
+  }
+}
+@media (max-width: 390px) {
+  .site .nav .navContact {
+    padding-inline: 11px;
+    font-size: 0.79rem;
+  }
+  .site .nav .brand {
+    gap: 6px;
+    font-size: 0.94rem;
+  }
+  .site .nav .brandMark {
+    width: 30px;
+  }
+  .navSearch,
+  .site .nav .hamb {
+    width: 34px;
+    height: 34px;
+  }
+}

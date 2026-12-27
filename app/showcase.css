@@ -84,7 +84,7 @@
     inset 0 1px #ffffff08,
     0 6px 32px #00000009;
 }
-.site .nav nav a {
+.site .nav nav :is(a, .navMore) {
   display: flex;
   align-items: center;
   position: relative;
@@ -98,8 +98,44 @@
   transition: color 0.28s;
   border-radius: 40px;
 }
-.site .nav nav .mobileResume {
-  display: none;
+.navMore {
+  gap: 5px;
+}
+.navMore svg {
+  transition: transform 0.2s;
+}
+.navMore[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.site
+  .nav
+  nav
+  .navMore:is(:hover, [aria-expanded="true"], [data-current="true"]) {
+  color: var(--fg);
+}
+.morePanel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 12px);
+  padding: 7px;
+  width: max-content;
+  max-width: 85vw;
+  min-width: 175px;
+  max-height: calc(100dvh - 124px);
+  overflow: auto;
+  background: color-mix(in srgb, var(--bg) 96%, var(--fg));
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 16px 42px #0003;
+}
+.site .nav nav .morePanel a {
+  justify-content: start;
+  border-radius: 14px;
+  min-height: 42px;
+  overflow-wrap: anywhere;
+}
+.site .nav nav .morePanel a:is([aria-current], :hover, :focus-visible) {
+  background: var(--soft);
 }
 .site .nav .activePill {
   position: absolute;
@@ -607,7 +643,6 @@
   .site .nav nav {
     display: none;
   }
-  .site .nav nav .mobileResume,
   .site .nav .hamb {
     display: flex;
   }
@@ -639,7 +674,7 @@
   .site .nav .activePill {
     display: none;
   }
-  .site .nav nav a {
+  .site .nav nav :is(a, .navMore) {
     border: 0;
     min-height: 48px;
     padding: 8px 18px;
@@ -651,6 +686,15 @@
   }
   .site .nav nav a[aria-current] {
     background: var(--soft);
+  }
+  .site .nav nav .navMore {
+    justify-content: space-between;
+  }
+  .morePanel {
+    position: static;
+    width: 100%;
+    max-height: none;
+    box-shadow: none;
   }
   .site .nav nav a:nth-child(3) {
     animation-delay: 0.04s;
@@ -1055,9 +1099,6 @@
   }
   .site:not(.still) .sectionTitle > div {
     translate: calc(max(-3vw, -42px) * (1 - var(--entry, 1))) 0;
-  }
-  .site:not(.still) main > .section .workcard .cover {
-    clip-path: inset(0 0 calc(34% * (1 - var(--entry, 1))) 0 round 14px);
   }
   .site:not(.still) .heroCopy {
     translate: 0 calc(60px * var(--exit, 0));

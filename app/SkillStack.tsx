@@ -77,9 +77,11 @@ function Circuit() {
 export default function SkillStack({
   items,
   layersVisible,
+  linkLabel,
 }: {
   items: Row[];
   layersVisible: boolean;
+  linkLabel: string;
 }) {
   const [idx, select] = useState(0);
   const active = Math.min(idx, items.length - 1);
@@ -215,7 +217,7 @@ export default function SkillStack({
                 </ul>
                 {safeLink(t.link) && (
                   <SiteLink className="under" href={safeLink(t.link)}>
-                    See it in a project <ArrowUpRight size={16} />
+                    {linkLabel} <ArrowUpRight size={16} />
                   </SiteLink>
                 )}
               </div>

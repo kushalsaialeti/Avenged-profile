@@ -1,7 +1,19 @@
 "use client";
 import { SiteLink } from "./SiteLink";
 import { useState } from "react";
-import { Check, Mail, CalendarDays, MessageCircle } from "lucide-react";
+import {
+  Check,
+  Mail,
+  CalendarDays,
+  MessageCircle,
+  ArrowUpRight,
+} from "lucide-react";
+import {
+  ContactChannels,
+  ReplyField,
+  replyBrief,
+  type Reply,
+} from "./ContactChannels";
 import {
   commas,
   lines,
@@ -14,7 +26,7 @@ import { request, track } from "@/lib/request";
 export function Direct({ s }: { s: Row }) {
   return (
     <div className="buttons direct">
-      {safeLink(s.booking) && (
+      {s.showBooking !== "no" && safeLink(s.booking) && (
         <SiteLink
           className="btn outline"
           href={s.booking}
@@ -22,13 +34,13 @@ export function Direct({ s }: { s: Row }) {
           rel="noopener noreferrer"
         >
           <CalendarDays size={17} />
-          Book a call
+          {s.bookingLink}
         </SiteLink>
       )}
-      {safeLink(s.whatsapp) && (
+      {s.showWhatsapp !== "no" && safeLink(s.whatsapp) && (
         <SiteLink className="btn outline" href={s.whatsapp}>
           <MessageCircle size={17} />
-          WhatsApp
+          {s.whatsappName}
         </SiteLink>
       )}
       {s.email && (
@@ -52,10 +64,12 @@ export default function Contact({
   initial?: string;
 }) {
   const { settings: s, lists: l } = data;
+  const showForm = s.showForm !== "no" && (connected || standalone);
   const [step, setStep] = useState(standalone ? 4 : 0);
+  const [reply, setReply] = useState<Reply>("");
   const [person, remember] = useState({ name: "", email: "", message: "" });
   const [answers, set] = useState<string[][]>([[], [], [], []]);
-  const [topic, choose] = useState(initial || "Project enquiry");
+  const [topic, choose] = useState(initial || s.defaultTopic);
   const [budget, price] = useState("");
   const [status, report] = useState("");
   const [busy, loading] = useState(false);
@@ -81,11 +95,9 @@ export default function Contact({
   const options = Array.from(
     new Set(
       [
-        "Project enquiry",
+        s.defaultTopic,
         ...l.services.map((r) => r.title),
-        "Hiring",
-        "Collaboration",
-        "Other",
+        ...commas(s.extraTopics),
         initial,
       ].filter(Boolean),
     ),
@@ -110,7 +122,7 @@ export default function Contact({
                 ? "Custom systems"
                 : "MVP sprint"),
         );
-      choose(rec?.title || "Project enquiry");
+      choose(rec?.title || s.defaultTopic);
       price(answers[3][0] || "");
       track("quiz");
     }
@@ -119,11 +131,41 @@ export default function Contact({
   async function send(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
-    const fields = Object.fromEntries(new FormData(e.currentTarget));
+    const { replyTo, ...fields } = Object.fromEntries(
+      new FormData(e.currentTarget),
+    );
+    const value = String(replyTo ?? "").trim();
+    if (reply && !value) return report("Add your preferred contact details.");
+    if (reply === "booking" && !(Date.parse(value) > Date.now()))
+      return report("Choose a future time for your Google Meet.");
+    const details = reply ? replyBrief(reply, value) : brief;
+    if (!connected) {
+      const message = [
+        person.name,
+        person.email,
+        topic,
+        budget,
+        details,
+        person.message,
+      ]
+        .filter(Boolean)
+        .join("\n");
+      try {
+        await navigator.clipboard.writeText(message);
+        report(
+          "Message copied. Paste it into your preferred contact app to send it.",
+        );
+      } catch {
+        report(
+          "Clipboard unavailable. Please select and copy your message manually.",
+        );
+      }
+      return;
+    }
     loading(true);
     report("");
     try {
-      await request("contact", { ...fields, budget, topic, brief });
+      await request("contact", { ...fields, budget, topic, brief: details });
       track("brief");
       finish(true);
     } catch (err) {
@@ -138,35 +180,55 @@ export default function Contact({
       <aside>
         <span className="eyebrow">
           {standalone
-            ? "Contact"
+            ? s.contactLabel
             : !connected
-              ? "Get in touch"
+              ? s.offlineLabel
               : step < 4
-                ? "Project planner · 4 questions"
-                : "Project brief"}
+                ? s.plannerLabel
+                : s.briefLabel}
         </span>
         {standalone ? (
-          <h1 className="arrive">{s.contactTitle}</h1>
+          <h1 className="arrive">
+            {lines(s.contactTitle).map((line, i) => (
+              <span key={i}>{line}</span>
+            ))}
+          </h1>
         ) : (
           <h2>
             {!connected
-              ? "Talk through your project."
+              ? s.offlineHeading
               : step < 4
                 ? s.plannerTitle
-                : "Your project brief."}
+                : s.briefTitle}
           </h2>
         )}
         <p>{s.contactText}</p>
         {s.reply && <div className="smalltime">{s.reply}</div>}
-        <Direct s={s} />
+        {standalone ? (
+          <ContactChannels
+            s={s}
+            reply={reply}
+            onSelect={
+              showForm && !done
+                ? (channel) => {
+                    if (busy) return;
+                    report("");
+                    setReply(channel);
+                  }
+                : undefined
+            }
+          />
+        ) : (
+          <Direct s={s} />
+        )}
       </aside>
-      {!connected ? (
+      {!showForm ? (
         <div className="success">
-          <h2>Let’s connect.</h2>
+          <h2>{s.offlineTitle}</h2>
           <p>{s.offlineText}</p>
-          {safeLink(s.linkedin) && (
+          {!standalone && s.showLinkedin !== "no" && safeLink(s.linkedin) && (
             <SiteLink className="btn" href={s.linkedin}>
-              Message me on LinkedIn
+              {s.linkedinLink}
             </SiteLink>
           )}
         </div>
@@ -174,16 +236,22 @@ export default function Contact({
         <div className="success" role="status">
           <Check size={36} />
           <h2>{s.successTitle}</h2>
-          <p>{s.successText}</p>
+          <p>
+            {reply === "booking"
+              ? s.meetingSuccess
+              : reply
+                ? s.replySuccess
+                : s.successText}
+          </p>
           <SiteLink className="under" href="/work">
-            Explore my work
+            {s.exploreLink}
           </SiteLink>
         </div>
       ) : step < 4 ? (
         <div className="quiz" key={step}>
           <div className="eyebrow">{step + 1} / 4</div>
           <h3>{questions[step]}</h3>
-          {step === 1 && <p>Select all that apply.</p>}
+          {step === 1 && <p>{s.selectHint}</p>}
           <div className="options">
             {opts[step].map((o) => (
               <button
@@ -210,7 +278,7 @@ export default function Contact({
           <div className="buttons">
             {step > 0 && (
               <button className="under" onClick={() => setStep(step - 1)}>
-                Back
+                {s.backLabel}
               </button>
             )}
             <button
@@ -218,26 +286,53 @@ export default function Contact({
               disabled={!!opts[step].length && !answers[step].length}
               onClick={next}
             >
-              {step === 3 ? "Review brief" : "Next question"}
+              {step === 3 ? s.reviewLabel : s.nextQuestion}
             </button>
             <button className="under" onClick={() => setStep(4)}>
-              Skip to message
+              {s.skipLabel}
             </button>
           </div>
         </div>
       ) : (
         <form
+          id="contactForm"
           method="post"
           action="/api/contact"
           onSubmit={send}
           className="leadForm"
         >
+          {standalone && (
+            <div className="wide formHeading">
+              <h2>{connected ? s.formTitle : s.draftTitle}</h2>
+              {!connected && (
+                <p>
+                  Direct sending is offline. Copy your message and send it
+                  {s.showLinkedin !== "no" && safeLink(s.linkedin)
+                    ? " on LinkedIn."
+                    : " using a contact link."}
+                </p>
+              )}
+            </div>
+          )}
+          {reply && (
+            <ReplyField
+              s={s}
+              key={reply}
+              reply={reply}
+              clear={() => {
+                report("");
+                setReply("");
+              }}
+            />
+          )}
           {brief && (
             <div className="recap">
-              <strong>Suggested starting point · {topic}</strong>
+              <strong>
+                {s.recapLabel} · {topic}
+              </strong>
               <p>
                 {chosen?.summary}{" "}
-                {chosen?.inr ? "From ₹" + chosen.inr + "." : ""}
+                {chosen?.inr ? s.pricePrefix + " ₹" + chosen.inr + "." : ""}
               </p>
               <p>{brief}</p>
               <button
@@ -245,12 +340,12 @@ export default function Contact({
                 className="under"
                 onClick={() => setStep(0)}
               >
-                Edit answers
+                {s.editLabel}
               </button>
             </div>
           )}
           <label>
-            Your name
+            {s.nameLabel}
             <input
               required
               name="name"
@@ -258,11 +353,11 @@ export default function Contact({
               onChange={(e) => remember({ ...person, name: e.target.value })}
               autoComplete="name"
               maxLength={120}
-              placeholder="Your full name"
+              placeholder={s.nameHint}
             />
           </label>
           <label>
-            Email address
+            {s.emailLabel}
             <input
               required
               type="email"
@@ -271,28 +366,40 @@ export default function Contact({
               onChange={(e) => remember({ ...person, email: e.target.value })}
               autoComplete="email"
               maxLength={254}
-              placeholder="you@company.com"
+              placeholder={s.emailHint}
             />
           </label>
-          <label>
-            What’s this about?
-            <select value={topic} onChange={(e) => choose(e.target.value)}>
-              {options.map((o) => (
-                <option key={o}>{o}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Budget (optional)
-            <input
-              value={budget}
-              onChange={(e) => price(e.target.value)}
-              maxLength={160}
-              placeholder="Amount and currency"
-            />
-          </label>
+          {(!standalone || s.showTopic !== "no") && (
+            <label
+              className={
+                standalone && s.showBudget === "no" ? "wide" : undefined
+              }
+            >
+              {s.topicLabel}
+              <select value={topic} onChange={(e) => choose(e.target.value)}>
+                {options.map((o) => (
+                  <option key={o}>{o}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          {(!standalone || s.showBudget !== "no") && (
+            <label
+              className={
+                standalone && s.showTopic === "no" ? "wide" : undefined
+              }
+            >
+              {s.budgetLabel}
+              <input
+                value={budget}
+                onChange={(e) => price(e.target.value)}
+                maxLength={160}
+                placeholder={s.budgetHint}
+              />
+            </label>
+          )}
           <label className="wide">
-            Message
+            {s.messageLabel}
             <textarea
               required
               name="message"
@@ -301,26 +408,44 @@ export default function Contact({
               minLength={5}
               maxLength={4000}
               rows={5}
-              placeholder="What should the system do, and who will use it?"
+              placeholder={s.messageHint}
             />
           </label>
           <input hidden name="website" autoComplete="off" tabIndex={-1} />
           {status && (
-            <p className="wide" role="alert">
+            <p className="wide" role={connected ? "alert" : "status"}>
               {status}
             </p>
           )}
           <div className="wide buttons">
             <button className="btn" disabled={busy}>
-              {busy ? "Sending…" : s.submitLabel}
+              {!connected
+                ? s.copyLabel
+                : busy
+                  ? "Sending…"
+                  : reply === "booking"
+                    ? s.meetingSubmit
+                    : s.submitLabel}
+              {standalone && connected && <ArrowUpRight size={17} />}
             </button>
             {standalone &&
+              connected &&
               s.showPlanner !== "no" &&
               s.showServices !== "no" && (
                 <SiteLink className="under" href="/services#brief">
-                  Help me scope it
+                  {s.plannerLink}
                 </SiteLink>
               )}
+            {!connected && s.showLinkedin !== "no" && safeLink(s.linkedin) && (
+              <SiteLink
+                href={s.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="under"
+              >
+                {s.linkedinLink}
+              </SiteLink>
+            )}
           </div>
         </form>
       )}

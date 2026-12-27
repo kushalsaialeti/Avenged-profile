@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { auth } from "@/lib/admin";
 import { current } from "@/lib/server";
-import { publicContent, enabled } from "@/lib/portfolio";
+import { publicContent, enabled, safeLink } from "@/lib/portfolio";
 import Portfolio from "./Portfolio";
 
 type Section =
@@ -12,7 +12,6 @@ type Section =
   | "contact"
   | "resume"
   | "blog"
-  | "lab"
   | "uses";
 type Props = {
   params: Promise<{ slug?: string }>;
@@ -31,15 +30,19 @@ export function portfolioPage(section: Section) {
       );
     const label =
       (item && (item.seoTitle || item.title)) ||
+      s[section + "SeoTitle"] ||
       section.charAt(0).toUpperCase() + section.slice(1);
     const title = section ? label + " · " + s.brand : s.seoTitle;
     const description =
-      (item && (item.description || item.summary)) || s.description;
+      (item && (item.description || item.summary)) ||
+      s[section + "SeoDescription"] ||
+      s.description;
     const origin = process.env.APP_ORIGIN?.replace(/\/$/, "");
     const path = "/" + section + (slug ? "/" + slug : "");
     return {
       title,
       description,
+      icons: { icon: safeLink(s.favicon) || "/favicon.svg" },
       openGraph: { title, description, type: "website" },
       alternates: origin ? { canonical: origin + path } : undefined,
       robots: (await searchParams).preview

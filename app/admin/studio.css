@@ -596,6 +596,20 @@ body:has(.overlay) {
 .studio .globeNote button {
   margin-left: auto;
 }
+.studio .copyGroup {
+  margin-bottom: 14px;
+}
+.studio .copyGroup summary {
+  font-size: 1.03rem;
+  font-weight: 580;
+  cursor: pointer;
+}
+.studio .copyGroup .formgrid {
+  padding: 22px 0 0;
+}
+.studio .copyGroup .field {
+  min-width: 0;
+}
 .studio .featureGrid .checkField {
   border: 1px solid var(--line);
   padding: 12px 15px;

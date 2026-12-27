@@ -75,26 +75,25 @@
   grid-column: 1/-1;
 }
 .availabilityMap {
-  --lamp: #efae60;
   grid-area: 2 / 1;
-  position: relative;
-  isolation: isolate;
   display: grid;
-  grid-template-columns: 1fr 41% 1fr;
-  width: min(85%, 574px);
-  align-items: center;
+  grid-template-columns: minmax(0, 46%) minmax(0, 1fr);
+  column-gap: clamp(14px, 2vw, 34px);
+  width: min(88%, 548px);
   min-width: 0;
+  align-items: center;
 }
 .hero:not(:has(.heroScene)) .availabilityMap {
   grid-area: 1 / 2;
   width: 100%;
 }
-.availabilityMap:not(:has(.zoneNote)) {
-  grid-template-columns: 1fr min(100%, 230px) 1fr;
+.availabilityMap[data-size="Small"] {
+  grid-template-columns: 37% minmax(0, 1fr);
+}
+.availabilityMap[data-size="Large"] {
+  grid-template-columns: 53% minmax(0, 1fr);
 }
 .earth {
-  grid-area: 1 / 2 / -1;
-  position: relative;
   width: 100%;
   aspect-ratio: 1;
 }
@@ -110,139 +109,111 @@
 .earth canvas:active {
   cursor: grabbing;
 }
-.playToggle {
-  position: absolute;
-  bottom: 1%;
-  left: 1%;
-  width: 31px;
-  height: 31px;
-  border-radius: 50%;
-  color: var(--muted);
-  background: color-mix(in srgb, var(--surface) 65%, var(--bg));
-  border: 1px solid var(--line);
-  transition:
-    color 180ms ease,
-    border-color 180ms ease;
-}
-.playToggle:hover {
-  color: var(--fg);
-  border-color: var(--accent);
-}
-.earth canvas:focus-visible,
-.cityOption:focus-within,
-.site .goZone:focus-visible {
-  outline: 2px solid var(--accent);
-}
-.zoneLeaders {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: color-mix(in srgb, var(--accent) 55%, var(--fg) 18%);
-  stroke-width: 1;
-  pointer-events: none;
-}
-.zoneLeaders path[data-current="true"] {
-  stroke: color-mix(in srgb, var(--accent) 65%, var(--fg));
-}
-.zoneNote {
-  position: relative;
-  grid-column: 3;
-  justify-self: end;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+.zoneInfo {
   min-width: 0;
-  width: min(112px, 87%);
-  padding-block: 6px;
-  line-height: 1.25;
   overflow-wrap: anywhere;
+  line-height: 1.35;
 }
-.zoneNote[data-side="left"] {
-  grid-column: 1;
-  justify-self: start;
-  align-items: flex-end;
-  text-align: right;
+.zoneCaption {
+  color: var(--muted);
+  margin-bottom: 0.5em;
+  font-size: 0.86rem;
 }
-.goZone {
-  flex-direction: column;
-  align-items: inherit;
-  text-align: inherit;
-  width: 100%;
-  border-radius: 3px;
-}
-.goZone strong {
-  color: var(--fg);
-  font-size: clamp(0.78rem, 1.04vw, 0.95rem);
-  font-weight: 580;
-  letter-spacing: -0.025em;
-}
-.goZone time {
-  position: relative;
-  display: block;
-  width: 100%;
-  margin-block: 3px 0;
-  font-size: clamp(0.93rem, 1.23vw, 1.16rem);
-  font-variant-numeric: tabular-nums;
-  font-weight: 660;
-  letter-spacing: -0.035em;
-}
-.goZone i {
-  position: absolute;
-  left: -18px;
-  top: calc(50% - 3px);
-  border-radius: 50%;
-  width: 6px;
-  height: 6px;
-  background: var(--lamp);
-  box-shadow:
-    0 0 0 3px var(--bg),
-    0 0 10px var(--lamp);
-}
-.zoneNote[data-side="left"] .goZone i {
-  left: auto;
-  right: -18px;
-}
-.goZone i.online {
-  --lamp: #60e8a8;
-}
-.goZone:hover strong,
-.goZone[aria-pressed="true"] strong {
+.zoneName {
   color: var(--accent);
+  font:
+    500 clamp(0.75rem, 0.98vw, 0.92rem)/1.4 Mono,
+    monospace;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
 }
-.cityOption {
-  position: relative;
+.signal .zoneName {
+  color: var(--fg);
+}
+.zoneReading time {
+  display: block;
+  font-family: Inter, sans-serif;
+  font-size: clamp(1.65rem, 2.63vw, 2.65rem);
+  font-weight: 630;
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+  margin: 4px 0 3px;
+}
+.zoneDetails {
+  font-size: clamp(0.78rem, 1vw, 0.94rem);
+  color: var(--muted);
+  min-height: 1.4em;
+}
+.zoneStatus {
   display: flex;
   align-items: center;
-  min-height: 24px;
-  max-width: 100%;
-  color: var(--muted);
-  font-size: 0.785rem;
-  gap: 4px;
+  gap: 10px;
+  font-size: clamp(0.84rem, 1.07vw, 1rem);
+  font-weight: 520;
+  letter-spacing: -0.02em;
+  margin-top: 1em;
 }
-.cityOption svg {
+.zoneStatus i {
   flex: none;
+  width: 0.52em;
+  height: 0.52em;
+  border-radius: 50%;
 }
-.cityOption select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
+.zoneControls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 12px 0 0 -9px;
 }
-.cityOption option {
-  color: var(--fg);
-  background: var(--bg);
+.zonePick {
+  width: 28px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--muted);
 }
-.cityOption:has(select):hover {
-  color: var(--fg);
+.zonePick i {
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  opacity: 0.5;
 }
-@media (min-width: 781px) and (max-height: 795px) {
+.zonePick[aria-pressed="true"] i {
+  background: var(--accent);
+  opacity: 1;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.zonePick:hover i {
+  opacity: 1;
+}
+.availabilityMap :focus-visible {
+  outline: 2px solid var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site:not(.still) .zoneReading {
+    animation: zoneIn 0.32s var(--ease) both;
+  }
+}
+@keyframes zoneIn {
+  from {
+    opacity: 0.55;
+    transform: translateY(4px);
+  }
+}
+@media (min-width: 781px) and (max-height: 850px) {
+  .site:has(.hero) {
+    --navHeight: clamp(78px, 10.5vh, 90px);
+  }
   .site .hero {
     padding-block: 19px 22px;
     row-gap: 14px;
+  }
+  .site .heroCopy h1 {
+    font-size: min(4.06vw, clamp(40px, 6.9vh, 60px));
+  }
+  .site .hero .availability {
+    margin-bottom: 16px;
   }
   .site .heroCopy > p {
     margin-block: 1em 1.1em;
@@ -269,7 +240,12 @@
     font-size: 0.78rem;
   }
   .heroScene .projectCaption {
-    background: linear-gradient(0deg, #100c19f5, #100c19a8 43%, transparent 72%);
+    background: linear-gradient(
+      0deg,
+      #100c19f5,
+      #100c19a8 43%,
+      transparent 72%
+    );
   }
   .heroScene .projectCaption a {
     font-size: 0.79rem;
@@ -355,30 +331,30 @@
     letter-spacing: 0.01em;
     font-size: 0.61rem;
   }
-  .goZone strong {
-    font-size: clamp(0.65rem, 3.04vw, 0.79rem);
+  .availabilityMap {
+    column-gap: 10px;
+    margin: 10px 0 6px;
   }
-  .goZone time {
-    font-size: clamp(0.74rem, 3.46vw, 0.95rem);
+  .zoneReading time {
+    font-size: clamp(1.36rem, 6.9vw, 1.85rem);
   }
-  .cityOption {
-    font-size: clamp(0.66rem, 2.85vw, 0.75rem);
-    gap: 2px;
+  .zoneDetails {
+    font-size: clamp(0.68rem, 3vw, 0.8rem);
   }
-  .zoneNote {
-    padding-block: 4px;
+  .zoneStatus {
+    font-size: clamp(0.75rem, 3.5vw, 0.9rem);
+    margin-top: 0.7em;
+    gap: 7px;
   }
-  .goZone i {
-    left: -12px;
+  .zoneName {
+    font-size: 0.72rem;
   }
-  .zoneNote[data-side="left"] .goZone i {
-    right: -12px;
+  .zoneControls {
+    margin-top: 6px;
+    gap: 0;
   }
-  .playToggle {
-    left: -4%;
-    bottom: -4%;
-    width: 29px;
-    height: 29px;
+  .zonePick {
+    width: 25px;
   }
 }
 @media (max-width: 350px) {
@@ -404,12 +380,6 @@
     box-shadow 0.35s,
     border-color 0.35s;
 }
-.caseCover {
-  position: relative;
-  display: block;
-  border-radius: 15px;
-}
-.openCase,
 .liveLink,
 .projectActions,
 .studyLink,
@@ -419,42 +389,15 @@
   align-items: center;
   gap: 8px;
 }
-.openCase,
 .repoLink {
   justify-content: center;
   border-radius: 50%;
-}
-.openCase {
-  position: absolute;
-  right: 14px;
-  top: 14px;
-  width: 38px;
-  height: 38px;
-  color: white;
-  background: #121118a3;
-  backdrop-filter: blur(12px);
-  border: 1px solid #fff3;
-  transition:
-    background 0.3s,
-    transform 0.3s;
-}
-.caseCover:hover .openCase,
-.caseCover:focus-visible .openCase {
-  background: #16141e;
-  transform: translate(2px, -2px);
 }
 .workcard .techNames {
   margin-top: 18px;
   color: color-mix(in srgb, var(--fg) 79%, var(--muted));
   font-size: clamp(0.74rem, 0.9vw, 0.86rem);
   gap: 9px 15px;
-}
-.workcard .tag {
-  font-size: 0.68rem;
-  overflow-wrap: anywhere;
-}
-.workcard .cardtext {
-  margin-bottom: 15px;
 }
 .projectActions {
   margin: auto 7px 0;
@@ -533,10 +476,6 @@
 .facts .techNames {
   margin-top: 6px;
   font-size: 0.96rem;
-}
-.resume .techNames {
-  margin-left: 0.65rem;
-  vertical-align: middle;
 }
 .site .offergrid .offer {
   position: relative;
@@ -635,11 +574,163 @@
 .site .quiz:focus-within {
   border-color: color-mix(in srgb, var(--accent) 46%, var(--line));
 }
-.site .facts > div {
+.standalone > *,
+.standalone .leadForm > * {
   min-width: 0;
 }
-.site .lab input {
-  border-radius: 15px;
+.standalone h1 {
+  font-size: clamp(2.4rem, 4.65vw, 5.2rem);
+  font-weight: 725;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.standalone h1 span {
+  display: block;
+}
+.standalone h1 span:last-child:not(:only-child) {
+  color: var(--accent);
+}
+.signal .standalone h1 span:last-child {
+  color: var(--fg);
+}
+.standalone aside > p {
+  max-width: 47ch;
+  font-size: clamp(1rem, 1.18vw, 1.2rem);
+}
+.contactChannels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: clamp(22px, 2.4vw, 40px);
+  max-width: 540px;
+}
+.contactChannels .under {
+  margin-top: 8px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.channel {
+  display: flex;
+  align-items: center;
+  justify-content: start;
+  text-align: left;
+  gap: 12px;
+  padding: 16px;
+  background: color-mix(in srgb, var(--surface) 55%, var(--bg));
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  font-weight: 590;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  transition:
+    background 180ms,
+    border-color 180ms;
+}
+.channel small {
+  display: block;
+  color: var(--muted);
+  margin-top: 3px;
+  font-weight: 420;
+  font-size: 0.81rem;
+  letter-spacing: -0.01em;
+}
+.channel svg {
+  flex: none;
+}
+.channelIcon {
+  width: 25px;
+  height: 25px;
+}
+.channel svg:last-child {
+  color: var(--muted);
+  margin-left: auto;
+}
+.channel:is(:hover, [aria-pressed="true"]) {
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 68%, var(--line));
+}
+.channel:is(:hover, [aria-pressed="true"]) svg:last-child {
+  color: var(--accent);
+}
+.formHeading h2 {
+  margin: 0;
+  font-size: clamp(1.35rem, 1.8vw, 1.85rem);
+  font-weight: 720;
+}
+.formHeading p {
+  margin-top: 12px;
+  font-size: 0.9rem;
+}
+.standalone .leadForm :is(input, textarea, select) {
+  color: var(--fg);
+  background-color: var(--bg);
+  border-color: color-mix(in srgb, var(--fg) 23%, transparent);
+  padding: 12px;
+}
+.standalone .leadForm ::placeholder {
+  color: var(--muted);
+  opacity: 0.85;
+}
+.standalone .leadForm :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.replyField {
+  position: relative;
+  color-scheme: dark;
+}
+.paper .replyField,
+.signal .replyField {
+  color-scheme: light;
+}
+.replyField label span {
+  padding-right: 32px;
+}
+.replyField button {
+  position: absolute;
+  right: 0;
+  top: -6px;
+  width: 32px;
+  height: 32px;
+}
+.replyField small {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+@media (min-width: 781px) and (max-width: 1120px), (max-width: 520px) {
+  .contactChannels {
+    gap: 9px;
+  }
+  .channel {
+    gap: 8px;
+    padding: 13px 10px;
+    font-size: 0.89rem;
+  }
+  .channel small {
+    font-size: 0.75rem;
+  }
+  .channelIcon {
+    width: 21px;
+    height: 21px;
+  }
+  .channel svg:last-child {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  .channel {
+    padding-inline: 7px;
+    gap: 5px;
+    font-size: 0.82rem;
+  }
+  .channel small {
+    font-size: 0.7rem;
+  }
+}
+.site .facts > div {
+  min-width: 0;
 }
 @media (max-width: 940px) {
   .projectActions {
@@ -647,9 +738,6 @@
   }
   .liveLink {
     padding-inline: 12px;
-  }
-  .workcard .cardtext {
-    padding-inline: 1px;
   }
   .workcard .techItem {
     font-size: 0.75rem;
@@ -673,9 +761,6 @@
   .site .skillDetails li {
     font-size: 0.8rem;
     padding: 8px 9px;
-  }
-  .site .workcard .tag {
-    font-size: 0.635rem;
   }
 }
 @media (max-width: 360px) {
