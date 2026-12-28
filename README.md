@@ -29,7 +29,7 @@ Open [localhost:3000](http://localhost:3000). On Windows PowerShell, use `npm.cm
 | Search and résumé | The navbar opens a cmdk search with Ctrl/⌘ K. The résumé page displays the published PDF with React-PDF, a stable share link and a download action. |
 | Server | Node.js route handlers under `app/api` with Zod validation and private, uncached responses. |
 | Database | Supabase PostgreSQL via Postgres.js. The private `portfolio` schema has row-level security and no public client access. |
-| Owner login | A custom email and password check followed by a single-use code emailed via Resend. PostgreSQL stores the challenge and active session digests. |
+| Owner login | Only the configured admin email can request a single-use code via Resend. The owner enters that code in the same browser. PostgreSQL stores the challenge and active session digests. |
 | Enquiries | Stored in PostgreSQL before Resend sends a notification. The visitor is the reply-to address. Configure WhatsApp, LinkedIn, X.com and Google Meet booking URLs in **Identity & links**. Missing links use form requests, with meeting proposals recorded in the visitor’s time zone and UTC. |
 | Media | Signed uploads from the studio directly to Cloudinary. The server verifies the asset through Cloudinary before storing its metadata and CDN link. Bundled demo files are in `public`. |
 | Source and hosting | GitHub and a standard Next.js deployment on Vercel or another Node host. No Cloudflare runtime bindings are required. |

@@ -1,13 +1,13 @@
 "use client";
 import { SiteImage } from "@/app/SiteImage";
 import { useState } from "react";
-import { ArrowRight, Eye, EyeOff, LockKeyhole } from "lucide-react";
+import { ArrowRight, LockKeyhole } from "lucide-react";
 import { request } from "@/lib/request";
 import "./login.css";
 
 import { SiteLink } from "@/app/SiteLink";
 export default function Login() {
-  const [visible, toggle] = useState(false);
+  const [email, setEmail] = useState("");
   const [pending, challenge] = useState(false);
   const [busy, wait] = useState(false);
   const [error, report] = useState("");
@@ -25,7 +25,7 @@ export default function Login() {
           try {
             if (!pending) {
               await request("login", {
-                ...values,
+                email: email.trim(),
                 remember: values.remember === "on",
               });
               challenge(true);
@@ -49,12 +49,12 @@ export default function Login() {
         <div className="ownerLabel">
           <LockKeyhole size={14} /> Private workspace
         </div>
-        <h1>Portfolio studio</h1>
+        <h1>{pending ? "Check your email" : "Portfolio studio"}</h1>
         {pending ? (
           <div className="codeEntry">
             <p>
-              Enter the six-digit code sent to the owner’s email. It expires in
-              10 minutes.
+              Enter the six-digit code sent to <strong>{email.trim()}</strong>.
+              It expires in 10 minutes.
             </p>
             <label htmlFor="code">Verification code</label>
             <input
@@ -77,38 +77,29 @@ export default function Login() {
                 report("");
               }}
             >
-              Start again or request a new code
+              Change email or request a new code
             </button>
           </div>
         ) : (
           <>
-            <label htmlFor="email">Email address</label>
+            <p className="policy">
+              Enter the admin email to receive a one-time sign-in code.
+            </p>
+            <label htmlFor="email">Admin email</label>
             <input
               id="email"
               name="email"
               type="email"
-              autoComplete="username"
+              autoComplete="email"
+              inputMode="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              readOnly={busy}
               required
               maxLength={254}
             />
-            <label htmlFor="password">Password</label>
-            <div className="passInput">
-              <input
-                id="password"
-                name="password"
-                type={visible ? "text" : "password"}
-                autoComplete="current-password"
-                required
-                maxLength={256}
-              />
-              <button
-                type="button"
-                aria-label={visible ? "Hide password" : "Show password"}
-                onClick={() => toggle(!visible)}
-              >
-                {visible ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
             <label className="remember">
               <input type="checkbox" name="remember" />
               Remember me for 21 days

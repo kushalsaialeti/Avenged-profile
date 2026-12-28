@@ -55,6 +55,7 @@ export default function ProjectRail({ rows, s }: { rows: Row[]; s: Row }) {
               key={r.id}
               aria-label={r.title}
               aria-pressed={i === active}
+              data-distance={Math.min(Math.abs(active - i), 4)}
               title={r.title}
               onClick={() => {
                 const visual =

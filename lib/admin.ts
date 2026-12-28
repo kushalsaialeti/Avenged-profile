@@ -5,37 +5,27 @@ import {
   randomBytes,
   randomInt,
   timingSafeEqual,
-  pbkdf2,
 } from "node:crypto";
-import { promisify } from "node:util";
 import { z } from "zod";
 import { db } from "./server";
 import { fail, ok, reply, limited } from "./http";
 import { mailReady, sendMail } from "./mail";
 
-const derive = promisify(pbkdf2);
 const secure = process.env.NODE_ENV === "production";
 const name = (key: string) => (secure ? "__Host-" : "") + "portfolio-" + key;
 const token = () => randomBytes(32).toString("hex");
 const ttl = 600;
+const ownerEmail = z.string().trim().toLowerCase().email().max(254);
 function credentials() {
-  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase(),
-    verifier = process.env.ADMIN_VERIFIER,
-    secret = process.env.AUTH_SECRET;
-  if (
-    !email ||
-    !verifier ||
-    !secret ||
-    secret.length < 32 ||
-    !/^[a-f0-9]{32}\.[a-f0-9]{64}$/.test(verifier)
-  )
-    return null;
-  return { email, verifier, secret };
+  const email = ownerEmail.safeParse(process.env.ADMIN_EMAIL);
+  const secret = process.env.AUTH_SECRET;
+  if (!email.success || !secret || secret.trim().length < 32) return null;
+  return { email: email.data, secret };
 }
 function mac(...values: string[]) {
   const config = credentials()!;
   return createHmac("sha256", config.secret)
-    .update(JSON.stringify([config.email, config.verifier, ...values]))
+    .update(JSON.stringify(["email-code-v1", config.email, ...values]))
     .digest("hex");
 }
 async function set(key: string, value: string, maxAge: number) {
@@ -62,27 +52,26 @@ export async function auth() {
   return valid ? "owner" : "login";
 }
 const schema = z.object({
-  email: z.string().trim().email().max(254),
-  password: z.string().min(1).max(256),
+  email: ownerEmail,
   remember: z.boolean().default(false),
 });
 export async function login(req: Request, input: unknown) {
   const config = credentials();
-  if (!config || !mailReady())
+  if (!config)
     return fail("The owner hasn’t finished configuring sign-in.", 503);
+  if (!mailReady())
+    return fail(
+      process.env.NODE_ENV === "development"
+        ? "Check RESEND_API_KEY and use a full email address on a verified domain for RESEND_FROM."
+        : "Sign-in email is not configured.",
+      503,
+    );
   if (await limited(req, "login", 8, 900000))
     return fail("Too many attempts. Try again in 15 minutes.", 429);
   const parsed = schema.safeParse(input);
-  const denied = () => fail("Check your email and password.", 401);
-  if (!parsed.success) return denied();
-  const { password, email, remember } = parsed.data;
-  const [salt, expected] = config.verifier.split(".");
-  const actual = await derive(password, salt, 600000, 32, "sha256");
-  if (
-    !timingSafeEqual(Buffer.from(expected, "hex"), actual) ||
-    email.toLowerCase() !== config.email
-  )
-    return denied();
+  if (!parsed.success || parsed.data.email !== config.email)
+    return fail("This email address is not authorized for the studio.", 401);
+  const { remember } = parsed.data;
   const sql = db(),
     challenge = token(),
     pin = String(randomInt(1000000)).padStart(6, "0"),
@@ -107,7 +96,7 @@ export async function login(req: Request, input: unknown) {
         text:
           "Use " +
           pin +
-          " to sign in to Portfolio Studio. This code expires in 10 minutes. Never share it. If you did not request it, rotate your password.",
+          " to sign in to Portfolio Studio. This code expires in 10 minutes. Never share it. If you did not request it, ignore this email.",
       },
       "otp-" + id,
     );

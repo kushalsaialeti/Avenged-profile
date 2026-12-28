@@ -10,7 +10,7 @@
 | Availability | Checked the green profile ring, simultaneous profile and globe rendering, rotation, pause, drag, arrow keys, selection of Los Angeles and Doha, reduced motion and cycling through cards. The tests cover unavailable status, mobile order and hiding the globe with its labels. |
 | Showcase | Checked skill icons on layer selection. The configured Blush & Bae, IntentCart and MakeAWish demo URLs responded with HTTP 200 at review time. |
 | Studio controls | Tested an invalid zone, a changed city and marker, a custom skill icon, a live button label and a disabled Lab page through draft preview and publishing. Regression tests also cover older backups and disabled features. |
-| Identity | Tested incorrect passwords, the code request cooldown, challenge binding, single use, expiry, the five-attempt limit and the required second step. The six-digit code is verified against a keyed digest. |
+| Identity | The sign-in tests cover rejection of other email addresses, delivery only to the configured owner, the code request cooldown, browser binding, single use, expiry and the five-attempt limit. The six-digit code is verified against a keyed digest. |
 | Sessions | Checked production cookie flags and database expiry for seven and 21 days. Tested an absent device cookie, replacement by another sign-in, stale logout, explicit logout and server-side expiration. Replaced sessions fail API authorization immediately. Open studio tabs also check again when visible and once a minute. |
 | Editing | Verified a private draft, protected previews, public publishing, revision retrieval, conflicting edits, malformed content rejection and a JSON backup round trip. Publishing reports missing media. |
 | Contact and analytics | Verified contact capture, reply-to, rejected spam fields, failed notification handling, the leads inbox, status changes and activity totals. |
@@ -32,7 +32,7 @@ Remove-Item Env:TEST_DATABASE_URL
 
 The example assumes local authentication has already been configured for the test account. The automated suite uses a temporary Next production server and substitutes local email and media responses in the test process. The browser checks were performed separately in Chromium.
 
-A fresh install, ESLint, type generation, TypeScript, the production build, the full PostgreSQL test suite and the dependency audit passed. The setup script also passed password verification, overwrite protection and rotation checks. npm warns that ESLint 9 is deprecated. The locked React, accessibility and import lint plugins declare support through ESLint 9, so the development toolchain stays on that major for now.
+A fresh install, ESLint, type generation, TypeScript, the production build, the full PostgreSQL test suite and the dependency audit passed. The setup script configures a single email address and protects against an accidental overwrite. npm warns that ESLint 9 is deprecated. The locked React, accessibility and import lint plugins declare support through ESLint 9, so the development toolchain stays on that major for now.
 
 ## Operating limits
 

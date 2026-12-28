@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
-import { randomUUID, randomBytes, pbkdf2Sync } from "node:crypto";
+import { randomUUID, randomBytes } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
@@ -20,10 +20,6 @@ import {
   copySections,
 } from "../lib/portfolio.ts";
 const loginEmail = "owner@example.test";
-const password = randomBytes(24).toString("hex");
-const salt = randomBytes(16).toString("hex");
-const verifier =
-  salt + "." + pbkdf2Sync(password, salt, 600000, 32, "sha256").toString("hex");
 const testUrl = process.env.TEST_DATABASE_URL;
 
 test("Work links and previews respect settings, custom navigation and older drafts", () => {
@@ -144,7 +140,11 @@ test("Migration CLI identifies missing and shadowed URLs without printing creden
   assert.doesNotMatch(blank.log, /secret-marker/);
 });
 
-async function server(t, database = "") {
+async function server(
+  t,
+  database = "",
+  sender = "Portfolio <test@example.test>",
+) {
   const root = mkdtempSync(join(tmpdir(), "portfolio-test-"));
   const outbox = join(root, "mail");
   const port = 32000 + Math.floor(Math.random() * 15000);
@@ -170,12 +170,12 @@ async function server(t, database = "") {
         VERCEL: "",
         APP_ORIGIN: "",
         ADMIN_EMAIL: loginEmail,
-        ADMIN_VERIFIER: verifier,
+        ADMIN_VERIFIER: "",
         AUTH_SECRET: randomBytes(32).toString("hex"),
         CONTACT_TO: loginEmail,
         TEST_OUTBOX: outbox,
         RESEND_API_KEY: "test",
-        RESEND_FROM: "test@example.test",
+        RESEND_FROM: sender,
         CLOUDINARY_API_SECRET: "test",
         CLOUDINARY_API_KEY: "test",
         CLOUDINARY_CLOUD_NAME: "test",
@@ -233,7 +233,7 @@ async function server(t, database = "") {
   };
   const mail = () =>
     JSON.parse(readFileSync(outbox, "utf8").trim().split("\n").at(-1));
-  return { page, api, mail };
+  return { page, api, mail, outbox };
 }
 
 test("Public routes with no credentials, protected routes fail closed", async (t) => {
@@ -296,7 +296,11 @@ test("Public routes with no credentials, protected routes fail closed", async (t
       assert.match(html, /class="projectPoints"/);
       assert.match(html, /screen-blush.webp/);
       assert.match(html, /class="projectStack"/);
-      assert.match(html, /data-tech="postgresql"/);
+      assert.doesNotMatch(html, /data-tech=/);
+      assert.match(
+        html,
+        /class="techItem"><i class="techMark"[^>]*--logo:#72bcec[^>]*><i [^>]*postgresql\.svg/,
+      );
       assert.doesNotMatch(html, /class="exploreCursor"|class="workSegments"/);
       assert.equal((html.match(/class="liveLink"/g) || []).length, 3);
       assert.match(html, /fastapi.svg/);
@@ -323,13 +327,26 @@ test("Public routes with no credentials, protected routes fail closed", async (t
         3,
       );
     }
-    if (path === "/admin") assert.match(text, /Email me a code/);
+    if (path === "/admin") {
+      assert.match(text, /Email me a code/);
+      assert.match(text, /Admin email/);
+      assert.doesNotMatch(
+        text,
+        /type="password"|current-password|owner@example\.test/,
+      );
+    }
   }
   assert.equal((await page("/lab")).status, 404);
   assert.equal((await page("/api/github")).status, 404);
   assert.equal((await page("/work/does-not-exist")).status, 404);
   await api("studio", undefined, "", 403);
   await api("login", {}, "", 503);
+});
+
+test("Sign-in rejects a sender name without an address before querying the database", async (t) => {
+  const { api } = await server(t, "postgresql://127.0.0.1:1/test", "Portfolio");
+  const { data } = await api("login", {}, "", 503);
+  assert.equal(data.error, "Sign-in email is not configured.");
 });
 
 test(
@@ -372,12 +389,17 @@ test(
         },
       );
       await t.test("Portfolio workflow", async (appTest) => {
-        const { api, page, mail } = await server(appTest, url.href);
-        const credentials = { email: loginEmail, password };
+        const { api, page, mail, outbox } = await server(appTest, url.href);
+        const credentials = { email: loginEmail };
         const challenge = async (remember = false) => {
-          const res = await api("login", { ...credentials, remember });
+          const res = await api("login", {
+            email: "  " + loginEmail.toUpperCase() + " ",
+            to: "someone-else@example.test",
+            remember,
+          });
           assert.deepEqual(res.data, { verificationRequired: true });
           assert.equal(mail().to, loginEmail);
+          assert.equal(mail().from, "Portfolio <test@example.test>");
           return { jar: res.cookie, code: mail().text.match(/\d{6}/)[0] };
         };
         const verify = async (c, days) => {
@@ -418,7 +440,9 @@ test(
         ])
           await api(path, {}, "", 403);
         await api("login", credentials, "", 403, "https://example.test");
-        await api("login", { ...credentials, password: "invalid" }, "", 401);
+        await api("login", { email: "someone-else@example.test" }, "", 401);
+        assert.throws(() => readFileSync(outbox), { code: "ENOENT" });
+        assert.equal((await sql`select 1 from portfolio.challenges`).length, 0);
         const first = await challenge();
         await api("login", credentials, "", 429);
         await api("studio", undefined, first.jar, 403);

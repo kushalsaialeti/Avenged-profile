@@ -57,20 +57,6 @@
   outline: 2px solid #ff8650;
   outline-offset: 1px;
 }
-.ownerGate .passInput {
-  position: relative;
-}
-.ownerGate #password {
-  padding-right: 49px;
-}
-.passInput button {
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: 48px;
-  height: 100%;
-  color: #bcbcc7;
-}
 .ownerGate [role="alert"] {
   font-size: 14px;
   color: #ffaf91;
@@ -113,6 +99,7 @@
 .ownerGate .codeEntry {
   display: grid;
   min-width: 0;
+  overflow-wrap: anywhere;
   margin-top: 10px;
 }
 .ownerGate #code {

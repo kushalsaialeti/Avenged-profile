@@ -204,7 +204,7 @@ export default function ProjectCard({
           )}
         </span>
       )}
-      {cursor && !mode && <ProjectEye start={cursor} tone={color} />}
+      {cursor && !mode && <ProjectEye start={cursor} label={s.viewProject} />}
     </>
   );
 

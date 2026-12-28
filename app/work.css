@@ -280,69 +280,60 @@
     cursor: none;
   }
   .projectEye {
-    display: block;
     position: fixed;
     inset: 0 auto auto 0;
+    display: block;
     z-index: 999;
     pointer-events: none;
-    width: 0;
-    height: 0;
+    width: 92px;
+    height: 92px;
+    margin: -46px;
   }
-  .projectEye svg {
-    position: absolute;
-    width: 102px;
-    height: 80px;
-    left: -51px;
-    top: -40px;
-    overflow: visible;
-    filter: drop-shadow(0 5px 7px #0005)
-      drop-shadow(0 0 10px color-mix(in srgb, currentColor 45%, transparent));
-    animation: eyeOpen 0.32s cubic-bezier(0.24, 1.8, 0.46, 1) both;
+  .eyeDisc {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    color: #ebecf1;
+    background: linear-gradient(130deg, #32353aea, #171921e8);
+    backdrop-filter: blur(10px);
+    box-shadow:
+      inset 0 0 0 1px #ffffff2e,
+      inset 0 1px 2px #ffffff14,
+      0 6px 18px #07080e42;
+    animation: eyeOpen 0.26s cubic-bezier(0.2, 1.35, 0.5, 1);
     transition: scale 0.14s ease-out;
   }
-  .projectEye[data-press] svg {
-    scale: 0.75;
+  .projectEye[data-press] .eyeDisc {
+    scale: 0.88;
   }
-  .eyeBlink {
-    transform-origin: 0 0;
-    animation: eyeBlink 4.2s ease-in-out infinite;
+  .eyeRing {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    font: 690 9.2px Inter, sans-serif;
+    letter-spacing: 0.6px;
+    animation: eyeOrbit 16s linear infinite;
   }
-  .eyeGlint {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: eyeShine 1.9s ease-in-out infinite alternate;
-  }
-  .eyeGlint.mini {
-    animation-delay: -1.4s;
+  .eyeDisc .lucide-eye {
+    width: 36px;
+    height: 36px;
+    padding: 8px;
+    color: #14151a;
+    background: #fff;
+    border-radius: 50%;
   }
   @keyframes eyeOpen {
     from {
-      transform: scale(0.28) rotate(-18deg);
-    }
-    to {
-      transform: scale(1);
+      transform: scale(0.45);
+      opacity: 0;
     }
   }
-  @keyframes eyeBlink {
-    0%,
-    39%,
-    44%,
-    85%,
-    90%,
-    100% {
-      transform: scaleY(1);
-    }
-    41.5%,
-    87.5% {
-      transform: scaleY(0.065);
-    }
-  }
-  @keyframes eyeShine {
-    from {
-      transform: scale(0.65) rotate(-12deg);
-    }
+  @keyframes eyeOrbit {
     to {
-      transform: scale(1.16) rotate(15deg);
+      transform: rotate(1turn);
     }
   }
 }
@@ -352,7 +343,7 @@
   grid-row: var(--row);
   min-width: 0;
   align-self: center;
-  padding-left: clamp(32px, 3.45vw, 62px);
+  padding-left: clamp(44px, 4.2vw, 68px);
   overflow-wrap: anywhere;
 }
 .projectRail[data-pinned="true"] .projectCopy {
@@ -373,32 +364,50 @@
   grid-row: 1/-1;
   display: flex;
   flex-direction: column;
-  margin-top: calc(clamp(10px, 1.3vw, 26px) + 2px);
-  padding-top: clamp(30px, 3.05vw, 50px);
-  width: clamp(27px, 2.85vw, 48px);
-  max-height: 50svh;
+  height: var(--panel-height);
+  margin-top: clamp(10px, 1.3vw, 26px);
+  padding-top: calc(var(--title-center, 60px) - 6px);
+  width: clamp(42px, 4vw, 64px);
   overflow: auto;
   scrollbar-width: none;
+  pointer-events: none;
 }
 .workTicks button {
-  min-height: 14px;
+  min-height: 12px;
   justify-content: start;
-  padding-left: 24%;
+  padding-left: clamp(8px, 1.2vw, 24px);
+  pointer-events: auto;
+}
+.workTicks button:focus-visible {
+  outline-offset: -2px;
 }
 .workTicks i {
   height: 2px;
-  width: 34%;
-  background: var(--muted);
-  opacity: 0.48;
-  border-radius: 4px;
+  width: 8px;
+  background: var(--fg);
+  opacity: 0.14;
   transition:
-    width 0.32s var(--ease),
-    opacity 0.3s,
-    background 0.3s;
+    width 0.36s var(--ease),
+    opacity 0.32s,
+    background-color 0.32s;
 }
-.workTicks button:is([aria-pressed="true"], :hover) i {
-  width: 82%;
-  background: var(--accent);
+.workTicks [data-distance="3"] i {
+  opacity: 0.22;
+}
+.workTicks [data-distance="2"] i {
+  opacity: 0.34;
+}
+.workTicks [data-distance="1"] i {
+  width: 14px;
+  opacity: 0.54;
+}
+.workTicks button:is(:hover, :focus-visible) i {
+  width: 18px;
+  opacity: 0.86;
+}
+.workTicks button[aria-pressed="true"] i {
+  width: 24px;
+  background: #64aaff;
   opacity: 1;
 }
 .projectMeta,
@@ -519,7 +528,6 @@
   margin: 11px 0 0;
 }
 .projectCopy .techItem {
-  --logo: var(--fg);
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -540,52 +548,17 @@
 }
 .projectCopy .techItem:hover {
   translate: 0 -2px;
-  background: color-mix(in srgb, var(--logo) 10%, var(--bg));
-  border-color: color-mix(in srgb, var(--logo) 42%, transparent);
+  background: color-mix(in srgb, var(--tone) 10%, var(--bg));
+  border-color: color-mix(in srgb, var(--tone) 42%, transparent);
 }
 .projectCopy .techItem .techMark {
-  color: var(--logo);
+  color: var(--logo, var(--fg));
   width: 16px;
   height: 16px;
 }
 .projectCopy .techMark :is(i, img) {
   width: 100%;
   height: 100%;
-}
-.projectCopy [data-tech="node.js"] {
-  --logo: #84d564;
-}
-.projectCopy [data-tech="postgresql"] {
-  --logo: #72bcec;
-}
-.projectCopy [data-tech="cloudinary"] {
-  --logo: #81a3ff;
-}
-.projectCopy [data-tech="python"] {
-  --logo: #ffd35a;
-}
-.projectCopy [data-tech="fastapi"] {
-  --logo: #40d4be;
-}
-.projectCopy [data-tech="react"],
-.projectCopy [data-tech="react native"] {
-  --logo: #62dafb;
-}
-.projectCopy [data-tech="redis"] {
-  --logo: #ff6861;
-}
-.projectCopy [data-tech="sqlite"] {
-  --logo: #76cafa;
-}
-.projectCopy [data-tech="typescript"] {
-  --logo: #62a5fd;
-}
-.projectCopy [data-tech="supabase"] {
-  --logo: #43d49a;
-}
-.projectCopy [data-tech="faiss"],
-.projectCopy [data-tech="exotel"] {
-  --logo: #c3a3ff;
 }
 .projectCopy .projectActions {
   padding-top: 0;

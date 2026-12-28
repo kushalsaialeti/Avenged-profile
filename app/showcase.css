@@ -30,8 +30,8 @@
   top: 0;
   inset-inline: 0;
   height: 100%;
-  backdrop-filter: blur(24px) saturate(140%);
-  background: color-mix(in srgb, var(--bg) 97%, transparent);
+  backdrop-filter: blur(18px) saturate(145%);
+  background: color-mix(in srgb, var(--bg) 64%, transparent);
   opacity: 0;
   transition:
     opacity 0.35s,
@@ -77,12 +77,7 @@
   gap: 0;
   padding: 5px;
   margin: auto;
-  border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent);
   border-radius: 60px;
-  background: color-mix(in srgb, var(--bg) 95%, var(--fg));
-  box-shadow:
-    inset 0 1px #ffffff08,
-    0 6px 32px #00000009;
 }
 .site .nav nav :is(a, .navMore) {
   display: flex;
@@ -123,10 +118,7 @@
   min-width: 175px;
   max-height: calc(100dvh - 124px);
   overflow: auto;
-  background: color-mix(in srgb, var(--bg) 96%, var(--fg));
-  border: 1px solid var(--line);
   border-radius: 20px;
-  box-shadow: 0 16px 42px #0003;
 }
 .site .nav nav .morePanel a {
   justify-content: start;
@@ -145,7 +137,7 @@
   border-radius: 40px;
   transform: translateX(var(--active-x, 5px));
   width: var(--active-w, 0px);
-  background: color-mix(in srgb, var(--fg) 12%, var(--bg));
+  background: color-mix(in srgb, var(--fg) 13%, transparent);
   box-shadow:
     inset 0 1px #ffffff1c,
     0 4px 9px #0001;
@@ -645,13 +637,9 @@
   }
   .site .nav .hamb {
     display: flex;
-  }
-  .site .nav .hamb {
-    border: 1px solid var(--line);
     border-radius: 50%;
     width: 42px;
     height: 42px;
-    background: var(--soft);
   }
   .site .nav nav.open {
     max-height: calc(100svh - 105px);
@@ -662,8 +650,6 @@
     display: flex;
     flex-direction: column;
     border-radius: 24px;
-    background: var(--bg);
-    border: 1px solid var(--line);
     padding: 9px;
     gap: 1px;
     max-height: calc(100dvh - 98px);
@@ -988,7 +974,8 @@
   @view-transition {
     navigation: auto;
   }
-  html:has(.site:not(.still)) .nav {
+  /* A persistent transition name isolates the glass from the page behind it. */
+  html:active-view-transition:has(.site:not(.still)) .nav {
     view-transition-name: site-nav;
   }
   html:has(.site:not(.still))::view-transition-old(root) {

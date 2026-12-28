@@ -17,7 +17,7 @@ export function projectMotion(
     () => {
       let frame = 0;
       let active = -1;
-      function current() {
+      function current(resized = false) {
         const middle = (innerHeight + 76) / 2;
         let closest = 0,
           distance = Infinity;
@@ -29,7 +29,16 @@ export function projectMotion(
             distance = d;
           }
         });
-        if (closest !== active) {
+        if (closest !== active || resized) {
+          // Anchor the scale to the first title line, including wrapped metadata.
+          const panel = panels[closest];
+          const title = panel.querySelector("h3")!;
+          const center =
+            title.getBoundingClientRect().top -
+            panel.getBoundingClientRect().top +
+            parseFloat(getComputedStyle(title).lineHeight) / 2;
+          root.style.setProperty("--title-center", center + "px");
+          root.style.setProperty("--panel-height", panel.offsetHeight + "px");
           active = closest;
           choose(active);
         }
@@ -43,7 +52,7 @@ export function projectMotion(
         );
         root.style.setProperty("--details-top", top + "px");
         pin(tallest + 116 <= innerHeight);
-        current();
+        current(true);
       };
       const request = () => {
         if (!frame) frame = requestAnimationFrame(measure);
@@ -58,8 +67,8 @@ export function projectMotion(
         trigger: root,
         start: "top bottom",
         end: "bottom top",
-        onUpdate: current,
-        onRefresh: current,
+        onUpdate: () => current(),
+        onRefresh: () => current(true),
       });
       const rotation = new Matrix4(),
         scale = new Vector3();
