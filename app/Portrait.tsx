@@ -3,6 +3,7 @@ import { SiteImage } from "@/app/SiteImage";
 import { getImageProps } from "next/image";
 import { SiteLink } from "./SiteLink";
 import {
+  memo,
   useState,
   useRef,
   useEffect,
@@ -12,6 +13,27 @@ import { ProjectGraphic } from "./ProjectGraphic";
 import { Hand } from "lucide-react";
 import { safeLink, type Row } from "@/lib/portfolio";
 import { track } from "@/lib/request";
+
+const CardGraphic = memo(ProjectGraphic);
+
+// The next and previous cards are already visible on opposite sides of the fan.
+function depthOf(i: number, active: number, count: number) {
+  const offset = (i - active + count) % count;
+  return offset < 2 ? offset : offset === count - 1 ? 2 : 3;
+}
+
+function cardPose(el: HTMLElement) {
+  const { transform, opacity } = getComputedStyle(el);
+  // Fold the drag into one transform so a new gesture can use the independent
+  // translate and rotate properties even while this card is still settling.
+  const { translate, rotate } = el.style;
+  if (!translate) return { transform, opacity: Number(opacity) };
+  const [x, y = "0px", z = "0px"] = translate.split(" ");
+  return {
+    transform: `translate3d(${x}, ${y}, ${z}) rotate(${rotate}) ${transform}`,
+    opacity: Number(opacity),
+  };
+}
 
 const portrait = getImageProps({
   src: "/kushal.jpeg",
@@ -73,9 +95,17 @@ export function Portrait({ s, projects }: { s: Row; projects: Row[] }) {
     x: number;
     y: number;
     dx: number;
+    width: number;
+    card: HTMLElement;
+    left: HTMLElement;
+    right: HTMLElement | null;
+    reveal?: HTMLElement;
+    reduced: boolean;
     start: number;
+    last: number;
+    velocity: number;
   } | null>(null);
-  const changing = useRef(false);
+  const active = useRef(0);
   const motion = s.motion === "yes";
   const count = cards.length;
   const reduced = () =>
@@ -103,92 +133,137 @@ export function Portrait({ s, projects }: { s: Row; projects: Row[] }) {
       media.removeEventListener("change", refresh);
     };
   }, [motion]);
-  function change(dir: number, target = (index + dir + count) % count, dx = 0) {
-    if (changing.current || target === index || count < 2) return;
-    const card = stage.current!.querySelector<HTMLElement>('[data-depth="0"]')!;
-    if (reduced()) {
-      setIndex(target);
-      return;
-    }
-    changing.current = true;
-    const distance = stage.current!.clientWidth;
-    // The outgoing card lifts above its neighbours, slips aside and settles at the back.
-    const anim = card.animate(
-      [
-        {
-          translate: dx + "px 0px",
-          rotate: (dx / distance) * 12 + "deg",
-          opacity: 1,
-        },
-        {
-          translate: -dir * distance * 0.56 + "px -18px",
-          rotate: -dir * 15 + "deg",
-          opacity: 1,
-          offset: 0.6,
-        },
-        {
-          translate: -dir * distance * 0.7 + "px 15px",
-          rotate: -dir * 21 + "deg",
-          opacity: 0,
-        },
-      ],
-      {
-        duration: 320,
-        easing: "cubic-bezier(.35,.05,.25,1)",
-        fill: "forwards",
-      },
-    );
-    anim.onfinish = () => {
-      setIndex(target);
-      requestAnimationFrame(() => {
-        anim.cancel();
-        changing.current = false;
-      });
-    };
+  function change(dir: number, target?: number, dx = 0) {
+    if (count < 2 || pointer.current) return;
+    const from = active.current;
+    const to = target ?? (from + dir + count) % count;
+    if (from === to && dir !== 0) return;
+    const fan = stage.current!;
+    const layers = Array.from(fan.querySelectorAll<HTMLElement>(".pass"));
+    const animate = !reduced() && typeof fan.animate === "function";
+    // Take one snapshot at release, including partially completed transitions.
+    // Each animation ends at the new CSS pose, so rapid inputs can interrupt it.
+    const poses = animate ? layers.map(cardPose) : [];
+    const width = fan.clientWidth;
+    layers.forEach((el, i) => {
+      if (from === to && !el.style.translate) return;
+      el.getAnimations?.().forEach((a) => a.cancel());
+      el.style.removeProperty("translate");
+      el.style.removeProperty("rotate");
+      const pose = poses[i];
+      if (!pose) return;
+      const depth = depthOf(i, to, count);
+      if (!pose.opacity && depth === 3) return;
+      if (from !== to && i === from) {
+        // Slip out above the incoming card, then reappear behind it.
+        const edge = Math.max(Math.abs(dx) + width * 0.14, width * 0.62);
+        el.animate(
+          [
+            { ...pose, easing: "cubic-bezier(.22,.7,.32,1)" },
+            {
+              transform: `translate3d(${-dir * edge}px,-4%,38px) rotate(${4.5 - dir * 17}deg)`,
+              opacity: 0,
+              offset: 0.54,
+            },
+            {
+              transform: "translate3d(0,2%,-85px) scale(.9)",
+              opacity: 0,
+              offset: 0.55,
+              easing: "cubic-bezier(.16,.8,.26,1)",
+            },
+            { offset: 1 },
+          ],
+          { duration: 390 },
+        );
+      } else {
+        el.animate([pose, { offset: 1 }], {
+          duration: from === to ? 230 : 350,
+          easing: "cubic-bezier(.2,.82,.22,1)",
+        });
+      }
+    });
+    active.current = to;
+    setIndex(to);
   }
   function down(e: ReactPointerEvent<HTMLDivElement>) {
     if (
       count < 2 ||
       e.button !== 0 ||
-      changing.current ||
       !e.isPrimary ||
+      pointer.current ||
       (e.target as HTMLElement).closest("a")
     )
       return;
+    const fan = e.currentTarget;
     pointer.current = {
       id: e.pointerId,
       x: e.clientX,
       y: e.clientY,
       dx: 0,
-      start: performance.now(),
+      start: e.timeStamp,
+      last: e.timeStamp,
+      velocity: 0,
+      card: fan.querySelector<HTMLElement>('[data-depth="0"]')!,
+      width: fan.clientWidth,
+      reduced: reduced(),
+      left: fan.querySelector<HTMLElement>('[data-depth="1"]')!,
+      right: fan.querySelector<HTMLElement>('[data-depth="2"]'),
     };
-    e.currentTarget.setPointerCapture(e.pointerId);
-    e.currentTarget.classList.add("dragging");
+    fan.setPointerCapture(e.pointerId);
+    fan.classList.add("dragging");
   }
   function move(e: ReactPointerEvent<HTMLDivElement>) {
     const p = pointer.current;
-    if (!p || p.id !== e.pointerId || reduced()) return;
-    const w = e.currentTarget.clientWidth;
-    p.dx = Math.min(w * 0.55, Math.max(-w * 0.55, e.clientX - p.x));
-    e.currentTarget.style.setProperty("--swipe", p.dx + "px");
-    e.currentTarget.style.setProperty("--twist", (p.dx / w) * 12 + "deg");
+    if (!p || p.id !== e.pointerId || p.reduced) return;
+    const dx = Math.max(
+      -p.width * 0.62,
+      Math.min(p.width * 0.62, e.clientX - p.x),
+    );
+    if (dx === p.dx) return;
+    p.velocity = (dx - p.dx) / Math.max(e.timeStamp - p.last, 1);
+    p.last = e.timeStamp;
+    p.dx = dx;
+    // Only write compositor properties during the drag. The underlying card
+    // can keep settling if a second gesture starts before the first ends.
+    const fraction = dx / p.width;
+    p.card.style.translate = `${dx}px ${-Math.abs(fraction) * 5}%`;
+    p.card.style.rotate = `${fraction * 14}deg`;
+    const next = dx > 0 && p.right ? p.right : p.left;
+    const left = next === p.left;
+    if (p.reveal !== next) {
+      p.reveal?.style.removeProperty("translate");
+      p.reveal?.style.removeProperty("rotate");
+      p.reveal = next;
+    }
+    const progress = Math.min(1, Math.abs(fraction) * 1.5);
+    next.style.translate = `${(left ? 11 : -11) * progress}% ${(left ? 1 : -2) * progress}% ${(left ? 40 : 70) * progress}px`;
+    next.style.rotate = `${(left ? 14.5 : -10.5) * progress}deg`;
   }
   function release(e: ReactPointerEvent<HTMLDivElement>, cancel = false) {
     const p = pointer.current;
     if (!p || p.id !== e.pointerId) return;
     pointer.current = null;
     e.currentTarget.classList.remove("dragging");
-    e.currentTarget.style.removeProperty("--swipe");
-    e.currentTarget.style.removeProperty("--twist");
-    if (cancel) return;
     const d = e.clientX - p.x;
-    if (Math.abs(d) > Math.min(55, e.currentTarget.clientWidth * 0.15))
+    const horizontal = Math.abs(d) > Math.abs(e.clientY - p.y);
+    const flick =
+      e.timeStamp - p.last < 90 &&
+      Math.abs(d) > 14 &&
+      Math.abs(p.velocity) > 0.45;
+    if (
+      !cancel &&
+      horizontal &&
+      (flick || Math.abs(d) > Math.min(55, p.width * 0.15))
+    )
       change(d > 0 ? -1 : 1, undefined, p.dx);
     else if (
+      !cancel &&
       Math.hypot(d, e.clientY - p.y) < 7 &&
-      performance.now() - p.start < 550
+      Math.abs(p.dx) < 7 &&
+      e.timeStamp - p.start < 550
     )
       change(1);
+    else change(0, active.current, p.dx);
   }
   return (
     <div
@@ -215,7 +290,7 @@ export function Portrait({ s, projects }: { s: Row; projects: Row[] }) {
           onLostPointerCapture={(e) => release(e, true)}
         >
           {cards.map((c, i) => {
-            const depth = (i - index + count) % count;
+            const depth = depthOf(i, index, count);
             return (
               <div
                 key={c.id}
@@ -233,10 +308,11 @@ export function Portrait({ s, projects }: { s: Row; projects: Row[] }) {
                           sizes="(max-width:780px) 65vw, 30vw"
                           src={c.image}
                           alt={c.alt || c.title}
+                          loading="eager"
                           draggable={false}
                         />
                       ) : (
-                        <ProjectGraphic slug={c.slug} />
+                        <CardGraphic slug={c.slug} />
                       )}
                       <div className="projectCaption">
                         <small>

@@ -11,6 +11,7 @@ import {
 
 export function mount(root: HTMLElement) {
   const pin = root.querySelector<HTMLElement>(".chrome")!;
+  const fan = root.querySelector<HTMLElement>(".fan")!;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 300;
   const ctx = canvas.getContext("2d");
@@ -64,14 +65,13 @@ export function mount(root: HTMLElement) {
     aimY = 0,
     raf = 0,
     visible = false,
-    last = 0,
-    spin = 0,
-    force = 0;
+    last = 0;
   function wake() {
     if (visible && !raf) raf = requestAnimationFrame(frame);
   }
   const clamp = (v: number) => Math.max(-1, Math.min(1, v));
   const move = (e: PointerEvent) => {
+    if (e.buttons || e.pointerType !== "mouse") return;
     const b = root.getBoundingClientRect();
     aimX = clamp(((e.clientX - b.left) / b.width) * 2 - 1);
     aimY = clamp(((e.clientY - b.top) / b.height) * 2 - 1);
@@ -82,10 +82,12 @@ export function mount(root: HTMLElement) {
     aimY = 0;
     wake();
   };
-  const click = () => {
-    force += Math.PI / 4;
-    wake();
-  };
+  // Rotate the existing texture instead of repainting the mesh on release.
+  const click = () =>
+    canvas.animate?.(
+      [{ transform: "rotate(-45deg)" }, { transform: "rotate(0deg)" }],
+      { duration: 400, easing: "cubic-bezier(.2,.75,.18,1)" },
+    );
   function frame(t: number) {
     if (!visible || !ctx) return;
     raf = 0;
@@ -93,21 +95,16 @@ export function mount(root: HTMLElement) {
       wake();
       return;
     }
-    if (
-      Math.abs(aimX - x) + Math.abs(aimY - y) + Math.abs(force - spin) >
-      0.002
-    )
-      wake();
+    if (fan.classList.contains("dragging")) return;
+    if (Math.abs(aimX - x) + Math.abs(aimY - y) > 0.002) wake();
     last = t;
     x += (aimX - x) * 0.14;
     y += (aimY - y) * 0.14;
-    spin += (force - spin) * 0.115;
-    root.style.setProperty("--roll", x * 10 + "deg");
-    root.style.setProperty("--lift", y * -8 + "deg");
-    root.style.setProperty("--reflection", 50 + x * 53 + "%");
-    root.style.setProperty("--beam", 50 + y * 43 + "%");
+    fan.style.transform = `rotateX(${y * -8}deg) rotateY(${x * 10}deg)`;
+    fan.style.setProperty("--reflection", x * 26.5 + "%");
+    fan.style.setProperty("--beam", y * 21.5 + "%");
     mat.makeRotationFromEuler(
-      rotation.set(-0.31 + y * 0.5, 0.32 + x * 0.52, -0.21 - spin, "YXZ"),
+      rotation.set(-0.31 + y * 0.5, 0.32 + x * 0.52, -0.21, "YXZ"),
     );
     ctx.clearRect(0, 0, 300, 300);
     const shine = ctx.createLinearGradient(50 + x * 65, 5, 180 + x * 55, 285);
@@ -156,8 +153,8 @@ export function mount(root: HTMLElement) {
     io.disconnect();
     cancelAnimationFrame(raf);
     mesh.dispose();
-    for (const k of ["--roll", "--lift", "--reflection", "--beam"])
-      root.style.removeProperty(k);
+    for (const k of ["transform", "--reflection", "--beam"])
+      fan.style.removeProperty(k);
     canvas.remove();
     pin.classList.remove("ready");
     root.removeEventListener("pointermove", move);

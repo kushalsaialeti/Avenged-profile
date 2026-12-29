@@ -110,3 +110,18 @@ This import covers editorial content. Historical enquiries, analytics, revisions
 4. Apply the production migration once, then deploy. Recheck the owner login, contact email, media delivery and a draft preview on the deployed origin before moving a domain.
 
 If a domain redirects to a different host, set APP_ORIGIN to the final origin or leave it blank to use the incoming host. Production cookies require HTTPS. For local development use localhost.
+
+### “Database setup is incomplete” on Vercel
+
+This message means the running deployment has no value for `DATABASE_URL`. The public site can still display starter content. The login request stops before it tries to connect to PostgreSQL.
+
+1. In the Vercel project serving your domain, open **Settings → Environment Variables** and select **Production**. Values in your local `.env.local` stay on your machine.
+2. Add `DATABASE_URL` as a secret. Use the **Transaction pooler** URI from Supabase **Connect** with the URL-encoded database password. Keep the pooler username and port from that URI. If your connection needs the Supabase CA, include `SUPABASE_CA_PEM` as described in step 2.
+3. For sign-in, set `ADMIN_EMAIL`, a private random `AUTH_SECRET` of at least 32 characters, `RESEND_API_KEY` and `RESEND_FROM`. Never give these variables a `NEXT_PUBLIC_` prefix. Keep `MIGRATION_DATABASE_URL` local.
+4. Save the settings and [redeploy](https://vercel.com/docs/environment-variables/managing-environment-variables) the production commit. Wait for **Ready**, then open `/admin` on the production domain. An older deployment URL still uses its original environment.
+
+### Homepage 500 and login 503 with `getaddrinfo ENOTFOUND`
+
+If Vercel **Logs** names a host like `db.<project-ref>.supabase.co`, the deployment has a database URL but cannot resolve the direct host. In Supabase **Connect**, select **Transaction pooler** and copy the complete [shared pooler URI](https://supabase.com/docs/guides/database/connecting-to-postgres). Its username is `postgres.<project-ref>`, its hostname ends in `.pooler.supabase.com`, and its port is `6543`. Changing just the port leaves the direct hostname in place.
+
+Replace the password placeholder with the URL-encoded database password. Save the URI as the Production `DATABASE_URL` secret and redeploy the same commit. Verify the homepage loads before requesting an admin code. The portfolio’s public domain belongs in neither the database host nor the database username.

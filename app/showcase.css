@@ -228,10 +228,8 @@
   margin: 18px 0 0;
 }
 .showcase {
-  --lift: 0deg;
-  --roll: 0deg;
-  --reflection: 50%;
-  --beam: 50%;
+  --reflection: 0%;
+  --beam: 0%;
   position: relative;
   justify-self: center;
   isolation: isolate;
@@ -274,7 +272,6 @@
   touch-action: pan-y pinch-zoom;
   cursor: grab;
   transform-style: preserve-3d;
-  transform: rotateX(var(--lift)) rotateY(var(--roll));
   will-change: transform;
 }
 .fan.dragging {
@@ -285,19 +282,16 @@
   inset: 0;
   backface-visibility: hidden;
   transform-origin: 50% 68%;
-  transition:
-    transform 0.65s cubic-bezier(0.2, 0.84, 0.18, 1.08),
-    opacity 0.32s,
-    filter 0.45s;
   opacity: 0;
   transform: translateZ(-90px) scale(0.89);
   pointer-events: none;
 }
+.pass:not([data-depth="3"]) {
+  will-change: transform, opacity;
+}
 .pass[data-depth="0"] {
   transform: translateZ(26px) rotate(4.5deg);
   z-index: 3;
-  translate: var(--swipe, 0) 0;
-  rotate: var(--twist, 0deg);
   opacity: 1;
   pointer-events: auto;
 }
@@ -305,13 +299,11 @@
   transform: translate3d(-11%, -1%, -18px) rotate(-10deg) scale(0.99);
   opacity: 1;
   z-index: 2;
-  filter: brightness(0.87);
 }
 .pass[data-depth="2"] {
   transform: translate3d(11%, 2%, -48px) rotate(15deg) scale(0.97);
   z-index: 1;
   opacity: 1;
-  filter: brightness(0.85);
 }
 .passFace,
 .passArt,
@@ -466,17 +458,36 @@
 }
 .coat {
   pointer-events: none;
-  background:
-    radial-gradient(
-      ellipse at var(--reflection) var(--beam),
-      #fff1,
-      transparent 62%
-    ),
-    linear-gradient(125deg, #fffbeb22, transparent 31%, transparent 82%, #fff1);
+  background: linear-gradient(
+    125deg,
+    #fffbeb22,
+    transparent 31%,
+    transparent 82%,
+    #fff1
+  );
   box-shadow:
     inset 0 0 0 1px #fff6,
     inset 1px 2px 1px #fff4,
     inset -2px -2px 1px #0003;
+}
+.coat::before,
+.coat::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.pass[data-depth="0"] .coat::before {
+  inset: -50%;
+  background: radial-gradient(ellipse, #fff1, transparent 31%);
+  transform: translate3d(var(--reflection, 0%), var(--beam, 0%), 0);
+}
+.coat::after {
+  background: #000;
+  opacity: 0.14;
+  transition: opacity 0.2s;
+}
+.pass[data-depth="0"] .coat::after {
+  opacity: 0;
 }
 .chrome {
   position: absolute;
@@ -531,26 +542,23 @@
 }
 .pips button {
   height: 38px;
-  width: 24px;
-  transition: width 0.38s var(--ease);
+  width: 28px;
 }
 .pips i {
-  width: 7px;
+  width: 24px;
   height: 7px;
+  clip-path: inset(0 8.5px round 10px);
   border-radius: 20px;
   background: color-mix(in srgb, var(--fg) 29%, var(--bg));
   transition:
     background 0.28s,
-    width 0.38s var(--ease);
+    clip-path 0.28s var(--ease);
 }
 .pips button:hover i {
   background: var(--fg);
 }
-.pips button[aria-pressed="true"] {
-  width: 37px;
-}
 .pips [aria-pressed="true"] i {
-  width: 28px;
+  clip-path: inset(0 round 10px);
   background: var(--accent);
 }
 .site .strip {
