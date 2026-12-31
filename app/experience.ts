@@ -105,7 +105,7 @@ export function start(smooth = true, tilt = true) {
           rotation: -3,
           ease: "none",
           scrollTrigger: {
-            trigger: ".hero",
+            trigger: "#hero",
             start: "top top",
             end: "bottom top",
             scrub: 0.48,

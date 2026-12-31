@@ -70,62 +70,78 @@ export function ContactChannels({
   reply: Reply;
   onSelect?: (channel: Reply) => void;
 }) {
+  const available = (Object.keys(channels) as Channel[]).filter(
+    (key) => s["show" + key[0].toUpperCase() + key.slice(1)] !== "no",
+  );
+  const direct = available.filter((key) => safeLink(s[key]));
+  const requests = available.filter((key) => !safeLink(s[key]));
+
+  function channel(key: Channel) {
+    const name = s[key + "Name"] || channels[key];
+    const action = s[key + "Action"];
+    const request = s[key + "Request"];
+    const href = safeLink(s[key]);
+    const selected = reply === key;
+    const content = (
+      <>
+        <ChannelIcon channel={key} />
+        <span>
+          {name}
+          <small>{href ? action : request}</small>
+        </span>
+        {href ? (
+          <ArrowUpRight size={16} />
+        ) : selected ? (
+          <Check size={16} />
+        ) : (
+          <ArrowRight size={16} />
+        )}
+      </>
+    );
+    return href ? (
+      <SiteLink
+        className="channel"
+        key={key}
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {content}
+      </SiteLink>
+    ) : (
+      onSelect && (
+        <button
+          type="button"
+          className="channel"
+          key={key}
+          aria-pressed={selected}
+          aria-controls="contactForm"
+          onClick={() => onSelect(selected ? "" : key)}
+        >
+          {content}
+        </button>
+      )
+    );
+  }
   return (
     <div className="contactChannels">
-      {(Object.keys(channels) as Channel[]).map((key) => {
-        if (s["show" + key[0].toUpperCase() + key.slice(1)] === "no")
-          return null;
-        const name = s[key + "Name"] || channels[key];
-        const action = s[key + "Action"];
-        const request = s[key + "Request"];
-        const href = safeLink(s[key]);
-        const selected = reply === key;
-        const content = (
-          <>
-            <ChannelIcon channel={key} />
-            <span>
-              {name}
-              <small>{href ? action : request}</small>
-            </span>
-            {href ? (
-              <ArrowUpRight size={16} />
-            ) : selected ? (
-              <Check size={16} />
-            ) : (
-              <ArrowRight size={16} />
-            )}
-          </>
-        );
-        return href ? (
-          <SiteLink
-            className="channel"
-            key={key}
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {content}
-          </SiteLink>
-        ) : (
-          onSelect && (
-            <button
-              type="button"
-              className="channel"
-              key={key}
-              aria-pressed={selected}
-              aria-controls="contactForm"
-              onClick={() => onSelect(selected ? "" : key)}
-            >
-              {content}
-            </button>
-          )
-        );
-      })}
-      {s.email && (
-        <SiteLink href={"mailto:" + s.email} className="under wide">
-          <Mail size={17} />
-          {s.email}
-        </SiteLink>
+      {(direct.length > 0 || s.email) && (
+        <div className="channelGroup" role="group" aria-label={s.directLabel}>
+          <div className="channelHeading">{s.directLabel}</div>
+          {direct.map(channel)}
+          {s.email && (
+            <SiteLink href={"mailto:" + s.email} className="under wide">
+              <Mail size={17} />
+              {s.email}
+            </SiteLink>
+          )}
+        </div>
+      )}
+      {onSelect && requests.length > 0 && (
+        <div className="channelGroup" role="group" aria-label={s.replyLabel}>
+          <div className="channelHeading">{s.replyLabel}</div>
+          {requests.map(channel)}
+        </div>
       )}
     </div>
   );

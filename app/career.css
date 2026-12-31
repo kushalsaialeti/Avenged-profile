@@ -1,0 +1,628 @@
+/* Job search uses the selected theme and the same content width as Work. */
+.career {
+  --career-display: "Space Grotesk", Inter, sans-serif;
+  --career-accent: var(--accent);
+}
+.career.signal {
+  --career-accent: #955100;
+}
+.careerHero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 30px 4%;
+  padding-block: clamp(26px, 2.6vw, 48px) clamp(24px, 2.4vw, 44px);
+}
+.careerIntro:only-child {
+  grid-column: 1/-1;
+}
+.careerAvailability,
+.careerStage {
+  font:
+    500 0.78rem/1.55 Mono,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.careerAvailability,
+.careerEducation,
+.careerActions,
+.careerProfiles,
+.careerPlace,
+.careerProfile,
+.careerEvidence,
+.capabilityTitle,
+.careerCampus h3,
+.careerContact,
+.otherTools {
+  display: flex;
+  align-items: center;
+}
+.careerAvailability {
+  gap: 13px;
+  color: color-mix(in srgb, var(--fg) 85%, var(--muted));
+  margin-bottom: clamp(18px, 1.7vw, 33px);
+}
+.careerAvailability i {
+  width: 8px;
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 50%;
+  color: var(--muted);
+  background: currentColor;
+  box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 11%, transparent);
+  margin-left: 5px;
+}
+.careerAvailability[data-open="true"] i {
+  color: #44d89a;
+}
+.site.career .careerIntro h1 {
+  font: 700 clamp(2.5rem, 5.7vw, 6.45rem)/1.04 var(--career-display);
+  letter-spacing: -0.068em;
+}
+.careerIntro h1 span,
+.careerRole,
+.careerStage,
+.careerCampus h3 svg,
+.capabilityTitle > svg {
+  color: var(--career-accent);
+}
+.careerRole {
+  font: 500 clamp(1.45rem, 2.55vw, 3rem)/1.18 var(--career-display);
+  letter-spacing: -0.045em;
+  margin-top: 0.28em;
+}
+.careerLead {
+  max-width: 50ch;
+  white-space: pre-line;
+  text-wrap: pretty;
+  font-size: clamp(1rem, 1.24vw, 1.23rem);
+  color: color-mix(in srgb, var(--fg) 20%, var(--muted));
+  margin-block: 1em;
+}
+.careerEducation {
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: clamp(0.85rem, 1vw, 1rem);
+  letter-spacing: -0.02em;
+}
+.careerEducation svg {
+  color: var(--muted);
+  flex: none;
+}
+.careerEducation span + span {
+  color: var(--muted);
+  border-left: 1px solid var(--line);
+  padding-left: 10px;
+}
+.careerActions {
+  flex-wrap: wrap;
+  gap: 13px 18px;
+  margin-top: clamp(24px, 2.3vw, 42px);
+}
+.careerProfiles {
+  gap: clamp(14px, 1.5vw, 28px);
+}
+.careerProfile,
+.careerEvidence {
+  width: fit-content;
+  min-height: 36px;
+  gap: 5px;
+  font-size: 0.91rem;
+  letter-spacing: -0.02em;
+  font-weight: 540;
+}
+.careerProfile svg,
+.careerEvidence svg {
+  color: var(--muted);
+  flex: none;
+}
+.careerProfile:hover,
+.careerEvidence:hover,
+.careerProfile:hover svg,
+.careerEvidence:hover svg {
+  color: var(--career-accent);
+}
+.careerPhoto {
+  isolation: isolate;
+  position: relative;
+  width: min(88%, 430px);
+  aspect-ratio: 1;
+  margin: 8px auto 24px;
+}
+.careerPhoto:before,
+.careerPhoto:after,
+.portraitDisc,
+.portraitDisc:before,
+.portraitOrbit,
+.portraitOrbit:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+.careerPhoto:before {
+  inset: -32%;
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--accent) 28%, transparent),
+    transparent 68%
+  );
+  z-index: -2;
+}
+.careerPhoto:after {
+  inset: -22% -24%;
+  z-index: -1;
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--fg) 22%, transparent) 0.85px,
+    transparent 1px
+  );
+  background-size: 14px 14px;
+  mask-image: radial-gradient(ellipse, black 30%, transparent 70%);
+}
+.portraitOrbit {
+  inset: -3%;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.portraitOrbit:before {
+  inset: -5%;
+  border: 1px dashed color-mix(in srgb, var(--fg) 16%, transparent);
+}
+.portraitOrbit i {
+  position: absolute;
+  inset: 50% 0 auto;
+  transform: rotate(33deg);
+}
+.portraitOrbit i:nth-child(2) {
+  transform: rotate(161deg);
+}
+.portraitOrbit i:nth-child(3) {
+  transform: rotate(-40deg);
+}
+.portraitOrbit i:before {
+  content: "";
+  display: block;
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  transform: translate(-50%, -50%);
+  background: var(--accent);
+  box-shadow: 0 0 0 6px var(--bg);
+  border-radius: 50%;
+}
+.portraitDisc {
+  overflow: hidden;
+  background: linear-gradient(
+    140deg,
+    color-mix(in srgb, var(--accent) 55%, white) -20%,
+    var(--accent) 51%,
+    color-mix(in srgb, var(--accent) 65%, black)
+  );
+}
+.portraitDisc:before {
+  background: repeating-linear-gradient(
+    122deg,
+    #ffedd422 0 1px,
+    transparent 1px 5px
+  );
+  mask-image: linear-gradient(65deg, black, transparent 65%);
+}
+.portraitDisc .cutout {
+  height: 126%;
+  width: 107%;
+  inset: -8% auto auto -3.5%;
+}
+.careerPlace {
+  position: absolute;
+  bottom: -3%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 104%;
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  box-shadow: 0 6px 24px #0002;
+  font-size: 0.79rem;
+  gap: 7px;
+  padding: 11px 18px;
+}
+.careerPlace svg {
+  color: var(--career-accent);
+  flex: none;
+}
+.careerHero .availabilityMap {
+  grid-area: 2/1;
+}
+.careerHero .heroScene {
+  grid-area: 1/2;
+  padding-top: 4%;
+}
+/* Animate the wrapper so the fan remains free to tilt and swipe from frame one. */
+@media (prefers-reduced-motion: no-preference) {
+  .career:not(.still) .careerHero[data-intro="yes"] .careerIntro > * {
+    animation: careerRise 0.54s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    animation-delay: var(--intro-delay, 0ms);
+  }
+  .careerIntro h1 {
+    --intro-delay: 45ms;
+  }
+  .careerRole {
+    --intro-delay: 90ms;
+  }
+  .careerLead {
+    --intro-delay: 135ms;
+  }
+  .careerEducation {
+    --intro-delay: 170ms;
+  }
+  .careerIntro .careerActions {
+    --intro-delay: 205ms;
+  }
+  .career:not(.still)
+    .careerHero[data-intro="yes"]
+    :is(.fanWrapper, .careerPhoto) {
+    animation: careerDeal 0.76s cubic-bezier(0.2, 0.85, 0.23, 1) backwards;
+  }
+}
+@keyframes careerRise {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+@keyframes careerDeal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 30px, 0) rotate(-8deg) scale(0.91);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -3px, 0) rotate(1deg) scale(1.01);
+  }
+  to {
+    transform: none;
+  }
+}
+.careerHero:has(.availabilityMap) :is(.careerPhoto, .heroScene) {
+  grid-row: 1/3;
+  grid-column: 2;
+}
+.careerHero:has(.availabilityMap):not(:has(.careerPhoto, .heroScene))
+  .availabilityMap {
+  grid-area: 1/2;
+}
+.careerSection,
+.careerContact {
+  padding-block: clamp(44px, 5vw, 84px);
+  border-top: 1px solid var(--line);
+}
+.site.career
+  :is(
+    .careerSection,
+    .careerContact,
+    .skills .sectionTitle,
+    .work .sectionTitle,
+    .blog .sectionTitle
+  )
+  h2 {
+  font: 650 clamp(2rem, 3.55vw, 4.1rem)/1.1 var(--career-display);
+  letter-spacing: -0.052em;
+  text-align: left;
+}
+.careerSection h2 {
+  margin-bottom: clamp(26px, 2.6vw, 48px);
+}
+.site.career .work .sectionTitle {
+  justify-content: flex-start;
+  padding-bottom: clamp(26px, 2.6vw, 48px);
+}
+.site.career :is(.skills, .work, .blog) .sectionTitle .eyebrow {
+  display: none;
+}
+.site.career .blog.section {
+  padding-block: clamp(44px, 5vw, 84px);
+  border-top: 1px solid var(--line);
+}
+.site.career .blog .sectionTitle {
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: clamp(20px, 2.5vw, 42px);
+}
+.site.career .blog .post h3 {
+  font: 600 clamp(1.25rem, 1.85vw, 2rem)/1.22 var(--career-display);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.site.career .blog .post :is(h3, p, .eyebrow) {
+  overflow-wrap: anywhere;
+}
+.site.career .blog .post:last-child {
+  border-bottom: 0;
+}
+.site.career .skills.section {
+  padding-block: clamp(26px, 2.4vw, 48px) clamp(55px, 6vw, 98px);
+}
+.site.career .skills .sectionTitle {
+  margin-bottom: clamp(18px, 1.5vw, 32px);
+}
+.site.career .work.section {
+  padding-block: 0 clamp(50px, 5vw, 84px);
+}
+.capabilities {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.capability,
+.careerCampus {
+  background: linear-gradient(
+    125deg,
+    color-mix(in srgb, var(--surface) 85%, var(--bg)),
+    color-mix(in srgb, var(--surface) 35%, var(--bg))
+  );
+  padding: clamp(20px, 2vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  min-width: 0;
+}
+.capability {
+  display: flex;
+  flex-direction: column;
+}
+.capability:has(a:is(:hover, :focus-visible)) {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
+}
+.capabilityTitle,
+.careerCampus h3 {
+  gap: 11px;
+}
+.site.career .careerSection h3 {
+  font: 600 clamp(1.2rem, 1.6vw, 1.8rem)/1.2 var(--career-display);
+  letter-spacing: -0.033em;
+}
+.careerCampus h3 svg,
+.capabilityTitle > svg {
+  flex: none;
+}
+.capability .careerEvidence {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.capability .careerEvidence:hover {
+  color: var(--career-accent);
+}
+.capability p {
+  margin: 10px 0 21px;
+  max-width: 59ch;
+}
+.capability .techNames {
+  margin-top: auto;
+}
+.career :is(.capability, .otherTools) .techNames {
+  gap: 7px;
+}
+.career :is(.capability, .otherTools) .techItem {
+  border: 1px solid var(--line);
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 0.825rem;
+  background: var(--soft);
+}
+.career :is(.capability, .otherTools) .techMark,
+.career :is(.capability, .otherTools) .techMark i {
+  color: var(--logo, var(--fg));
+}
+.otherTools {
+  gap: 16px 24px;
+  flex-wrap: wrap;
+  margin-top: 25px;
+}
+.site.career .otherTools h3 {
+  font:
+    500 0.93rem Inter,
+    sans-serif;
+  color: var(--muted);
+  letter-spacing: -0.01em;
+}
+.journeyLayout {
+  display: grid;
+  grid-template-columns: 1.36fr 1fr;
+  align-items: start;
+  gap: 7%;
+}
+.journeyLayout > :only-child {
+  grid-column: 1/-1;
+}
+.learningPath {
+  list-style: none;
+  padding: 0 0 0 7px;
+  margin: 0;
+}
+.learningPath li {
+  position: relative;
+  border-left: 1px solid var(--line);
+  padding: 0 0 30px clamp(23px, 2.3vw, 41px);
+}
+.learningPath li:last-child {
+  padding-bottom: 0;
+  border-color: transparent;
+}
+.learningPath li:before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: 5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 12%, var(--bg));
+}
+.careerStage {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.72rem;
+}
+.learningPath p,
+.careerCampus p {
+  margin: 9px 0 3px;
+  max-width: 62ch;
+}
+.careerCampus h3 {
+  margin-bottom: 20px;
+}
+.careerCampus > div {
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+}
+.careerCampus h4 {
+  font-size: 1.07rem;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+.careerCampus p {
+  font-size: 0.95rem;
+}
+.careerContact {
+  justify-content: space-between;
+  gap: 25px;
+  flex-wrap: wrap;
+}
+.careerContact p {
+  margin-top: 14px;
+  max-width: 57ch;
+}
+.careerContact .careerActions {
+  margin-top: 0;
+}
+@media (max-width: 980px) {
+  .careerHero {
+    gap: 25px 2%;
+    grid-template-columns: 1.45fr 1fr;
+  }
+  .careerPlace {
+    padding: 9px 12px;
+    font-size: 0.7rem;
+  }
+  .capabilityTitle {
+    flex-wrap: wrap;
+  }
+  .careerEducation {
+    font-size: 0.79rem;
+  }
+}
+@media (max-width: 780px) {
+  .careerHero {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px 0 26px;
+    gap: 20px;
+  }
+  .site.career .careerHero :is(.careerPhoto, .heroScene, .availabilityMap) {
+    grid-area: auto;
+  }
+  .careerPhoto {
+    width: min(61vw, 290px);
+    margin: 8px auto 16px;
+  }
+  .site.career .careerIntro h1 {
+    font-size: clamp(2.2rem, 10.7vw, 4.3rem);
+  }
+  .careerAvailability {
+    font-size: 0.68rem;
+    margin-bottom: 17px;
+  }
+  .careerRole {
+    font-size: clamp(1.4rem, 5.8vw, 2rem);
+  }
+  .careerLead {
+    line-height: 1.48;
+  }
+  .careerHero .heroScene {
+    padding: 20px 0 58px;
+  }
+  .careerActions {
+    gap: 12px 16px;
+  }
+  .careerActions .btn {
+    min-height: 45px;
+    font-size: 0.88rem;
+    padding-inline: 17px;
+  }
+  .careerProfile {
+    font-size: 0.85rem;
+  }
+  .capabilities,
+  .journeyLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .journeyLayout {
+    gap: 34px;
+  }
+  .careerSection,
+  .careerContact {
+    padding-block: 36px;
+  }
+  .otherTools {
+    margin-top: 20px;
+  }
+}
+@media (max-width: 475px) {
+  .careerEducation {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 3px 8px;
+  }
+  .careerEducation span + span {
+    grid-column: 2;
+    border: 0;
+    padding: 0;
+  }
+  .careerActions {
+    column-gap: 12px;
+  }
+  .careerProfiles {
+    gap: 12px;
+  }
+  .careerPlace {
+    max-width: 124%;
+  }
+  .career :is(.capability, .otherTools) .techItem {
+    font-size: 0.77rem;
+    padding: 5px 7px;
+  }
+  .capabilityTitle {
+    gap: 8px;
+  }
+}
+@media (max-width: 375px) {
+  .careerHero {
+    gap: 12px;
+    padding-block: 12px 20px;
+  }
+  .careerAvailability {
+    margin-bottom: 12px;
+  }
+  .careerLead {
+    font-size: 0.94rem;
+    margin-block: 0.8em;
+    white-space: normal;
+  }
+  .careerIntro .careerActions {
+    margin-top: 16px;
+    gap: 8px 10px;
+  }
+  .careerIntro .btn {
+    padding-inline: 12px;
+    gap: 5px;
+  }
+  .careerProfiles {
+    gap: 8px;
+  }
+  .careerProfile {
+    gap: 2px;
+  }
+}

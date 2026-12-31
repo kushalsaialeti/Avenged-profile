@@ -1,10 +1,16 @@
 "use client";
 
-import { Command } from "cmdk";
+import { Command, defaultFilter } from "cmdk";
 import { useContext, useEffect, useRef } from "react";
 import { ArrowUpRight, FileText, Folder, Search, X } from "lucide-react";
-import { enabled, safeLink, type Content } from "@/lib/portfolio";
-import { DraftPreview } from "./SiteLink";
+import {
+  enabled,
+  matchesProject,
+  projectSearchText,
+  safeLink,
+  type Content,
+} from "@/lib/portfolio";
+import { DraftPreview, SiteLink } from "./SiteLink";
 
 export default function PortfolioSearch({
   data,
@@ -48,7 +54,7 @@ export default function PortfolioSearch({
       items: l.projects.map((p) => ({
         title: p.title,
         link: "/work/" + p.slug,
-        keywords: p.stack || "",
+        keywords: projectSearchText(p),
       })),
     },
     {
@@ -79,7 +85,15 @@ export default function PortfolioSearch({
         if (e.target === dialog.current) dialog.current.close();
       }}
     >
-      <Command label={s.searchLabel} loop>
+      <Command
+        label={s.searchLabel}
+        loop
+        filter={(value, query, keywords) =>
+          value.includes(" /work/") && keywords?.[0]
+            ? Number(matchesProject(keywords[0], query))
+            : defaultFilter(value, query, keywords)
+        }
+      >
         <div className="queryBar">
           <Search size={20} />
           <Command.Input
@@ -96,7 +110,12 @@ export default function PortfolioSearch({
           </button>
         </div>
         <Command.List>
-          <Command.Empty>{s.noMatches}</Command.Empty>
+          <Command.Empty>
+            {s.noMatches}{" "}
+            <SiteLink href="/work" className="under">
+              {s.clearProjectFilters}
+            </SiteLink>
+          </Command.Empty>
           {groups.map(
             ({ label, icon: Icon, items }) =>
               items.length > 0 && (

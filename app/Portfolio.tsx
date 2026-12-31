@@ -26,6 +26,10 @@ import {
   safeLink,
   enabled,
   liveURL,
+  selectedWork,
+  jobMode,
+  projectSearchText,
+  matchesProject,
 } from "@/lib/portfolio";
 import { track } from "@/lib/request";
 import { ProjectGraphic } from "./ProjectGraphic";
@@ -41,6 +45,14 @@ import Resume from "./Resume";
 import ProjectRail from "./ProjectRail";
 import "./work.css";
 import "./navigation.css";
+import { AssemblyIntro, ReplayIntro } from "./AssemblyIntro";
+import {
+  CareerHero,
+  Capabilities,
+  AdditionalTools,
+  Journey,
+  RecruiterContact,
+} from "./Career";
 const Cmd = dynamic(() => import("./PortfolioSearch"));
 
 function Brand({ s }: { s: Row }) {
@@ -91,7 +103,9 @@ function Nav({
         : n.link === "/#process" && !target
           ? "/services"
           : n.link === "/#skills" && !target
-            ? "/resume"
+            ? enabled(s, "/resume")
+              ? "/resume"
+              : "/work"
             : safeLink(n.link);
     return { title: n.title, id: n.id, href, key: id || "hero" };
   });
@@ -121,7 +135,7 @@ function Nav({
     let frame = 0;
     const sections = Array.from(
       document.querySelectorAll<HTMLElement>(
-        "main>.section,main>.hero,main>.cta",
+        "main>.section,main>#hero,main>.cta,main>.careerSection",
       ),
     );
     const ids = [
@@ -285,12 +299,22 @@ function Hero({ data }: { data: Content }) {
     (s.showGlobe === "no" ||
       !l.zones.length ||
       l.zones.some((z) => z.available !== "no"));
-  const workExists =
-    l.projects.length > 0 && l.sections.some((t) => t.kind === "work");
-  const secondary =
-    !enabled(s, s.secondaryURL) || (s.secondaryURL === "#work" && !workExists)
-      ? "/work"
-      : safeLink(s.secondaryURL) || "/work";
+  function heroLink(url: string, fallback: string) {
+    if (
+      url === "#work" &&
+      (!l.projects.length || !l.sections.some((t) => t.kind === "work"))
+    )
+      return "/work";
+    if (
+      url === "#services" &&
+      (!l.services.length || !l.sections.some((t) => t.kind === "services"))
+    )
+      return enabled(s, "/services") && l.services.length ? "/services" : "";
+    return (enabled(s, url) && safeLink(url)) || fallback;
+  }
+  const primary = heroLink(s.primaryURL, "/contact");
+  const secondary = heroLink(s.secondaryURL, "/work");
+  const firstProject = selectedWork(l.projects, s)[0];
   return (
     <section id="hero" className="hero wrap">
       <div className="heroCopy">
@@ -333,19 +357,20 @@ function Hero({ data }: { data: Content }) {
         <p className="arrive">{s.intro}</p>
         {(s.showPrimary !== "no" || s.showSecondary !== "no") && (
           <div className="buttons arrive">
-            {s.showPrimary !== "no" && (
-              <SiteLink
-                className="btn magnetic"
-                href={
-                  (enabled(s, s.primaryURL) && safeLink(s.primaryURL)) ||
-                  "/contact"
-                }
-              >
-                {s.primary}
-                <ArrowUpRight size={18} />
+            {s.showPrimary !== "no" && primary && (
+              <SiteLink className="btn magnetic" href={primary}>
+                {s.primary === "See client work" &&
+                firstProject?.type !== "Client"
+                  ? s.allProjects
+                  : s.primary}
+                {primary.startsWith("#") ? (
+                  <ArrowDown size={17} />
+                ) : (
+                  <ArrowUpRight size={18} />
+                )}
               </SiteLink>
             )}
-            {s.showSecondary !== "no" && (
+            {s.showSecondary !== "no" && secondary && (
               <SiteLink className="btn outline magnetic" href={secondary}>
                 {s.secondary}
                 {secondary.startsWith("#") ? (
@@ -447,13 +472,13 @@ function Work({
 }) {
   const [filter, change] = useState("All"),
     [search, set] = useState("");
-  const filtered = rows.filter(
-    (r) =>
-      (filter === "All" || filter === r.type) &&
-      (r.title + " " + r.stack + " " + r.summary)
-        .toLowerCase()
-        .includes(search.toLowerCase()),
-  );
+  const filtered = archive
+    ? rows.filter(
+        (r) =>
+          (filter === "All" || filter === r.type) &&
+          (!search.trim() || matchesProject(projectSearchText(r), search)),
+      )
+    : rows;
   return (
     <>
       {archive && s.showWorkFilters !== "no" && (
@@ -490,7 +515,21 @@ function Work({
           s={s}
         />
       ) : (
-        <p>{s.noProjects}</p>
+        <div className="emptyWork">
+          <p role="status">{s.noProjects}</p>
+          {rows.length > 0 && (
+            <button
+              type="button"
+              className="under"
+              onClick={() => {
+                set("");
+                change("All");
+              }}
+            >
+              {s.clearProjectFilters}
+            </button>
+          )}
+        </div>
       )}
     </>
   );
@@ -597,8 +636,11 @@ function Posts({ items, s }: { items: Row[]; s: Row }) {
         .map((r) => (
           <SiteLink className="post reveal" href={"/blog/" + r.slug} key={r.id}>
             <div className="eyebrow">
-              {r.tags} ·{" "}
-              {Math.max(1, Math.ceil((r.body || "").split(/\s+/).length / 210))}{" "}
+              {r.tags && r.tags + " · "}
+              {Math.max(
+                1,
+                Math.ceil((r.body || "").split(/\s+/).length / 210),
+              )}{" "}
               {s.readTimeLabel}
             </div>
             <h3>
@@ -612,6 +654,7 @@ function Posts({ items, s }: { items: Row[]; s: Row }) {
   );
 }
 function CTA({ s }: { s: Row }) {
+  if (jobMode(s)) return <RecruiterContact s={s} />;
   const words = lines(s.contactTitle);
   return (
     <div className="cta wrap reveal" id="contact">
@@ -644,11 +687,16 @@ function CTA({ s }: { s: Row }) {
 }
 function Home({ data }: { data: Content }) {
   const { settings: s, lists: l } = data;
-  const featured = l.projects.filter((r) => r.featured === "yes");
+  const featured = selectedWork(l.projects, s);
+  const job = jobMode(s);
   return (
     <>
       {l.sections.map((r) => {
         const k = r.kind;
+        if (job && k === "hero") return <CareerHero key={r.id} data={data} />;
+        if (job && k === "skills" && s.showLayers !== "yes")
+          return <Capabilities key={r.id} data={data} />;
+        if (job && k === "journey") return <Journey key={r.id} data={data} />;
         if (k === "hero") return <Hero key={r.id} data={data} />;
         if (k === "strip") return <Strip s={s} key={r.id} />;
         if (k === "contact") return <CTA s={s} key={r.id} />;
@@ -663,13 +711,14 @@ function Home({ data }: { data: Content }) {
             <div className="sectionTitle reveal">
               <div>
                 <div className="eyebrow">{r.eyebrow}</div>
-                <h2>{k === "work" ? <WorkTitle text={r.title} /> : r.title}</h2>
+                <h2>
+                  {k === "work" && !job ? (
+                    <WorkTitle text={r.title} />
+                  ) : (
+                    r.title
+                  )}
+                </h2>
               </div>
-              {k === "work" && (
-                <SiteLink className="under" href="/work">
-                  {s.allProjects}
-                </SiteLink>
-              )}
               {k === "blog" && (
                 <SiteLink className="under" href="/blog">
                   {s.allPosts}
@@ -678,10 +727,20 @@ function Home({ data }: { data: Content }) {
             </div>
             {r.description && <p className="bodytext">{r.description}</p>}
             {k === "work" && (
-              <Work
-                s={s}
-                rows={featured.length ? featured : l.projects.slice(0, 2)}
-              />
+              <>
+                <Work s={s} rows={featured} />
+                <div className="workArchiveLink">
+                  <SiteLink className="btn outline" href="/work">
+                    {l.projects.length > 1
+                      ? s.seeAllProjects.replace(
+                          "{count}",
+                          String(l.projects.length),
+                        )
+                      : s.allProjects}
+                    <ArrowRight size={17} />
+                  </SiteLink>
+                </div>
+              </>
             )}
             {k === "services" && <Services data={data} />}
             {k === "process" && <Process items={items} />}
@@ -692,6 +751,7 @@ function Home({ data }: { data: Content }) {
                 items={items}
               />
             )}
+            {job && k === "skills" && <AdditionalTools data={data} />}
             {k === "testimonials" && (
               <div className="offergrid">
                 {items.map((t) => (
@@ -717,7 +777,12 @@ function Home({ data }: { data: Content }) {
                 ))}
               </div>
             )}
-            {k === "blog" && <Posts s={s} items={items.slice(0, 3)} />}
+            {k === "blog" && (
+              <Posts
+                s={s}
+                items={items.slice(0, Number(s.homePostLimit) || 3)}
+              />
+            )}
             {k === "about" && (
               <div className="aboutSplit">
                 <SiteImage
@@ -850,9 +915,11 @@ function Story({ r, projects, s }: { r: Row; s: Row; projects: Row[] }) {
             {s.codeLabel}
           </SiteLink>
         )}
-        <SiteLink className="under" href="/contact">
-          {s.similarProject}
-        </SiteLink>
+        {(!jobMode(s) || s.showCTA === "no") && (
+          <SiteLink className="under" href="/contact">
+            {s.similarProject}
+          </SiteLink>
+        )}
       </div>
       {next !== r && (
         <SiteLink className="next" href={"/work/" + next.slug}>
@@ -867,7 +934,8 @@ function Article({ r, s }: { r: Row; s: Row }) {
   return (
     <article className="wrap story article">
       <SiteLink href="/blog" className="eyebrow">
-        {s.writingLabel} · {r.tags}
+        {s.writingLabel}
+        {r.tags && " · " + r.tags}
       </SiteLink>
       <h1>{r.title}</h1>
       <p className="deck">{r.summary}</p>
@@ -901,7 +969,7 @@ function About({ data }: { data: Content }) {
         <div>
           <p>{s.bio}</p>
           <p className="bodytext">{s.story}</p>
-          {s.showResume !== "no" && (
+          {enabled(s, "/resume") && (
             <SiteLink href="/resume" className="under">
               {s.viewResume}
             </SiteLink>
@@ -941,17 +1009,16 @@ export default function Portfolio({
   const { settings: s, lists: l } = data;
   const [key, slug] = path.split("/");
   const [cmd, palette] = useState(false);
+  const opening =
+    !key && jobMode(s) && s.jobAssembly === "yes" && s.motion === "yes";
 
-  const paper = key === "blog" || (key === "work" && slug);
-  const theme = paper
-    ? "paper"
-    : key === "services"
-      ? "signal"
-      : s.theme === "Paper and Ink"
-        ? "paper"
-        : s.theme === "Signal"
-          ? "signal"
-          : "midnight";
+  const editorial = key === "blog" || (key === "work" && slug);
+  const theme =
+    s.theme === "Paper and Ink"
+      ? "paper"
+      : s.theme === "Signal"
+        ? "signal"
+        : "midnight";
   const style = {
     "--accent": s.accent,
     "--glow": s.glow,
@@ -1068,16 +1135,26 @@ export default function Portfolio({
         value={{ visible: s.showIcons !== "no", logos: l.logos }}
       >
         <div
-          className={"site " + theme + (s.motion !== "yes" ? " still" : "")}
+          className={
+            "site " +
+            theme +
+            (jobMode(s) ? " career" : "") +
+            (s.motion !== "yes" ? " still" : "")
+          }
           style={style}
           data-connected={connected && s.showAnalytics !== "no"}
         >
           {preview && <div className="previewBanner">Draft preview</div>}
+          {opening && <AssemblyIntro settings={s} />}
           <a href="#main" className="skipContent">
             Skip to content
           </a>
           <Nav data={data} path={path} search={() => palette(true)} />
-          <main id="main" tabIndex={-1}>
+          <main
+            id="main"
+            tabIndex={-1}
+            className={editorial ? "editorial" : undefined}
+          >
             {!key && <Home data={data} />}
             {key === "work" &&
               (slug ? (
@@ -1135,7 +1212,7 @@ export default function Portfolio({
               <div className="wrap innerPage">
                 <Contact
                   connected={connected && s.showForm !== "no"}
-                  key={initial}
+                  key={s.portfolioMode + initial}
                   initial={initial}
                   data={data}
                   standalone
@@ -1177,6 +1254,7 @@ export default function Portfolio({
                 {s.footerNote && <small>{s.footerNote}</small>}
               </div>
               <div className="footlinks">
+                {opening && <ReplayIntro label={s.introReplay} />}
                 {l.footer.map((r) => (
                   <SiteLink href={r.link} key={r.id}>
                     {r.title}

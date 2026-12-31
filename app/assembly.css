@@ -1,0 +1,825 @@
+/* The opening uses one clock. Every SVG transform is in the 1000 × 700
+   artboard, including the offsets used for portrait screens. */
+.career {
+  --film-time: 7.6s;
+}
+.assemblyFilm {
+  --ease-out: cubic-bezier(0.18, 0.76, 0.22, 1);
+  --ink: #fff3e8;
+  --flame: #ff782e;
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  color: var(--ink);
+  background: transparent;
+}
+.assemblyBackdrop {
+  position: absolute;
+  inset: 0;
+  animation: clearBackdrop var(--film-time) linear both;
+  background: radial-gradient(
+    ellipse 57% 69% at 50% 53%,
+    #27170f,
+    #100f14 61%,
+    #09090e
+  );
+}
+.assemblyFilm > div {
+  padding: 0;
+}
+.assemblyFilm::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+.assemblyFilm {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+}
+/* Show the paused first frame while the app hydrates. Only the real modal
+   starts the clock. If scripts fail, release the page automatically. */
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .assemblyFilm[data-boot]:not([open]) {
+    display: grid;
+    z-index: 10000;
+    animation: releaseOpening 10s step-end forwards;
+  }
+  .assemblyFilm[data-boot] * {
+    animation-play-state: paused !important;
+  }
+}
+@keyframes releaseOpening {
+  to {
+    visibility: hidden;
+  }
+}
+.assemblyFilm[open] {
+  display: grid;
+  animation: filmEnd var(--film-time) linear both;
+}
+.assemblyFilm[data-preparing],
+.assemblyFilm[data-preparing] *,
+.assemblyFilm[data-preparing] ~ main .careerHero {
+  animation-play-state: paused !important;
+}
+.assemblyFilm[data-boot] .assemblyExhaust,
+.assemblyFilm[data-preparing] .assemblyExhaust,
+.assemblyFilm[data-render="3d"]
+  :is(
+    .partSeat,
+    .assemblyLights,
+    .assemblyHands,
+    .assemblyExhaust,
+    .assemblyGuides
+  ) {
+  display: none;
+}
+.assemblyWebGL {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* The real hero moves in behind the smoke, without remounting the deck
+   or restarting the initial text animation when the dialog closes. */
+.assemblyFilm[open] ~ main .careerHero {
+  animation: intoPortfolio var(--film-time) cubic-bezier(0.22, 0.55, 0.3, 1)
+    both;
+  transform-origin: 50% 45%;
+}
+.assemblyBackdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle, #ffd7af22 1px, transparent 1.2px) center / 38px 38px,
+    linear-gradient(#faaf8910 1px, transparent 1px) center / 76px 76px,
+    linear-gradient(90deg, #faaf8910 1px, transparent 1px) center / 76px 76px;
+  mask-image: radial-gradient(ellipse, #000 8%, transparent 77%);
+}
+.assemblyBar,
+.assemblyBar span,
+.assemblyBar button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.assemblyBar {
+  animation: clearControls var(--film-time) ease both;
+  z-index: 1;
+  position: absolute;
+  inset: max(env(safe-area-inset-top), clamp(16px, 4svh, 55px)) 5vw auto;
+  justify-content: space-between;
+  font:
+    650 clamp(0.88rem, 1.28vw, 1.25rem) "Space Grotesk",
+    sans-serif;
+  letter-spacing: -0.035em;
+}
+.assemblyBar span i {
+  flex: none;
+  width: 2.25em;
+  height: 1.7em;
+  background: url("/favicon.svg") no-repeat center / contain;
+}
+.assemblyBar button {
+  flex: none;
+  padding: 0 17px;
+  min-height: 44px;
+  border: 1px solid #fff2;
+  border-radius: 99px;
+  font:
+    500 0.85rem Inter,
+    sans-serif;
+  color: var(--ink);
+  background: #15151a;
+}
+.assemblyBar button:is(:focus-visible, :hover) {
+  border-color: var(--flame);
+  color: var(--flame);
+}
+.assemblyBar button:focus-visible {
+  outline: 2px solid #ff913963;
+  outline-offset: 3px;
+}
+.replayAssembly {
+  color: var(--muted);
+  gap: 7px;
+  min-height: 40px;
+  font-size: inherit;
+}
+.replayAssembly:hover {
+  color: var(--fg);
+}
+.assemblyStageBox {
+  position: relative;
+  width: min(100vw, 141svh);
+  aspect-ratio: 10/7;
+  pointer-events: none;
+  container-type: inline-size;
+  --scale: 1;
+}
+.assemblyCanvas {
+  width: 100%;
+  display: block;
+  overflow: visible;
+  font-family: "Space Grotesk", sans-serif;
+}
+.assemblyProgress {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  transform-origin: left;
+  background: linear-gradient(90deg, #e93e12, #ff8a32 90%, #ffd190);
+  animation: runningMeter var(--film-time) linear both;
+}
+.assemblyTitle,
+.assemblySignature {
+  position: absolute;
+  inset-inline: 0;
+  text-align: center;
+}
+.assemblyTitle {
+  top: 50%;
+  width: max-content;
+  white-space: nowrap;
+  inset-inline: 50% auto;
+  translate: -50% -50%;
+  font:
+    650 6.8cqw/1 "Space Grotesk",
+    sans-serif;
+  letter-spacing: -0.074em;
+  animation: titleReveal var(--film-time) var(--ease-out) both;
+}
+.assemblyTitle em {
+  color: var(--flame);
+  font:
+    italic 400 1.2em/1 "Instrument Serif",
+    serif;
+  letter-spacing: -0.035em;
+}
+.assemblySignature {
+  top: 75%;
+  padding: 0 22%;
+  font:
+    400 5.7cqw/1 Signature,
+    cursive;
+  color: var(--ink);
+  animation: signProduct var(--film-time) var(--ease-out) both;
+}
+.assemblySignature span {
+  display: block;
+  font:
+    500 1.1cqw/1.4 Mono,
+    monospace;
+  letter-spacing: 0.25em;
+  color: var(--flame);
+  text-transform: uppercase;
+  margin-bottom: 1.2cqw;
+}
+.assemblySignature > div {
+  position: relative;
+  width: max-content;
+  left: 50%;
+  translate: -50%;
+  white-space: nowrap;
+}
+.assemblyBar span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.assemblyRun {
+  position: absolute;
+  top: 22%;
+  animation: followRoof var(--film-time) ease-in-out both;
+  inset-inline: 0;
+  display: grid;
+  place-items: center;
+  font:
+    500 clamp(13px, 1.55cqw, 23px)/1 Mono,
+    monospace;
+}
+.assemblyRun span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.72em;
+  grid-area: 1/1;
+  border-radius: 999px;
+  padding: 0.78em 1.25em;
+  border: 1px solid #ffe2c927;
+  background: #121218e8;
+}
+.assemblyCommand {
+  animation: appCommand var(--film-time) ease both;
+}
+.assemblyCommand b {
+  color: var(--flame);
+  font-size: 1.3em;
+  line-height: 0.65;
+}
+.assemblyReady {
+  animation: appReady var(--film-time) ease both;
+}
+.assemblyReady i {
+  width: 0.6em;
+  height: 0.6em;
+  background: #5cfdb5;
+  border-radius: 50%;
+  box-shadow: 0 0 12px #30ff97a8;
+}
+
+/* The part and its label share the same origin. The part then moves
+   through the exploded view to the mounting point on the chassis. */
+.stage0 {
+  --sx: -305px;
+  --sy: -150px;
+  --tilt: -11deg;
+}
+.stage1 {
+  --sx: 0px;
+  --sy: -210px;
+  --tilt: 3deg;
+}
+.stage2 {
+  --sx: 305px;
+  --sy: -150px;
+  --tilt: 8deg;
+}
+.stage3 {
+  --sx: -305px;
+  --sy: 124px;
+  --tilt: -6deg;
+}
+.stage4 {
+  --sx: 0px;
+  --sy: 178px;
+  --tilt: 5deg;
+}
+.stage5 {
+  --sx: 305px;
+  --sy: 124px;
+  --tilt: 6deg;
+}
+.assemblyPart {
+  animation: stagePositions var(--film-time) var(--ease-out) both;
+}
+.partDrawing {
+  animation: partsToScale var(--film-time) var(--ease-out) both;
+}
+.partSeat {
+  animation: lockIn var(--film-time) var(--ease-out) var(--lag) both;
+}
+.partLabel {
+  transform: scale(var(--scale));
+  animation: phaseLabels var(--film-time) ease both;
+}
+.assemblyBlueprint {
+  animation: orbitFade var(--film-time) ease both;
+}
+.assemblyGuides {
+  animation: showGuides var(--film-time) ease both;
+}
+.driveShaft {
+  animation: seatAxle var(--film-time) linear both;
+}
+.assemblyHands {
+  mask-image: radial-gradient(
+    ellipse 53% 65% at 50% 47%,
+    #000 62%,
+    transparent 100%
+  );
+  animation: liftProduct var(--film-time) var(--ease-out) both;
+}
+.assemblyMotor {
+  animation: driveAway var(--film-time) ease-in both;
+}
+.assemblyLights {
+  animation: ignition var(--film-time) linear both;
+}
+.assemblyRim {
+  animation: turnRims var(--film-time) ease-in both;
+}
+
+/* The outlet is at (-330,40) in the SVG. These layers stay in world
+   space when the car pulls away. Animate only their transforms and opacity. */
+.assemblyExhaust {
+  position: absolute;
+  left: 17%;
+  top: 55.714%;
+  width: 0;
+  height: 0;
+}
+.assemblyExhaust i {
+  position: absolute;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: url("/exhaust.webp") center/contain no-repeat;
+}
+.exhaustPulse {
+  width: 24cqw;
+  animation: exhaustPulse var(--film-time) linear calc(138ms * var(--i)) both;
+}
+.smokeVeil {
+  width: 43vmax;
+  animation: fogPass var(--film-time) linear calc(64ms * var(--i)) both;
+}
+@keyframes runningMeter {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes titleReveal {
+  0% {
+    opacity: 1;
+    transform: scale(0.97);
+  }
+  8%,
+  26% {
+    opacity: 1;
+    transform: none;
+  }
+  32%,
+  100% {
+    opacity: 0;
+    transform: translateY(-20%) scale(0.93);
+  }
+}
+@keyframes stagePositions {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.11);
+  }
+  10% {
+    opacity: 1;
+    transform: translate(calc(var(--sx) * 1.035), calc(var(--sy) * 1.035))
+      scale(1);
+  }
+  17% {
+    transform: translate(var(--sx), var(--sy));
+  }
+  27% {
+    opacity: 1;
+    transform: translate(var(--sx), calc(var(--sy) - 4px));
+    animation-timing-function: cubic-bezier(0.54, 0, 0.18, 1);
+  }
+  40%,
+  100% {
+    opacity: 1;
+    transform: translate(
+      calc(var(--cx) + var(--dx)),
+      calc(var(--cy) + var(--dy))
+    );
+  }
+}
+@keyframes partsToScale {
+  0%,
+  27% {
+    transform: rotate(var(--tilt)) scale(calc(var(--part-scale) * var(--scale)));
+    animation-timing-function: cubic-bezier(0.54, 0, 0.18, 1);
+  }
+  40%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes phaseLabels {
+  0%,
+  5%,
+  31%,
+  100% {
+    opacity: 0;
+  }
+  10%,
+  26% {
+    opacity: 1;
+  }
+}
+@keyframes lockIn {
+  0%,
+  41% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.48, 0.02, 0.26, 1.08);
+  }
+  49%,
+  100% {
+    transform: translate(calc(-1 * var(--dx)), calc(-1 * var(--dy)));
+  }
+}
+@keyframes seatAxle {
+  0%,
+  41% {
+    opacity: 1;
+  }
+  46%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes orbitFade {
+  0% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  12%,
+  25% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  34%,
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+@keyframes showGuides {
+  0%,
+  30%,
+  54%,
+  100% {
+    opacity: 0;
+  }
+  38%,
+  44% {
+    opacity: 0.6;
+  }
+}
+@keyframes liftProduct {
+  0%,
+  27% {
+    opacity: 0;
+    transform: translateY(230px) scale(1.18);
+  }
+  41% {
+    opacity: 1;
+    transform: translateY(48px);
+  }
+  51%,
+  67% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: ease-in;
+  }
+  77%,
+  100% {
+    opacity: 0;
+    transform: translateY(156px);
+  }
+}
+@keyframes signProduct {
+  0%,
+  51% {
+    opacity: 0;
+    transform: translateY(25%);
+  }
+  58%,
+  67% {
+    opacity: 1;
+    transform: none;
+  }
+  74%,
+  100% {
+    opacity: 0;
+    transform: translateY(26%);
+  }
+}
+@keyframes appCommand {
+  0%,
+  45%,
+  58%,
+  100% {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  49%,
+  55% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes followRoof {
+  0%,
+  47% {
+    transform: translateY(-11cqw);
+  }
+  56%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes appReady {
+  0%,
+  57%,
+  73%,
+  100% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  59%,
+  68% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ignition {
+  0%,
+  57% {
+    opacity: 0;
+  }
+  58%,
+  60%,
+  100% {
+    opacity: 1;
+  }
+  59%,
+  67% {
+    opacity: 0.69;
+  }
+}
+@keyframes driveAway {
+  0%,
+  55% {
+    transform: none;
+  }
+  56% {
+    transform: translateY(4px);
+  }
+  57% {
+    transform: none;
+  }
+  58%,
+  60% {
+    transform: translateY(-2px) rotate(-0.3deg);
+  }
+  59%,
+  61%,
+  65% {
+    transform: none;
+  }
+  68% {
+    transform: translateX(-10px) rotate(-1deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.6);
+  }
+  80%,
+  100% {
+    transform: translateX(calc(1050px + 45vw));
+  }
+}
+@keyframes turnRims {
+  0%,
+  65% {
+    transform: none;
+  }
+  80%,
+  100% {
+    transform: rotate(1110deg);
+  }
+}
+@keyframes exhaustPulse {
+  0%,
+  57% {
+    opacity: 0;
+    transform: translateX(0) rotate(calc(var(--i) * 76deg)) scale(0.035);
+  }
+  58% {
+    opacity: 0.93;
+    transform: translateX(-2cqw) rotate(calc(var(--i) * 76deg)) scale(0.28);
+  }
+  61% {
+    opacity: 0.85;
+    transform: translate(-8cqw, -1cqw) rotate(calc(var(--i) * 76deg + 8deg))
+      scale(0.83);
+  }
+  68% {
+    opacity: 0.54;
+    transform: translate(-16cqw, -6cqw) rotate(calc(var(--i) * 76deg + 28deg))
+      scale(1.85);
+  }
+  77%,
+  100% {
+    opacity: 0;
+    transform: translate(-27cqw, -14cqw) rotate(calc(var(--i) * 76deg + 58deg))
+      scale(2.85);
+  }
+}
+@keyframes fogPass {
+  0%,
+  64% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(var(--spin)) scale(0.04);
+  }
+  67% {
+    opacity: 0.82;
+    transform: translate(-6cqw, 1cqw) rotate(calc(var(--spin) + 8deg))
+      scale(0.32);
+    animation-timing-function: cubic-bezier(0.44, 0, 0.35, 1);
+  }
+  76% {
+    opacity: 0.96;
+    transform: translate(calc(32cqw + var(--left)), calc(-4cqw + var(--top)))
+      rotate(calc(var(--spin) + 35deg)) scale(2.15);
+  }
+  90%,
+  100% {
+    opacity: 0;
+    transform: translate(
+        calc(39cqw + 1.4 * var(--left)),
+        calc(-12cqw + 1.4 * var(--top))
+      )
+      rotate(calc(var(--spin) + 58deg)) scale(3.5);
+  }
+}
+@keyframes clearBackdrop {
+  0%,
+  74% {
+    opacity: 1;
+  }
+  84%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes clearControls {
+  0%,
+  68% {
+    opacity: 1;
+    visibility: visible;
+  }
+  75%,
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes filmEnd {
+  0%,
+  81% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes intoPortfolio {
+  0%,
+  78% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (max-width: 950px) {
+  .assemblyStageBox {
+    --scale: 1.08;
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  .assemblyStageBox {
+    width: min(110vw, 78svh);
+    --scale: 1.62;
+  }
+  .assemblyBackdrop {
+    background: radial-gradient(
+      ellipse 86% 58% at 50% 53%,
+      #27170f,
+      #100f14 70%,
+      #09090e
+    );
+  }
+  .assemblyBlueprint {
+    scale: 0.77 1.98;
+  }
+  .stage0 {
+    --sx: -190px;
+    --sy: -437px;
+  }
+  .stage1 {
+    --sx: 190px;
+    --sy: -437px;
+  }
+  .stage2 {
+    --sx: -203px;
+    --sy: -161px;
+  }
+  .stage3 {
+    --sx: 203px;
+    --sy: -161px;
+  }
+  .stage4 {
+    --sx: -190px;
+    --sy: 323px;
+  }
+  .stage5 {
+    --sx: 190px;
+    --sy: 320px;
+  }
+  .assemblyTitle {
+    top: 66%;
+    font-size: 9.1cqw;
+  }
+  .assemblyRun {
+    top: 6%;
+    animation: none;
+  }
+  .assemblySignature {
+    top: 92%;
+    font-size: 9cqw;
+    padding: 0 8%;
+  }
+  .assemblySignature span {
+    font-size: 2.25cqw;
+    margin-bottom: 2.5cqw;
+  }
+  .assemblyBar button {
+    padding: 0 13px;
+    font-size: 0.8rem;
+    max-width: 47%;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .assemblyBar {
+    inset: 8px 3vw auto;
+  }
+  .assemblyBar button {
+    min-height: 36px;
+    padding: 0 12px;
+  }
+  .assemblyStageBox {
+    --scale: 1.17;
+  }
+  .assemblySignature {
+    font-size: 7cqw;
+  }
+}
+@media (prefers-reduced-motion: reduce), print {
+  .assemblyFilm[open],
+  .replayAssembly {
+    display: none;
+  }
+}
+@media (scripting: none) {
+  .replayAssembly {
+    display: none;
+  }
+}

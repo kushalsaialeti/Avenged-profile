@@ -1,18 +1,11 @@
 import { notFound } from "next/navigation";
 import { auth } from "@/lib/admin";
 import { current } from "@/lib/server";
-import { publicContent, enabled, safeLink } from "@/lib/portfolio";
+import { publicContent, pageEnabled, safeLink } from "@/lib/portfolio";
 import Portfolio from "./Portfolio";
 
 type Section =
-  | ""
-  | "about"
-  | "work"
-  | "services"
-  | "contact"
-  | "resume"
-  | "blog"
-  | "uses";
+  "" | "about" | "work" | "services" | "contact" | "resume" | "blog" | "uses";
 type Props = {
   params: Promise<{ slug?: string }>;
   searchParams: Promise<{ preview?: string; service?: string | string[] }>;
@@ -57,7 +50,7 @@ export function portfolioPage(section: Section) {
     const initial =
       typeof query.service === "string" ? query.service.slice(0, 135) : "";
     const data = publicContent((await current(preview)).content);
-    if (!enabled(data.settings, "/" + section)) notFound();
+    if (!pageEnabled(data.settings, "/" + section)) notFound();
     if (
       slug &&
       !(section === "work" ? data.lists.projects : data.lists.posts).some(

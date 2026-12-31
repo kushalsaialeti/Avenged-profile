@@ -2,7 +2,8 @@
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { ArrowUpRight, Download, FileText, Share2 } from "lucide-react";
-import { safeLink, slugify, type Row } from "@/lib/portfolio";
+import { resumeFile, slugify, type Row } from "@/lib/portfolio";
+import { SiteLink } from "./SiteLink";
 import "./resume.css";
 
 const Reader = dynamic(() => import("./ResumeReader"), {
@@ -11,9 +12,7 @@ const Reader = dynamic(() => import("./ResumeReader"), {
 });
 
 export default function Resume({ s, preview }: { s: Row; preview: boolean }) {
-  const href = safeLink(s.resume);
-  const file =
-    href && !href.startsWith("#") && !href.startsWith("http:") ? href : "";
+  const file = resumeFile(s);
   const [notice, announce] = useState("");
   const [busy, wait] = useState(false);
   const [copyLink, showLink] = useState("");
@@ -105,6 +104,14 @@ export default function Resume({ s, preview }: { s: Row; preview: boolean }) {
               ? "Choose a résumé PDF in Identity & links, then save the draft."
               : s.resumeEmpty}
           </p>
+          {!preview && (
+            <SiteLink
+              className="btn"
+              href={"/contact?service=" + encodeURIComponent(s.requestResume)}
+            >
+              {s.requestResume}
+            </SiteLink>
+          )}
         </div>
       )}
     </section>

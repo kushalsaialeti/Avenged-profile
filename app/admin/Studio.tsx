@@ -1,5 +1,6 @@
 "use client";
 import { SiteImage } from "@/app/SiteImage";
+import { assemblyParts, introLimits } from "@/lib/assembly";
 import { useState, useEffect, useRef } from "react";
 import {
   LogOut,
@@ -26,6 +27,7 @@ import {
   ChevronDown,
   GripVertical,
   Eye,
+  Clapperboard,
   Menu,
   X,
   FileText,
@@ -48,6 +50,9 @@ import {
 import {
   fields,
   features,
+  jobExtras,
+  jobMode,
+  publicSettings,
   copySections,
   globeCities,
   zoneStatus,
@@ -98,6 +103,9 @@ type Stats = {
 };
 const menus: Record<string, string> = {
   home: "Dashboard",
+  "Job search": "Portfolio layout",
+  "Intro animation": "Intro animation",
+  learning: labels.learning,
   inbox: "Leads inbox",
   stats: "Analytics",
   "Hero & buttons": "Hero & buttons",
@@ -130,6 +138,9 @@ const menus: Record<string, string> = {
 };
 const icons = {
   home: LayoutDashboard,
+  "Job search": PanelsTopLeft,
+  "Intro animation": Clapperboard,
+  learning: BookOpen,
   inbox: Mail,
   stats: ChartNoAxesColumn,
   "Hero & buttons": PanelsTopLeft,
@@ -161,6 +172,7 @@ const icons = {
   trash: Trash2,
 };
 const sing: Row = {
+  learning: "learning milestone",
   projects: "project",
   posts: "post",
   services: "service",
@@ -177,6 +189,12 @@ const sing: Row = {
   footer: "footer link",
 };
 const longSet = [
+  "introDescription",
+  "jobIntro",
+  "jobStory",
+  "jobBio",
+  "jobContactText",
+  "jobMeta",
   "summary",
   "bio",
   "story",
@@ -235,7 +253,34 @@ const contactFields: Record<string, string[]> = {
   "Replies and alternate contact": ["email", "offlineText"],
 };
 const titles: Row = {
+  introBrand: "Corner name",
+  introTitle: "Opening title",
+  introAccent: "Highlighted text",
+  introCommand: "Startup command",
+  introStatus: "Running status",
+  introCredit: "Signature caption",
+  introSignature: "Signature name",
+  introSkip: "Skip button",
+  introReplay: "Replay button",
+  introDescription: "Screen reader description",
+  ...Object.fromEntries(
+    assemblyParts.flatMap(({ mesh, part }) => [
+      ["phase_" + mesh, part + " · Phase name"],
+      ["part_" + mesh, part + " · Part label"],
+    ]),
+  ),
+  homePostLimit: "Posts on the homepage",
+  allPosts: "All posts link",
+  blogLabel: "Blog navigation label",
   favicon: "Browser tab icon",
+  ...jobExtras,
+  jobAvailability: "Open to roles",
+  jobUnavailable: "When unavailable",
+  jobClass: "Expected graduation",
+  jobIntro: "Introduction and proof of work",
+  jobMeta: "Search description",
+  jobProjectCount: "Projects on the homepage",
+  jobExtraStack: "Additional tools and technologies",
   ...features,
   ...channelSwitches,
   glyph: "Skill group icon",
@@ -268,7 +313,7 @@ const titles: Row = {
   unavailableColor: "Unavailable dot colour",
   spinSpeed: "Rotation speed",
   primaryURL: "Main button link",
-  secondaryURL: "Work button link",
+  secondaryURL: "Secondary button link",
   navURL: "Navbar button link",
   live: "Show live project link",
   liveLabel: "Live button label",
@@ -302,9 +347,9 @@ const titles: Row = {
   name: "Full name",
   highlights: "Scrolling highlights",
   intro: "Introduction",
-  primary: "Hero contact button",
+  primary: "Primary hero button",
   navContact: "Navbar contact button",
-  secondary: "Work button",
+  secondary: "Secondary hero button",
   reply: "Response time",
   body: "Article",
   repo: "Repository URL",
@@ -322,12 +367,24 @@ const titles: Row = {
   motion: "Enable motion",
 };
 const hints: Row = {
+  introBrand: "Leave blank to use your portfolio brand.",
+  introSignature: "Leave blank to use your full name.",
+  introDescription: "Use {name} to include your current signature.",
+  homePostLimit:
+    "Drag posts into order. Only visible posts whose publish date has arrived appear.",
+  jobIntro:
+    "Use two short sentences about what you built. A new line starts a new sentence on screen.",
+  jobExtraStack:
+    "Separate names with commas. Skills and project stacks are included automatically.",
+  jobProjectCount:
+    "Select the projects by marking them Featured in Projects, then drag them into order.",
   matchTypes:
     "Enter comma-separated project types from Project brief. A match recommends this service.",
   region: "Heading above the local time, such as Middle East.",
   zoneShort:
     "A short label such as IST, GST or ET. The UTC offset follows your chosen clock.",
-  activeText: "Leave blank to use the message in Globe settings.",
+  activeText:
+    "Add meeting hours in this city’s local time, or leave blank to use the message in Globe settings.",
   inactiveText: "Leave blank to use the message in Globe settings.",
   zoneLimit: "The first visible entries in Globe time zones appear in order.",
   extraTopics:
@@ -335,8 +392,12 @@ const hints: Row = {
   zone: "Use a time zone like Asia/Kolkata or America/New_York.",
   latitude: "Degrees from −90 to 90. South is negative.",
   longitude: "Degrees from −180 to 180. West is negative.",
+  primaryURL: "Use #work to jump to selected work, or /work for all projects.",
   secondaryURL:
-    "Use #work for the selected work section or /work for all projects.",
+    "Use #services for the homepage section or /services for the full page.",
+  homeProjectLimit:
+    "Number of featured projects on Home, in project order. The hero deck and Work archive are independent.",
+  seeAllProjects: "Use {count} for the number of published projects.",
   headline: "One line per row. Keep each line short.",
   highlight: "The accented lines of your headline, one per row.",
   portrait:
@@ -344,7 +405,7 @@ const hints: Row = {
   image: "Paste a URL or upload a photo.",
   tagline: "One short line for the top of the project preview.",
   resume:
-    "Upload a PDF or choose one from your media library. Publish to update the viewer, share link and download on /resume.",
+    "Upload a PDF or choose one from the media library. Résumé links appear once a file is published. Without a file, /resume offers a contact request.",
   gallery:
     "One screen URL per line. The first is the project preview. Add more for an interactive gallery.",
   steps: "One step per line.",
@@ -371,11 +432,14 @@ const hints: Row = {
   email: "Optional public contact address.",
 };
 const choices: Record<string, string[]> = {
+  homePostLimit: ["1", "2", "3", "4", "5", "6"],
+  jobProjectCount: ["1", "2", "3", "4", "5", "6"],
   glyph: [...skillSymbols],
   font: ["Syne", "Space Grotesk", "Inter", "Instrument Serif"],
   mobileFirst: ["Cards", "Globe"],
   spinSpeed: ["Slow", "Normal", "Fast"],
   zoneLimit: ["1", "2", "3", "All"],
+  homeProjectLimit: ["1", "2", "3", "4", "5", "6"],
   zoneSeconds: ["2", "3", "4", "5", "6", "8", "10", "15", "20", "30", "60"],
   clockFormat: ["12-hour", "24-hour"],
   globeSize: ["Small", "Medium", "Large"],
@@ -445,6 +509,76 @@ export default function Studio({ initial }: { initial: Initial }) {
     backup = useRef<HTMLInputElement>(null),
     file = useRef<HTMLInputElement>(null);
   const { settings: s, lists: l } = data;
+  const job = jobMode(s);
+  const displayed = publicSettings(s);
+  const clientOnly = [
+    "Hero & buttons",
+    "sections",
+    "services",
+    "process",
+    "testimonials",
+    "Project brief",
+    "faq",
+    "navigation",
+  ];
+  const hiddenFields = new Set(
+    job
+      ? [
+          "showServices",
+          "showBudget",
+          "showPlanner",
+          "showFAQ",
+          "showPricing",
+          "showBlog",
+          "showUses",
+          "showLayers",
+          "showSearch",
+          "showProgress",
+          "showPrimary",
+          "showSecondary",
+          "budgetLabel",
+          "budgetHint",
+          "messageHint",
+          ...(s.jobEffects !== "yes"
+            ? [
+                "smoothScroll",
+                "showTilt",
+                "pinWorkDetails",
+                "showProjectCursor",
+              ]
+            : []),
+          ...(s.jobDeck !== "yes"
+            ? ["showCardProjects", "cardHint", "cardLink"]
+            : []),
+          "primary",
+          "secondary",
+          "ctaPrimary",
+          "ctaSecondary",
+          "ctaURL",
+          "plannerURL",
+          "contactText",
+          "contactTitle",
+          "extraTopics",
+          "defaultTopic",
+          "homeProjectLimit",
+          "serviceTitle",
+          "serviceHighlight",
+          "serviceLine",
+          "servicesLabel",
+          "packageLabel",
+          "quoteLabel",
+          "similarProject",
+          "timelineLabel",
+          "bio",
+          "story",
+          "seoTitle",
+          "description",
+          "showGlobe",
+          "hiringTitle",
+          "hiringText",
+        ]
+      : [],
+  );
   const rows = l[page]?.filter((r) => !r.deleted) || [];
   const bin = Object.entries(l).flatMap(([key, arr]) =>
     arr.filter((r) => r.deleted).map((r) => ({ key, r })),
@@ -478,7 +612,9 @@ export default function Studio({ initial }: { initial: Initial }) {
     ["Sessions", stats?.overview.sessions],
     ["New enquiries", recent.length],
     ["Avg. scroll depth", (stats?.overview.depth || 0) + "%"],
-    ["Briefs completed", stats?.overview.quizzes || 0],
+    job
+      ? ["Project opens", stats?.overview.clicks || 0]
+      : ["Briefs completed", stats?.overview.quizzes || 0],
   ] as [string, number | string][];
   async function refresh() {
     try {
@@ -769,6 +905,7 @@ export default function Studio({ initial }: { initial: Initial }) {
     obj: Row,
     update: (k: string, v: string) => void,
   ) {
+    if (obj === s && hiddenFields.has(k)) return null;
     const value = obj[k] ?? (k === "live" ? "yes" : ""),
       changeValue = (v: string) => update(k, v);
     const title =
@@ -799,6 +936,7 @@ export default function Studio({ initial }: { initial: Initial }) {
     if (
       ["available", "featured", "motion", "live", "embed"].includes(k) ||
       Object.hasOwn(features, k) ||
+      Object.hasOwn(jobExtras, k) ||
       Object.hasOwn(channelSwitches, k)
     )
       return (
@@ -852,6 +990,7 @@ export default function Studio({ initial }: { initial: Initial }) {
             />
           ) : longSet.includes(k) || k.endsWith("SeoDescription") ? (
             <textarea
+              maxLength={introLimits[k]}
               rows={
                 k === "body"
                   ? 12
@@ -863,10 +1002,17 @@ export default function Studio({ initial }: { initial: Initial }) {
           ) : (
             <input
               type={k === "email" ? "email" : "text"}
+              maxLength={introLimits[k]}
               value={value}
               onChange={(e) => changeValue(e.target.value)}
               placeholder={
-                k === "slug" ? "Generated from the title" : undefined
+                k === "slug"
+                  ? "Generated from the title"
+                  : k === "introSignature"
+                    ? s.name
+                    : k === "introBrand"
+                      ? s.brand
+                      : undefined
               }
             />
           )}
@@ -1012,6 +1158,14 @@ export default function Studio({ initial }: { initial: Initial }) {
   const info =
     (
       {
+        "Job search":
+          "Choose the public layout. Preview saves a draft. Publish makes the selection live.",
+        "Intro animation":
+          "Edit the opening and the six labels that move with the car parts. Use Preview to play your draft before publishing.",
+        posts:
+          "Write posts, schedule publication and arrange the order readers see on the homepage and blog.",
+        learning:
+          "Describe what you learned, what you built and how it changed your approach. Link each milestone to a project.",
         navigation:
           "Home and the first three visible links appear in the bar. Drag links to move them into or out of More.",
         zones:
@@ -1034,7 +1188,9 @@ export default function Studio({ initial }: { initial: Initial }) {
       } as Row
     )[page] ||
     (page === "home"
-      ? "Manage your portfolio and follow up on project enquiries."
+      ? job
+        ? "Keep your technical skills, projects and B.Tech journey ready for recruiters."
+        : "Manage your portfolio and follow up on project enquiries."
       : page === "stats"
         ? "Activity over the last seven days. Sessions are counted per browser tab."
         : page === "inbox"
@@ -1063,6 +1219,16 @@ export default function Studio({ initial }: { initial: Initial }) {
         </a>
         <nav>
           {Object.entries(icons).map(([k, Icon]) => {
+            if (
+              job &&
+              (clientOnly.includes(k) ||
+                (k === "Globe settings" && s.jobGlobe !== "yes") ||
+                (k === "tools" && s.jobTools !== "yes") ||
+                (k === "zones" && s.jobGlobe !== "yes"))
+            )
+              return null;
+            if (!job && (k === "learning" || k === "Intro animation"))
+              return null;
             const title = menus[k];
             return (
               <button
@@ -1124,9 +1290,11 @@ export default function Studio({ initial }: { initial: Initial }) {
                 previewPage(
                   page === "Contact page"
                     ? "/contact"
-                    : page === "services"
-                      ? "/services"
-                      : "/",
+                    : page === "posts" && displayed.showBlog === "yes"
+                      ? "/blog"
+                      : page === "services" && displayed.showServices !== "no"
+                        ? "/services"
+                        : "/",
                 );
               }
             }}
@@ -1191,6 +1359,53 @@ export default function Studio({ initial }: { initial: Initial }) {
               </button>
             )}
           </div>
+          {(page === "home" || page === "Job search") && (
+            <section
+              className="panel layoutPanel"
+              aria-label="Portfolio layout"
+            >
+              <div className="panelhead">
+                <h3>Portfolio layout</h3>
+                {page === "home" && (
+                  <button onClick={() => go("Job search")}>
+                    Edit layout <Pencil size={15} />
+                  </button>
+                )}
+              </div>
+              <div className="layoutOptions">
+                <button
+                  type="button"
+                  aria-pressed={job}
+                  onClick={() => setting("portfolioMode", "Job search")}
+                >
+                  <Code2 size={22} />
+                  <span>
+                    <strong>Job search</strong>
+                    <small>
+                      Skills, projects, B.Tech journey and hiring enquiries
+                    </small>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={!job}
+                  onClick={() => setting("portfolioMode", "Client work")}
+                >
+                  <PanelsTopLeft size={22} />
+                  <span>
+                    <strong>Client work</strong>
+                    <small>
+                      Services, globe, project planner and client enquiries
+                    </small>
+                  </span>
+                </button>
+              </div>
+              <p>
+                Switching layouts keeps both sets of content. Save a draft to
+                preview, then publish when ready.
+              </p>
+            </section>
+          )}
           {["home", "stats", "projects"].includes(page) && (
             <div className="stats">
               {cardLabels.map(([key, val]) => (
@@ -1225,9 +1440,7 @@ export default function Studio({ initial }: { initial: Initial }) {
                       <em>{t.status}</em>
                     </button>
                   ))}
-                  {!leads.length && (
-                    <p>New project enquiries will appear here.</p>
-                  )}
+                  {!leads.length && <p>New messages will appear here.</p>}
                 </div>
                 <div className="panel">
                   <div className="panelhead">
@@ -1249,14 +1462,15 @@ export default function Studio({ initial }: { initial: Initial }) {
                     />
                     Available for work
                   </div>
-                  {["Globe settings", "zones", "Site features", "logos"].map(
-                    (k) => (
-                      <button className="quick" key={k} onClick={() => go(k)}>
-                        {menus[k]}
-                        <ChevronDown size={14} style={{ rotate: "-90deg" }} />
-                      </button>
-                    ),
-                  )}
+                  {(job
+                    ? ["Job search", "skills", "learning", "timeline"]
+                    : ["Globe settings", "zones", "Site features", "logos"]
+                  ).map((k) => (
+                    <button className="quick" key={k} onClick={() => go(k)}>
+                      {menus[k]}
+                      <ChevronDown size={14} style={{ rotate: "-90deg" }} />
+                    </button>
+                  ))}
                   <button className="quick" onClick={() => go("Theme")}>
                     <span className="swatches">
                       {[s.background, s.accent, s.glow].map((v, i) => (
@@ -1273,14 +1487,24 @@ export default function Studio({ initial }: { initial: Initial }) {
                   <h3>Quick edits</h3>
                 </div>
                 <div className="toolbox">
-                  {[
-                    "Hero & buttons",
-                    "sections",
-                    "services",
-                    "Identity & links",
-                    "media",
-                    "versions",
-                  ].map((key) => (
+                  {(job
+                    ? [
+                        "skills",
+                        "projects",
+                        "learning",
+                        "timeline",
+                        "Identity & links",
+                        "Contact page",
+                      ]
+                    : [
+                        "Hero & buttons",
+                        "sections",
+                        "services",
+                        "Identity & links",
+                        "media",
+                        "versions",
+                      ]
+                  ).map((key) => (
                     <button key={key} onClick={() => go(key)}>
                       {menus[key]}
                     </button>
@@ -1290,9 +1514,9 @@ export default function Studio({ initial }: { initial: Initial }) {
               <div className="panel">
                 <h3>Before sharing</h3>
                 <p>
-                  Add your preferred public contact links and starting rates.
-                  Review delivery times and project details. Publishing here
-                  updates the content for your current site audience.
+                  {job
+                    ? "Check your expected graduation, project links and role preferences. Add a résumé PDF in Identity & links when it’s ready."
+                    : "Review your public contact links, starting rates, delivery times and project details."}
                 </p>
               </div>
             </>
@@ -1381,7 +1605,7 @@ export default function Studio({ initial }: { initial: Initial }) {
             <div className="panel globeNote">
               <Globe2 size={28} />
               <span>
-                {s.showGlobe === "no"
+                {displayed.showGlobe === "no"
                   ? "Globe hidden"
                   : rotation.map((r) => r.region).join(" → ") ||
                     "No visible time zones"}
@@ -1389,19 +1613,98 @@ export default function Studio({ initial }: { initial: Initial }) {
               <button onClick={() => go("zones")}>Manage time zones</button>
             </div>
           )}
-          {copySections[page] &&
-            Object.entries(copySections[page]).map(([group, defaults], i) => (
-              <details className="panel copyGroup" key={group} open={i === 0}>
-                <summary>{group}</summary>
+          {page === "posts" && (
+            <div className="panel copyGroup">
+              <div className="formgrid">
+                {[
+                  job ? "jobWriting" : "showBlog",
+                  "showTags",
+                  "blogTitle",
+                  "homePostLimit",
+                ].map((k) => renderField(k, s, setting))}
+              </div>
+              <details>
+                <summary>Blog labels and links</summary>
                 <div className="formgrid">
-                  {Object.keys(defaults).map((k) => renderField(k, s, setting))}
-                  {page === "Contact page" &&
-                    contactFields[group]?.map((k) =>
-                      renderField(k, s, setting),
-                    )}
+                  {[
+                    "blogLabel",
+                    "allPosts",
+                    "allFilter",
+                    "writingLabel",
+                    "readTimeLabel",
+                    "moreWriting",
+                  ].map((k) => renderField(k, s, setting))}
                 </div>
               </details>
-            ))}
+            </div>
+          )}
+          {page === "Intro animation" && (
+            <div className="panel formgrid">
+              {renderField("jobAssembly", s, setting)}
+              {renderField("motion", s, setting)}
+              {s.motion !== "yes" && (
+                <p>Enable site motion to play the intro.</p>
+              )}
+            </div>
+          )}
+          {copySections[page] &&
+            (page !== "Job search" || job) &&
+            Object.entries(copySections[page])
+              .filter(
+                ([group]) =>
+                  !job ||
+                  (!["Project planner buttons", "Services"].includes(group) &&
+                    (s.jobChannels === "yes" ||
+                      !["WhatsApp", "X.com", "Google Meet"].includes(group))),
+              )
+              .map(([group, defaults], i) => (
+                <details
+                  className="panel copyGroup"
+                  key={group}
+                  open={
+                    i === 0 ||
+                    group === "Optional features" ||
+                    group === "Phases and car parts"
+                  }
+                >
+                  <summary>{group}</summary>
+                  {group === "Phases and car parts" && (
+                    <p>
+                      Each pair controls the two lines beside one part. Keep
+                      labels short for phones. Clear a field to hide that line.
+                    </p>
+                  )}
+                  {group === "Optional features" && (
+                    <p>
+                      These switches apply only to Job search. Switch to Client
+                      work for services, pricing, the project planner and the
+                      original homepage.
+                    </p>
+                  )}
+                  <div className="formgrid">
+                    {page === "Job search" &&
+                      group === "Introduction" &&
+                      [
+                        "name",
+                        "role",
+                        "location",
+                        "showPortrait",
+                        "showBadge",
+                      ].map((k) => renderField(k, s, setting))}
+                    {Object.keys(defaults).map((k) =>
+                      renderField(k, s, setting),
+                    )}
+                    {page === "Job search" &&
+                      s.jobTicker === "yes" &&
+                      group === "Skills and projects" &&
+                      renderField("highlights", s, setting)}
+                    {page === "Contact page" &&
+                      contactFields[group]?.map((k) =>
+                        renderField(k, s, setting),
+                      )}
+                  </div>
+                </details>
+              ))}
           {settings && (
             <div
               className={
@@ -1821,7 +2124,7 @@ export default function Studio({ initial }: { initial: Initial }) {
                   .filter((r) => !r.deleted && r.visible !== "no")
                   .map((r) => "/work/" + r.slug),
               ]
-                .filter((url) => enabled(s, url))
+                .filter((url) => enabled(displayed, url))
                 .map((v) => (
                   <option key={v} value={v}>
                     {v === "/" ? "Homepage" : v}

@@ -1,3 +1,5 @@
+import { introCopy, introLimits } from "./assembly.ts";
+
 export type Row = Record<string, string>;
 export type Content = { settings: Row; lists: Record<string, Row[]> };
 export const lines = (s: string = "") =>
@@ -35,6 +37,7 @@ export const labels: Row = {
   process: "Process",
   skills: "Skills",
   timeline: "Journey",
+  learning: "Learning milestones",
   testimonials: "Testimonials",
   posts: "Blog",
   faq: "FAQs",
@@ -52,6 +55,7 @@ export const fields: Row = {
   process: "title,eyebrow,summary",
   skills: "title,glyph,stack,summary,link",
   timeline: "title,eyebrow,summary",
+  learning: "title,eyebrow,summary,link",
   testimonials: "title,role,summary,image,link",
   posts: "title,slug,summary,tags,body,image,published,seoTitle,description",
   faq: "title,summary",
@@ -87,8 +91,8 @@ const globeFeatures: Row = {
 export const features: Row = {
   ...globeFeatures,
   showBadge: "Hero availability badge",
-  showPrimary: "Hero contact button",
-  showSecondary: "Hero work button",
+  showPrimary: "Primary hero button",
+  showSecondary: "Secondary hero button",
   showCardProjects: "Featured projects in the portrait deck",
   showBudget: "Budget field on the contact page",
   showTopic: "Topic selector on the contact page",
@@ -120,8 +124,79 @@ export const features: Row = {
   showAbout: "About page",
   showServices: "Services page",
 };
+// These switches belong to the job layout. The client settings stay intact
+// so switching back never requires restoring a backup.
+export const jobExtras: Row = {
+  jobAssembly: "App-building intro with car assembly and smoke",
+  jobEntrance: "Hero intro animation",
+  jobDeck: "Swipeable project cards",
+  jobLayers: "Interactive skill layers",
+  jobEffects: "Scroll effects, pinned projects and eye cursor",
+  jobGlobe: "Globe and time zones",
+  jobTicker: "Scrolling technology strip",
+  jobSearch: "Search button and keyboard shortcut",
+  jobWriting: "Blog and homepage posts",
+  jobTools: "Tools page",
+  jobChannels: "WhatsApp, X and Google Meet",
+};
+const jobHighlights = ["jobDeck", "jobLayers", "jobEffects"];
+export const jobMode = (s: Row) => s.portfolioMode !== "Client work";
+
 // Each group supplies both the studio fields and the defaults for older drafts.
 export const copySections: Record<string, Record<string, Row>> = {
+  "Intro animation": introCopy,
+  "Job search": {
+    Introduction: {
+      jobAvailability: "Open to software engineering roles",
+      jobUnavailable: "Currently studying",
+      jobIntro:
+        "I built and launched a gift shop’s website.\nMy search tool covers 74,128 products.",
+      jobDegree: "B.Tech · Computer Science & Engineering",
+      jobClass: "Expected 2027",
+      jobProjectsButton: "View projects",
+      jobContact: "Contact me",
+    },
+    "Skills and projects": {
+      jobSkillsLabel: "Skills",
+      jobSkillsTitle: "Technical skills",
+      jobOtherTools: "Also used in my work",
+      jobExtraStack:
+        "Tailwind CSS, GitHub, VS Code, Ubuntu on WSL, Vercel, Render",
+      jobProjectsLabel: "Projects",
+      jobProjectsTitle: "Selected projects",
+      jobProjectCount: "2",
+      jobProjectStatus: "Status",
+    },
+    "B.Tech journey": {
+      jobJourneyLabel: "Journey",
+      jobJourneyTitle: "My B.Tech journey",
+      jobEducation: "Education & activities",
+      jobBio:
+        "I’m studying Computer Science and Engineering at SRKR Engineering College in Bhimavaram. My projects have taken me from designing interfaces to building APIs and testing search systems.",
+      jobStory:
+        "Working on a gift shop taught me to ask how people actually manage stock. Building IntentCart taught me to question how software interprets what people ask for. Now I’m exploring voice agents and when they should hand a decision back to a person.",
+    },
+    "Recruiter contact": {
+      jobContactTitle: "Let’s talk about a role.",
+      jobContactText:
+        "I’m looking for a software engineering role where I can build web apps and work on search. Tell me about your team and what I’d be building.",
+      jobTopic: "Hiring",
+      jobTopics: "Collaboration,Other",
+      jobMeta:
+        "Computer science student at SRKR Engineering College, expected to graduate in 2027. Explore my full-stack projects, AI search experiments and B.Tech journey.",
+    },
+    "Optional features": Object.fromEntries(
+      Object.keys(jobExtras).map((key) => [
+        key,
+        key === "jobAssembly" ||
+        key === "jobEntrance" ||
+        key === "jobWriting" ||
+        jobHighlights.includes(key)
+          ? "yes"
+          : "no",
+      ]),
+    ),
+  },
   "Public labels": {
     "Navigation and hero": {
       homeLabel: "Home",
@@ -135,7 +210,11 @@ export const copySections: Record<string, Record<string, Row>> = {
       cardHint: "Drag to explore",
       cardLink: "View case study",
       allProjects: "All projects",
+      homeProjectLimit: "2",
+      seeAllProjects: "See all {count} projects",
+      clearProjectFilters: "Show all projects",
       allPosts: "All posts",
+      homePostLimit: "3",
       viewProject: "View project",
       skillLink: "See it in a project",
       moreAbout: "More about me",
@@ -167,7 +246,8 @@ export const copySections: Record<string, Record<string, Row>> = {
       moreWriting: "More writing",
       readTimeLabel: "min read",
       shareResume: "Share",
-      resumeEmpty: "My résumé isn’t available yet.",
+      resumeEmpty: "Contact me for a copy of my résumé.",
+      requestResume: "Request my résumé",
       resumeCopied: "Résumé link copied",
       openResume: "Open PDF",
       downloadResume: "Download",
@@ -190,6 +270,25 @@ export const copySections: Record<string, Record<string, Row>> = {
       messageLabel: "Message",
       messageHint: "What should the system do, and who will use it?",
       plannerLink: "Help me scope it",
+    },
+    "Enquiry prompts": {
+      hiringTitle: "Hiring for a role?",
+      hiringText:
+        "Share the opportunity and I’ll get back to you about availability and next steps.",
+      hiringHint:
+        "Tell me about the role, team, location and preferred start date.",
+      collaborationTitle: "Let’s collaborate.",
+      collaborationText:
+        "Tell me what you’re working on and how you’d like to work together.",
+      collaborationHint:
+        "What’s the idea, who’s involved and where could I help?",
+      resumeRequestText:
+        "Tell me where to send my résumé and a little about the opportunity.",
+      resumeRequestHint: "Which role or project do you have in mind?",
+      otherTitle: "Get in touch.",
+      otherText:
+        "Send me a question or a note and let me know how to reach you.",
+      otherHint: "What would you like to talk about?",
     },
     WhatsApp: {
       showWhatsapp: "yes",
@@ -224,6 +323,8 @@ export const copySections: Record<string, Record<string, Row>> = {
         "Thanks for suggesting a time. I’ll confirm the Google Meet by email.",
     },
     "Replies and alternate contact": {
+      directLabel: "Direct links",
+      replyLabel: "Request a reply or meeting",
       replySuccess:
         "Thanks for reaching out. I’ll follow up using your preferred contact method.",
       exploreLink: "Explore my work",
@@ -294,14 +395,15 @@ export const settingFields: Row = {
 export const seed: Content = {
   settings: {
     ...copyDefaults,
+    portfolioMode: "Job search",
     ...Object.fromEntries(Object.keys(features).map((k) => [k, "yes"])),
     brandIcon: "/favicon.svg",
     favicon: "/favicon.svg",
     navURL: "/contact",
-    primaryURL: "/contact",
-    secondaryURL: "#work",
+    primaryURL: "#work",
+    secondaryURL: "#services",
     zoneLabel: "",
-    globeAvailable: "Available to work",
+    globeAvailable: "Calls by appointment",
     globeUnavailable: "Currently unavailable",
     zoneLimit: "3",
     zoneSeconds: "6",
@@ -344,13 +446,13 @@ export const seed: Content = {
     available: "yes",
     availability: "Available for work",
     unavailable: "Booking future projects",
-    headline: "I build custom\nsolutions and",
-    highlight: "agentic frameworks.",
+    headline: "I build apps for\norders, stock and",
+    highlight: "customer requests.",
     intro:
-      "I’m Kushal Aleti, a full-stack developer in India. I built stock tracking for Blush & Bae and AI search across 74,128 products.",
-    primary: "Let’s talk",
+      "I’m Kushal Sai Aleti, a full-stack developer based in India. I built an AI search tool for a catalogue of 74,128 products.",
+    primary: "See client work",
     navContact: "Let’s talk",
-    secondary: "Explore work",
+    secondary: "Services",
     reply: "",
     highlights:
       "Next.js\nReact\nTypeScript\nNode.js\nPostgreSQL\nPython\nTailwind CSS\nSupabase",
@@ -358,7 +460,8 @@ export const seed: Content = {
     contactTitle: "Got an idea?\nLet’s build it.",
     contactText:
       "Describe the workflow you want to improve and the tools you already use. I’ll reply with a suggested first version, a timeline and a quote.",
-    seoTitle: "Kushal Aleti — Custom software & agentic frameworks",
+    seoTitle:
+      "Kushal Sai Aleti — Full-stack developer · Web apps and AI search",
     description:
       "See how Kushal Aleti built a shop’s inventory system and designed search for 74,128 products. Available to work with clients in India, the Middle East and the United States.",
     theme: "Midnight Forge",
@@ -685,6 +788,36 @@ export const seed: Content = {
           "Volunteering and working with people outside my engineering courses.",
       },
     ],
+    learning: [
+      {
+        eyebrow: "Learning",
+        title: "From a screen to a working app",
+        summary:
+          "With MakeAWish, I connected photos and personal messages to storage and email delivery. I learned how a page gets from the person who creates it to the friend who opens it.",
+        link: "/work/makeawish",
+      },
+      {
+        eyebrow: "Developing",
+        title: "Modelling stock for a real shop",
+        summary:
+          "For Blush & Bae, I separated a product from its stock by colour and style. That lets the owner update one variant without changing the others.",
+        link: "/work/blush-and-bae",
+      },
+      {
+        eyebrow: "Building",
+        title: "Teaching search what to leave out",
+        summary:
+          "In IntentCart, a request for “no florals” exposed a problem with similarity search. I combined a FAISS index of 74,128 products with explicit rules for exclusions and price.",
+        link: "/work/intentcart",
+      },
+      {
+        eyebrow: "Exploring",
+        title: "Knowing when to ask a person",
+        summary:
+          "I’m prototyping AgentChintu, a voice agent for phone requests. My next test is a call that records the request and sends it to a person for review before any action is taken.",
+        link: "/work/agentchintu",
+      },
+    ],
     testimonials: [],
     posts: [
       {
@@ -749,6 +882,61 @@ for (const [key, items] of Object.entries(seed.lists))
   });
 export function withDefaults(data: Content): Content {
   const settings = { ...seed.settings, ...data.settings };
+  // The earlier job layout hid the blog by default. Upgrade that layout
+  // once, preserving each post's visibility and all subsequent CMS choices.
+  if (data.settings.homePostLimit === undefined && jobMode(settings))
+    settings.jobWriting = "yes";
+  // Upgrade the original all-off job layout once. Future saves include
+  // jobEntrance, so turning the same controls off in Studio always sticks.
+  if (data.settings.jobEntrance === undefined) {
+    if (jobHighlights.every((key) => data.settings[key] === "no")) {
+      for (const key of jobHighlights) settings[key] = "yes";
+    }
+    if (
+      settings.jobIntro ===
+      "I’m a computer science student at SRKR Engineering College. I use React, Node.js and Python to build web apps, APIs and AI search tools."
+    )
+      settings.jobIntro = seed.settings.jobIntro;
+  }
+  // Only upgrade the reviewed wording on older saves. Once the new settings
+  // are saved, the editor can freely reuse any of the original labels.
+  if (data.settings.homeProjectLimit === undefined) {
+    const defaults = seed.settings;
+    if (
+      settings.headline === "I build custom\nsolutions and" &&
+      settings.highlight === "agentic frameworks."
+    ) {
+      settings.headline = defaults.headline;
+      settings.highlight = defaults.highlight;
+    }
+    if (
+      [
+        "I’m Kushal Sai Aleti, a AI full-stack developer based in India.",
+        "I’m Kushal Aleti, a full-stack developer in India. I built stock tracking for Blush & Bae and AI search across 74,128 products.",
+      ].includes(settings.intro.trim().replaceAll("'", "’"))
+    )
+      settings.intro = defaults.intro;
+    if (
+      settings.seoTitle ===
+      "Kushal Aleti — Custom software & agentic frameworks"
+    )
+      settings.seoTitle = defaults.seoTitle;
+    if (
+      settings.primary === "Let’s talk" &&
+      settings.primaryURL === "/contact" &&
+      settings.secondary === "Explore work" &&
+      settings.secondaryURL === "#work"
+    ) {
+      settings.primary = defaults.primary;
+      settings.primaryURL = defaults.primaryURL;
+      settings.secondary = defaults.secondary;
+      settings.secondaryURL = defaults.secondaryURL;
+    }
+    if (settings.globeAvailable === "Available to work")
+      settings.globeAvailable = defaults.globeAvailable;
+    if (settings.resumeEmpty === "My résumé isn’t available yet.")
+      settings.resumeEmpty = defaults.resumeEmpty;
+  }
   if (!data.settings.zoneLimit) {
     if (
       [
@@ -909,7 +1097,14 @@ export function liveURL(r: Row, s: Row) {
     return "";
   }
 }
-export function enabled(s: Row, link = "") {
+export function resumeFile(s: Row) {
+  const url = safeLink(s.resume);
+  return /^(https:\/\/|\/)/i.test(url) && !/^\/resume(?:[/?#]|$)/i.test(url)
+    ? url
+    : "";
+}
+
+export function pageEnabled(s: Row, link = "") {
   const key = link.split(/[?#]/)[0].split("/")[1] || "";
   return (
     key !== "lab" &&
@@ -917,6 +1112,180 @@ export function enabled(s: Row, link = "") {
       s["show" + key[0].toUpperCase() + key.slice(1)] !== "no")
   );
 }
+// A direct visit can still request a copy before a PDF is published.
+export function enabled(s: Row, link = "") {
+  return (
+    pageEnabled(s, link) &&
+    (!/^\/resume(?:[/?#]|$)/.test(link.trim()) || !!resumeFile(s))
+  );
+}
+
+export function selectedWork(rows: Row[], s: Row) {
+  const featured = rows.filter((row) => row.featured === "yes");
+  const limit = Number(s.homeProjectLimit);
+  return (featured.length ? featured : rows).slice(
+    0,
+    Number.isInteger(limit) && limit > 0 ? limit : 2,
+  );
+}
+
+const searchAliases = [
+  ["stock", "inventory"],
+  ["store", "shop", "storefront", "ecommerce"],
+  ["colour", "color"],
+  ["voice", "phone", "call"],
+  ["birthday", "celebration"],
+  ["ai", "artificial intelligence"],
+];
+const normalizeSearch = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}+#]+/gu, " ")
+    .trim();
+
+export function projectSearchText(row: Row) {
+  const text = normalizeSearch(
+    [
+      row.title,
+      row.slug,
+      row.type,
+      row.tagline,
+      row.summary,
+      row.highlights,
+      row.stack,
+      row.role,
+      row.status,
+      row.problem,
+      row.result,
+    ].join(" "),
+  );
+  const aliases = searchAliases.filter((group) =>
+    group.some((term) => (" " + text + " ").includes(" " + term + " ")),
+  );
+  return [text, ...aliases.flat()].join(" ");
+}
+
+export function matchesProject(index: string, query: string) {
+  return normalizeSearch(query)
+    .split(" ")
+    .every((word) => index.includes(word));
+}
+
+// Project the saved content into a public layout without editing either draft.
+export function publicSettings(s: Row): Row {
+  if (!jobMode(s)) return s;
+  const effects = s.jobEffects === "yes";
+  return {
+    ...s,
+    showServices: "no",
+    showPlanner: "no",
+    showPricing: "no",
+    showFAQ: "no",
+    showBudget: "no",
+    showBlog: s.jobWriting,
+    showUses: s.jobTools,
+    showGlobe: s.jobGlobe,
+    showSearch: s.jobSearch,
+    showLayers: s.jobLayers,
+    showWhatsapp: s.jobChannels === "yes" ? s.showWhatsapp : "no",
+    showBooking: s.jobChannels === "yes" ? s.showBooking : "no",
+    showX: s.jobChannels === "yes" ? s.showX : "no",
+    whatsapp: s.jobChannels === "yes" ? s.whatsapp : "",
+    booking: s.jobChannels === "yes" ? s.booking : "",
+    x: s.jobChannels === "yes" ? s.x : "",
+    showProgress: effects ? s.showProgress : "no",
+    motion:
+      effects ||
+      [
+        s.jobAssembly,
+        s.jobEntrance,
+        s.jobDeck,
+        s.jobGlobe,
+        s.jobTicker,
+        s.jobLayers,
+      ].includes("yes")
+        ? s.motion
+        : "no",
+    pinWorkDetails: effects ? s.pinWorkDetails : "no",
+    showProjectCursor: effects ? s.showProjectCursor : "no",
+    smoothScroll: effects ? s.smoothScroll : "no",
+    showTilt: effects ? s.showTilt : "no",
+    availability: s.jobAvailability,
+    unavailable: s.jobUnavailable,
+    navContact: s.jobContact,
+    navURL: "/contact",
+    bio: s.jobBio,
+    story: s.jobStory,
+    defaultTopic: s.jobTopic,
+    extraTopics: s.jobTopics,
+    contactTitle: s.jobContactTitle,
+    contactText: s.available === "yes" ? s.jobContactText : s.otherText,
+    ctaPrimary: s.jobContact,
+    ctaURL: "/contact",
+    similarProject: s.jobContact,
+    timelineLabel: s.jobProjectStatus,
+    homeProjectLimit: s.jobProjectCount,
+    seoTitle: [s.name, s.role].filter(Boolean).join(" · "),
+    description: s.jobMeta,
+    offlineText: s.otherText,
+  };
+}
+
+function jobLayout(s: Row, lists: Content["lists"]) {
+  const projectPaths = new Set(lists.projects.map((r) => "/work/" + r.slug));
+  lists.skills = lists.skills.map((skill) =>
+    skill.link?.startsWith("/work/") && !projectPaths.has(skill.link)
+      ? { ...skill, link: "" }
+      : skill,
+  );
+  lists.learning = lists.learning.filter(
+    (item) => !item.link?.startsWith("/work/") || projectPaths.has(item.link),
+  );
+  const sections: Row[] = [];
+  const navigation: Row[] = [];
+  const add = (kind: string, title = "", eyebrow = "", link = "") => {
+    sections.push({ id: "job-" + kind, kind, title, eyebrow });
+    if (link) navigation.push({ id: "nav-" + kind, title: eyebrow, link });
+  };
+  add("hero");
+  if (s.jobTicker === "yes") add("strip");
+  if (lists.skills.length)
+    add("skills", s.jobSkillsTitle, s.jobSkillsLabel, "/#skills");
+  if (lists.projects.length)
+    add("work", s.jobProjectsTitle, s.jobProjectsLabel, "/work");
+  if (lists.timeline.length || lists.learning.length)
+    add("journey", s.jobJourneyTitle, s.jobJourneyLabel, "/#journey");
+  if (s.showBlog === "yes" && lists.posts.length) {
+    add("blog", s.blogTitle, s.blogLabel, "/blog");
+  }
+  if (s.showCTA !== "no") add("contact");
+  if (s.showUses === "yes")
+    navigation.push({ id: "job-tools", title: s.toolsLabel, link: "/uses" });
+  if (enabled(s, "/resume"))
+    navigation.push({
+      id: "job-resume",
+      title: s.resumeLabel,
+      link: "/resume",
+    });
+  lists.navigation = navigation;
+  lists.sections = sections;
+  lists.process = [];
+  lists.testimonials = [];
+  lists.faq = [];
+  if (s.showGlobe !== "yes") lists.zones = [];
+  if (s.showUses !== "yes") lists.tools = [];
+  lists.footer = lists.footer
+    .filter(
+      (r) =>
+        !["/#process", "#process", "/#services", "#services"].includes(r.link),
+    )
+    .map((r) =>
+      r.link === "/work" && r.title === "Work"
+        ? { ...r, title: s.jobProjectsLabel }
+        : r,
+    );
+}
+
 export function publicContent(data: Content): Content {
   const lists: Content["lists"] = {};
   for (const [key, items] of Object.entries(data.lists))
@@ -926,7 +1295,9 @@ export function publicContent(data: Content): Content {
         !r.deleted &&
         (!r.published || Date.parse(r.published) <= Date.now()),
     );
-  const s = data.settings;
+  const s = publicSettings(data.settings);
+  if (jobMode(s)) jobLayout(s, lists);
+  else lists.learning = [];
   lists.zones = globeCities(lists.zones, s);
   lists.footer = lists.footer
     .map((r) => ({
@@ -969,6 +1340,22 @@ export function validContent(value: unknown): value is Content {
     return false;
   const { settings, lists } = value;
   if (
+    Object.entries(introLimits).some(
+      ([key, limit]) => (settings[key]?.length ?? 0) > limit,
+    )
+  )
+    return false;
+  if (
+    settings.homePostLimit !== undefined &&
+    !/^[1-6]$/.test(settings.homePostLimit)
+  )
+    return false;
+  if (
+    settings.portfolioMode !== undefined &&
+    !["Job search", "Client work"].includes(settings.portfolioMode)
+  )
+    return false;
+  if (
     !["name", "brand", "headline", "primary", "secondary"].every((k) =>
       settings[k]?.trim(),
     )
@@ -978,7 +1365,10 @@ export function validContent(value: unknown): value is Content {
     return false;
   return Object.keys(seed.lists).every((k) => {
     const records = lists[k];
-    if (records === undefined && ["zones", "logos", "footer"].includes(k))
+    if (
+      records === undefined &&
+      ["zones", "logos", "footer", "learning"].includes(k)
+    )
       return true;
     if (!Array.isArray(records) || records.length > 600) return false;
     const ids = new Set<string>(),

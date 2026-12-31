@@ -28,7 +28,7 @@ const symbols = [
   Smartphone,
   PenTool,
 ];
-function glyph(row: Row, i: number) {
+export function glyph(row: Row, i: number) {
   const id = skillSymbols.findIndex((name) => name === row.glyph);
   return symbols[id > 0 ? id - 1 : i % 4];
 }

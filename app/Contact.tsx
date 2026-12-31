@@ -16,6 +16,7 @@ import {
 } from "./ContactChannels";
 import {
   commas,
+  jobMode,
   lines,
   safeLink,
   type Content,
@@ -69,7 +70,15 @@ export default function Contact({
   const [reply, setReply] = useState<Reply>("");
   const [person, remember] = useState({ name: "", email: "", message: "" });
   const [answers, set] = useState<string[][]>([[], [], [], []]);
-  const [topic, choose] = useState(initial || s.defaultTopic);
+  const job = jobMode(s);
+  const preset =
+    !job ||
+    [s.defaultTopic, s.requestResume, ...commas(s.extraTopics)].includes(
+      initial,
+    )
+      ? initial
+      : "";
+  const [topic, choose] = useState(preset || s.defaultTopic);
   const [budget, price] = useState("");
   const [status, report] = useState("");
   const [busy, loading] = useState(false);
@@ -98,10 +107,30 @@ export default function Contact({
         s.defaultTopic,
         ...l.services.map((r) => r.title),
         ...commas(s.extraTopics),
-        initial,
+        preset,
       ].filter(Boolean),
     ),
   );
+  const chosen = l.services.find((r) => r.title === topic);
+  const hiring = job && topic === s.defaultTopic;
+  const project = !job && (topic === s.defaultTopic || !!chosen);
+  const name = topic.trim().toLowerCase();
+  const prompt = hiring
+    ? "hiring"
+    : topic === s.requestResume
+      ? "resumeRequest"
+      : name === "hiring" || name === "collaboration"
+        ? name
+        : "other";
+  const showBudget = project && (!standalone || s.showBudget !== "no");
+  const topicTitle =
+    project || hiring
+      ? s.contactTitle
+      : prompt === "resumeRequest"
+        ? s.requestResume
+        : s[prompt + "Title"];
+  const topicText = project || hiring ? s.contactText : s[prompt + "Text"];
+  const messageHint = project ? s.messageHint : s[prompt + "Hint"];
   function next() {
     if (step === 3) {
       const type = answers[0][0],
@@ -138,13 +167,14 @@ export default function Contact({
     if (reply && !value) return report("Add your preferred contact details.");
     if (reply === "booking" && !(Date.parse(value) > Date.now()))
       return report("Choose a future time for your Google Meet.");
-    const details = reply ? replyBrief(reply, value) : brief;
+    const details = reply ? replyBrief(reply, value) : project ? brief : "";
+    const enquiryBudget = showBudget ? budget : "";
     if (!connected) {
       const message = [
         person.name,
         person.email,
         topic,
-        budget,
+        enquiryBudget,
         details,
         person.message,
       ]
@@ -165,7 +195,12 @@ export default function Contact({
     loading(true);
     report("");
     try {
-      await request("contact", { ...fields, budget, topic, brief: details });
+      await request("contact", {
+        ...fields,
+        budget: enquiryBudget,
+        topic,
+        brief: details,
+      });
       track("brief");
       finish(true);
     } catch (err) {
@@ -174,7 +209,6 @@ export default function Contact({
       loading(false);
     }
   }
-  const chosen = l.services.find((r) => r.title === topic);
   return (
     <div id="brief" className={"brief " + (standalone ? "standalone" : "")}>
       <aside>
@@ -189,7 +223,7 @@ export default function Contact({
         </span>
         {standalone ? (
           <h1 className="arrive">
-            {lines(s.contactTitle).map((line, i) => (
+            {lines(topicTitle).map((line, i) => (
               <span key={i}>{line}</span>
             ))}
           </h1>
@@ -202,7 +236,7 @@ export default function Contact({
                 : s.briefTitle}
           </h2>
         )}
-        <p>{s.contactText}</p>
+        <p>{standalone || step === 4 ? topicText : s.contactText}</p>
         {s.reply && <div className="smalltime">{s.reply}</div>}
         {standalone ? (
           <ContactChannels
@@ -325,7 +359,7 @@ export default function Contact({
               }}
             />
           )}
-          {brief && (
+          {project && brief && (
             <div className="recap">
               <strong>
                 {s.recapLabel} · {topic}
@@ -370,11 +404,7 @@ export default function Contact({
             />
           </label>
           {(!standalone || s.showTopic !== "no") && (
-            <label
-              className={
-                standalone && s.showBudget === "no" ? "wide" : undefined
-              }
-            >
+            <label className={!showBudget ? "wide" : undefined}>
               {s.topicLabel}
               <select value={topic} onChange={(e) => choose(e.target.value)}>
                 {options.map((o) => (
@@ -383,7 +413,7 @@ export default function Contact({
               </select>
             </label>
           )}
-          {(!standalone || s.showBudget !== "no") && (
+          {showBudget && (
             <label
               className={
                 standalone && s.showTopic === "no" ? "wide" : undefined
@@ -408,7 +438,7 @@ export default function Contact({
               minLength={5}
               maxLength={4000}
               rows={5}
-              placeholder={s.messageHint}
+              placeholder={messageHint}
             />
           </label>
           <input hidden name="website" autoComplete="off" tabIndex={-1} />
@@ -429,6 +459,7 @@ export default function Contact({
               {standalone && connected && <ArrowUpRight size={17} />}
             </button>
             {standalone &&
+              project &&
               connected &&
               s.showPlanner !== "no" &&
               s.showServices !== "no" && (

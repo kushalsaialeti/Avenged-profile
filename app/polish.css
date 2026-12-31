@@ -599,10 +599,23 @@
 }
 .contactChannels {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 21px;
   margin-top: clamp(22px, 2.4vw, 40px);
   max-width: 540px;
+}
+.channelGroup {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.channelHeading {
+  grid-column: 1/-1;
+  color: var(--muted);
+  font-size: 0.87rem;
+  font-weight: 550;
+}
+.channelGroup .channel:nth-child(even):nth-last-child(1 of .channel) {
+  grid-column: 1/-1;
 }
 .contactChannels .under {
   margin-top: 8px;
@@ -700,7 +713,7 @@
   overflow-wrap: anywhere;
 }
 @media (min-width: 781px) and (max-width: 1120px), (max-width: 520px) {
-  .contactChannels {
+  .channelGroup {
     gap: 9px;
   }
   .channel {

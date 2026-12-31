@@ -979,9 +979,6 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
   /* A persistent transition name isolates the glass from the page behind it. */
   html:active-view-transition:has(.site:not(.still)) .nav {
     view-transition-name: site-nav;

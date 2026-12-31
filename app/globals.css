@@ -691,30 +691,33 @@ dialog a:hover {
   border-radius: 90px;
   max-width: 100%;
 }
-.paper :is(h1, h2, h3) {
+.editorial :is(h1, h2, h3) {
+  font-family: "Instrument Serif", serif;
+}
+:is(.paper, .editorial) :is(h1, h2, h3) {
   font-weight: 400;
   letter-spacing: -0.028em;
   line-height: 1.03;
 }
-.paper :is(.story, .innerPage) {
+:is(.paper, .editorial) :is(.story, .innerPage) {
   max-width: 1150px;
 }
-.paper .article {
+:is(.paper, .editorial) .article {
   max-width: 810px;
 }
-.paper h1 {
+:is(.paper, .editorial) h1 {
   font-size: clamp(4rem, 8.8vw, 10rem);
 }
-.paper h2 {
+:is(.paper, .editorial) h2 {
   font-size: clamp(2.5rem, 4.3vw, 5rem);
 }
-.paper h3 {
+:is(.paper, .editorial) h3 {
   font-size: clamp(2rem, 2.7vw, 3.2rem);
 }
-.paper .post {
+:is(.paper, .editorial) .post {
   grid-template-columns: 1fr 2fr 1.4fr;
 }
-.paper .post p {
+:is(.paper, .editorial) .post p {
   font-size: 1.05rem;
 }
 .paper .availability,
@@ -819,8 +822,13 @@ dialog a:hover {
   border-radius: 5px;
   box-shadow: 4px 4px #111;
 }
+.packages mark {
+  background: transparent;
+  color: var(--accent);
+}
 .signal mark {
   background: var(--accent);
+  color: var(--fg);
   padding: 0 0.12em;
   line-height: 1.4;
 }
@@ -853,27 +861,13 @@ dialog a:hover {
 }
 .brief:not(.standalone) {
   margin-top: 64px;
-  background: #0b0b0b;
-  --fg: #fff8e7;
-  --muted: #e0dddb;
-  color: var(--fg);
-  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
   padding: clamp(25px, 4.7vw, 82px);
 }
-.brief:not(.standalone) .eyebrow {
-  color: #ffd60a;
-}
-.brief:not(.standalone) .btn {
-  background: #ff4d8d;
-}
 .brief:not(.standalone) .options button {
-  border-color: currentColor;
   text-align: left;
-}
-.brief:not(.standalone) .options button[aria-pressed="true"],
-.brief:not(.standalone) .options button:hover {
-  background: #ffd60a;
-  color: #111;
 }
 .brief h1,
 .brief h2,
@@ -1056,7 +1050,7 @@ option {
     display: none;
   }
   .post,
-  .paper .post {
+  :is(.paper, .editorial) .post {
     grid-template-columns: 1fr 1.6fr;
   }
   .post p {
@@ -1143,7 +1137,7 @@ option {
   .aboutSplit,
   .brief,
   .post,
-  .paper .post,
+  :is(.paper, .editorial) .post,
   .story section {
     grid-template-columns: 1fr;
   }
@@ -1176,7 +1170,7 @@ option {
     gap: 10px 24px;
   }
   .post,
-  .paper .post {
+  :is(.paper, .editorial) .post {
     gap: 10px;
   }
   .post p {
@@ -1217,7 +1211,7 @@ option {
   .story {
     padding-top: 36px;
   }
-  .paper h1 {
+  :is(.paper, .editorial) h1 {
     font-size: clamp(3.2rem, 13vw, 5.3rem);
   }
   .story section {
@@ -1302,7 +1296,7 @@ option {
   .story .aboutSplit img {
     aspect-ratio: 1;
   }
-  .paper .story h1 {
+  :is(.paper, .editorial) .story h1 {
     overflow-wrap: anywhere;
   }
   .btn {
@@ -1387,8 +1381,9 @@ option {
   .midnight .standalone h1 {
     font-size: 7.65vw;
   }
-  .packages h1 {
-    font-size: 9vw;
+  .midnight .innerPage.packages h1 {
+    font-size: 6.5vw;
+    line-height: 1.15;
   }
   .cta h2 {
     font-size: 7.85vw;

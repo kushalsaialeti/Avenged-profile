@@ -41,36 +41,37 @@ const portrait = getImageProps({
   height: 1440,
   alt: "",
 }).props;
-function Profile({ s }: { s: Row }) {
+export function PortraitImage({ s }: { s: Row }) {
   const src = safeLink(s.portrait) || "/kushal.jpeg";
+  return src === "/kushal.jpeg" ? (
+    <svg
+      viewBox="0 0 822 1000"
+      className="cutout"
+      role="img"
+      aria-label={s.name}
+    >
+      <defs>
+        <clipPath id="portraitMask">
+          <path d="M305 1250 L340 1080 348 975 344 959 353 906 Q365 859 395 853 L455 819 515 787 533 760 Q526 720 557 690 L558 655 535 633 514 590 494 573 475 550 467 518 452 511 446 491 439 469 437 436 423 421 428 411 417 396 426 385 424 372 442 354 444 345 447 323 459 319 466 308 480 296 483 286 507 280 517 262 531 256 538 242 552 252 564 244 581 248 598 237 614 243 629 235 641 245 650 242 666 258 678 255 692 270 717 275 728 288 748 295 756 305 769 304 773 320 787 321 792 337 804 350 803 364 812 377 808 389 820 409 814 433 811 457 798 470 781 490 777 520 766 545 745 553 735 589 730 624 752 667 761 659 Q777 663 800 701 L899 743 987 778 Q1010 791 1044 851 L1060 885 1081 961 1094 1021 1085 1080 1128 1250Z" />
+        </clipPath>
+      </defs>
+      <g transform="translate(-222 -120)" clipPath="url(#portraitMask)">
+        <image
+          href={portrait.srcSet?.split(",")[0].split(" ")[0] || portrait.src}
+          width="1365"
+          height="2048"
+        />
+      </g>
+    </svg>
+  ) : (
+    <SiteImage className="customPortrait" src={src} alt={s.name} />
+  );
+}
+function Profile({ s }: { s: Row }) {
   return (
     <div className="passArt">
       <div className="printPattern" />
-      {src === "/kushal.jpeg" ? (
-        <svg
-          viewBox="0 0 822 1000"
-          className="cutout"
-          role="img"
-          aria-label={s.name}
-        >
-          <defs>
-            <clipPath id="portraitMask">
-              <path d="M305 1250 L340 1080 348 975 344 959 353 906 Q365 859 395 853 L455 819 515 787 533 760 Q526 720 557 690 L558 655 535 633 514 590 494 573 475 550 467 518 452 511 446 491 439 469 437 436 423 421 428 411 417 396 426 385 424 372 442 354 444 345 447 323 459 319 466 308 480 296 483 286 507 280 517 262 531 256 538 242 552 252 564 244 581 248 598 237 614 243 629 235 641 245 650 242 666 258 678 255 692 270 717 275 728 288 748 295 756 305 769 304 773 320 787 321 792 337 804 350 803 364 812 377 808 389 820 409 814 433 811 457 798 470 781 490 777 520 766 545 745 553 735 589 730 624 752 667 761 659 Q777 663 800 701 L899 743 987 778 Q1010 791 1044 851 L1060 885 1081 961 1094 1021 1085 1080 1128 1250Z" />
-            </clipPath>
-          </defs>
-          <g transform="translate(-222 -120)" clipPath="url(#portraitMask)">
-            <image
-              href={
-                portrait.srcSet?.split(",")[0].split(" ")[0] || portrait.src
-              }
-              width="1365"
-              height="2048"
-            />
-          </g>
-        </svg>
-      ) : (
-        <SiteImage className="customPortrait" src={src} alt={s.name} />
-      )}
+      <PortraitImage s={s} />
       <div className="passCaption">
         <div>
           <strong>{s.brand}</strong>

@@ -5,6 +5,7 @@ import { once } from "node:events";
 import { randomUUID, randomBytes } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { gunzipSync } from "node:zlib";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
@@ -16,11 +17,187 @@ import {
   validContent,
   zoneStatus,
   zoneAvailable,
+  pageEnabled,
+  enabled,
+  projectSearchText,
+  matchesProject,
+  selectedWork,
   settingFields,
   copySections,
 } from "../lib/portfolio.ts";
 const loginEmail = "owner@example.test";
 const testUrl = process.env.TEST_DATABASE_URL;
+
+test("The intro ships six car parts and shared wheel and hand meshes", () => {
+  const asset = new URL("../public/assembly.glb.gz", import.meta.url);
+  const glb = gunzipSync(readFileSync(asset));
+  assert.equal(glb.toString("ascii", 0, 4), "glTF");
+  assert.equal(glb.readUInt32LE(4), 2);
+  assert.equal(glb.readUInt32LE(8), glb.length);
+  const gltf = JSON.parse(glb.toString("utf8", 20, 20 + glb.readUInt32LE(12)));
+  assert.ok(gltf.buffers.every((buffer) => !buffer.uri));
+  for (const name of [
+    "body",
+    "canopy",
+    "frame",
+    "lamps",
+    "driveline",
+    "engine",
+    "rim",
+    "hand",
+  ]) {
+    const node = gltf.nodes.find((part) => part.name === name);
+    assert.ok(node, `Missing ${name}`);
+    const { attributes, indices } = gltf.meshes[node.mesh].primitives[0];
+    const count = gltf.accessors[attributes.POSITION].count;
+    assert.ok(count > 0 && gltf.accessors[indices].count > 0);
+    assert.equal(gltf.accessors[attributes.NORMAL].count, count);
+    const finish = gltf.accessors[attributes.COLOR_0];
+    assert.equal(finish.count, count);
+    assert.equal(finish.type, "VEC4");
+  }
+});
+
+test("CMS intro labels persist and the blog respects visibility and scheduling", () => {
+  const legacy = structuredClone(seed);
+  for (const fields of Object.values(copySections["Intro animation"]))
+    for (const key of Object.keys(fields)) delete legacy.settings[key];
+  delete legacy.settings.homePostLimit;
+  legacy.settings.jobWriting = "no";
+  const draft = withDefaults(legacy);
+  assert.equal(draft.settings.phase_lamps, "Ideas");
+  assert.equal(draft.settings.jobWriting, "yes");
+  Object.assign(draft.settings, {
+    introTitle: "From ideas to",
+    introAccent: "launch",
+    introSignature: "K. Aleti",
+    phase_lamps: "Planning",
+    phase_frame: "Planning",
+    part_lamps: "LED lights",
+    homePostLimit: "1",
+    blogTitle: "My build log",
+  });
+  assert.ok(validContent(draft));
+  const visible = publicContent(withDefaults(draft));
+  assert.equal(visible.settings.introSignature, "K. Aleti");
+  assert.equal(visible.settings.phase_lamps, visible.settings.phase_frame);
+  assert.equal(visible.settings.part_lamps, "LED lights");
+  assert.equal(
+    visible.lists.sections.find((r) => r.kind === "blog").title,
+    "My build log",
+  );
+  assert.equal(visible.lists.posts.length, 2);
+  draft.settings.jobWriting = "no";
+  const disabled = publicContent(withDefaults(draft));
+  assert.equal(disabled.lists.posts.length, 0);
+  assert.ok(!pageEnabled(disabled.settings, "/blog"));
+  draft.settings.jobWriting = "yes";
+  draft.lists.posts[0].visible = "no";
+  draft.lists.posts[1].published = "2999-12-01T00:00:00Z";
+  const hidden = publicContent(withDefaults(draft));
+  assert.equal(hidden.lists.posts.length, 0);
+  assert.ok(!hidden.lists.sections.some((r) => r.kind === "blog"));
+  assert.ok(!hidden.lists.navigation.some((r) => r.link === "/blog"));
+  draft.settings.homePostLimit = "7";
+  assert.ok(!validContent(draft));
+  draft.settings.homePostLimit = "1";
+  draft.settings.phase_lamps = "x".repeat(25);
+  assert.ok(!validContent(draft));
+});
+
+test("The reviewed introduction upgrades once and preserves edited copy", () => {
+  const data = structuredClone(seed);
+  delete data.settings.homeProjectLimit;
+  Object.assign(data.settings, {
+    intro: "I’m Kushal Sai Aleti, a AI full-stack developer based in India.",
+    headline: "I build custom\nsolutions and",
+    highlight: "agentic frameworks.",
+    primary: "Let’s talk",
+    primaryURL: "/contact",
+    secondary: "Explore work",
+    secondaryURL: "#work",
+    globeAvailable: "Available to work",
+  });
+  const upgraded = withDefaults(data);
+  for (const key of [
+    "intro",
+    "headline",
+    "highlight",
+    "primary",
+    "primaryURL",
+    "secondary",
+    "secondaryURL",
+    "globeAvailable",
+  ])
+    assert.equal(upgraded.settings[key], seed.settings[key]);
+  data.settings.intro = "My own introduction";
+  data.settings.primaryURL = "/about";
+  data.settings.globeAvailable = "Mon to Thu";
+  const custom = withDefaults(data);
+  assert.equal(custom.settings.intro, data.settings.intro);
+  assert.equal(custom.settings.primaryURL, "/about");
+  assert.equal(custom.settings.globeAvailable, "Mon to Thu");
+  upgraded.settings.globeAvailable = "Available to work";
+  assert.deepEqual(withDefaults(upgraded), upgraded);
+});
+
+test("The résumé route stays reachable, but links wait for a file", () => {
+  const data = structuredClone(seed);
+  assert.equal(pageEnabled(data.settings, "/resume"), true);
+  for (const file of [
+    "",
+    "#",
+    "/resume",
+    "http://example.test/resume.pdf",
+    "/api/media/file",
+    "https://example.test/cv.pdf",
+  ]) {
+    data.settings.resume = file;
+    const visible = file.startsWith("/api/") || file.startsWith("https://");
+    const { lists } = publicContent(data);
+    for (const name of ["navigation", "footer"])
+      assert.equal(
+        lists[name].some((r) => r.link === "/resume"),
+        visible,
+      );
+    assert.equal(enabled(data.settings, "/resume?preview=1"), visible);
+  }
+  data.settings.showResume = "no";
+  assert.equal(enabled(data.settings, "/resume"), false);
+  assert.equal(pageEnabled(data.settings, "/resume"), false);
+});
+
+test("Both project searches use the same terms and Home limits the ordered selection only", () => {
+  const { settings, lists } = publicContent(structuredClone(seed));
+  const cards = selectedWork(lists.projects, settings);
+  assert.deepEqual(
+    cards.map((r) => r.slug),
+    ["blush-and-bae", "intentcart"],
+  );
+  assert.equal(lists.projects.length, 5);
+  const index = projectSearchText(cards[0]);
+  for (const query of [
+    "inventory",
+    "  STOCK   ",
+    "gift shop",
+    "orders",
+    "client",
+    "Blush & Bae",
+    "gift store",
+    "Next.js",
+  ]) {
+    assert.ok(matchesProject(index, query), query);
+  }
+  assert.ok(!matchesProject(index, "birthday messages"));
+  assert.ok(
+    matchesProject(
+      projectSearchText({ highlights: "Inventory by colour" }),
+      "stock color",
+    ),
+  );
+  settings.homeProjectLimit = "1";
+  assert.equal(selectedWork(lists.projects, settings).length, 1);
+});
 
 test("Work links and previews respect settings, custom navigation and older drafts", () => {
   const data = structuredClone(seed);
@@ -46,6 +223,7 @@ test("Work links and previews respect settings, custom navigation and older draf
 
 test("Retired Lab links disappear from saved portfolios and PDF settings survive", () => {
   const data = structuredClone(seed);
+  data.settings.portfolioMode = "Client work";
   for (const list of ["navigation", "footer"])
     data.lists[list].push({ id: "retired", title: "Lab", link: "/lab" });
   data.settings.resume =
@@ -56,8 +234,139 @@ test("Retired Lab links disappear from saved portfolios and PDF settings survive
   assert.equal(upgraded.settings.resume, data.settings.resume);
   assert.equal(upgraded.settings.pinWorkDetails, "yes");
 });
+test("Older saves start in job search without overwriting the client layout", () => {
+  const previous = structuredClone(seed);
+  delete previous.lists.learning;
+  delete previous.settings.portfolioMode;
+  for (const key of Object.keys(previous.settings)) {
+    if (key.startsWith("job")) delete previous.settings[key];
+  }
+  previous.settings.whatsapp = "https://example.test/whatsapp";
+  previous.settings.headline = "My own client headline";
+  previous.lists.navigation.reverse();
+  assert.ok(validContent(previous));
+  const saved = withDefaults(previous);
+  const original = structuredClone(saved);
+  const job = publicContent(saved);
+  assert.deepEqual(
+    job.lists.sections.map((r) => r.kind),
+    ["hero", "skills", "work", "journey", "blog", "contact"],
+  );
+  assert.deepEqual(
+    job.lists.navigation.map((r) => r.link),
+    ["/#skills", "/work", "/#journey", "/blog"],
+  );
+  assert.equal(job.settings.defaultTopic, "Hiring");
+  for (const feature of [
+    "showServices",
+    "showBudget",
+    "showPricing",
+    "showPlanner",
+    "showSearch",
+    "showGlobe",
+    "showUses",
+    "showBooking",
+  ]) {
+    assert.equal(job.settings[feature], "no", feature);
+  }
+  for (const feature of [
+    "jobAssembly",
+    "showBlog",
+    "jobEntrance",
+    "jobDeck",
+    "showCardProjects",
+    "showLayers",
+    "motion",
+    "smoothScroll",
+    "pinWorkDetails",
+    "showTilt",
+    "showProjectCursor",
+  ]) {
+    assert.equal(job.settings[feature], "yes", feature);
+  }
+  for (const list of ["services", "process", "faq", "zones", "tools"])
+    assert.equal(job.lists[list].length, 0, list);
+  assert.equal(job.settings.whatsapp, "");
+  assert.deepEqual(saved, original);
+  saved.settings.portfolioMode = "Client work";
+  const client = publicContent(saved);
+  assert.equal(client.settings.whatsapp, previous.settings.whatsapp);
+  assert.equal(client.settings.headline, previous.settings.headline);
+  assert.equal(client.lists.services.length, previous.lists.services.length);
+  assert.equal(client.lists.zones.length, 3);
+  assert.equal(client.settings.showPlanner, "yes");
+  assert.deepEqual(
+    client.lists.navigation,
+    previous.lists.navigation.filter((n) => n.link !== "/resume"),
+  );
+  assert.deepEqual(client.lists.sections, previous.lists.sections);
+  saved.settings.portfolioMode = "Job search";
+  assert.deepEqual(publicContent(saved), job);
+});
+test("The original job layout upgrades once and respects later Studio choices", () => {
+  const original = structuredClone(seed);
+  delete original.settings.jobEntrance;
+  Object.assign(original.settings, {
+    jobDeck: "no",
+    jobLayers: "no",
+    jobEffects: "no",
+    jobIntro:
+      "I’m a computer science student at SRKR Engineering College. I use React, Node.js and Python to build web apps, APIs and AI search tools.",
+  });
+  const updated = withDefaults(original);
+  assert.equal(updated.settings.jobIntro, seed.settings.jobIntro);
+  for (const key of [
+    "jobAssembly",
+    "jobEntrance",
+    "jobDeck",
+    "jobLayers",
+    "jobEffects",
+  ]) {
+    assert.equal(updated.settings[key], "yes");
+    updated.settings[key] = "no";
+  }
+  const off = publicContent(withDefaults(updated)).settings;
+  assert.equal(off.motion, "no");
+  assert.equal(off.showLayers, "no");
+  assert.equal(off.jobDeck, "no");
+  assert.equal(off.pinWorkDetails, "no");
+  original.settings.jobIntro = "I build mobile apps.";
+  original.settings.jobLayers = "yes";
+  const edited = withDefaults(original).settings;
+  assert.equal(edited.jobIntro, original.settings.jobIntro);
+  assert.equal(edited.jobDeck, "no");
+  assert.equal(edited.jobEffects, "no");
+});
+test("Optional features and hidden evidence respect the selected layout", () => {
+  const data = structuredClone(seed);
+  Object.assign(data.settings, {
+    jobGlobe: "yes",
+    jobWriting: "yes",
+    jobChannels: "yes",
+    jobTools: "yes",
+    jobSearch: "yes",
+    jobDeck: "yes",
+  });
+  data.lists.projects.find((p) => p.slug === "intentcart").visible = "no";
+  const job = publicContent(data);
+  assert.equal(job.lists.zones.length, 3);
+  assert.equal(job.lists.posts.length, 2);
+  assert.equal(job.settings.showSearch, "yes");
+  assert.equal(job.settings.showBooking, "yes");
+  assert.equal(job.settings.motion, "yes");
+  assert.equal(job.settings.showServices, "no");
+  assert.equal(job.settings.showBudget, "no");
+  assert.ok(
+    job.lists.learning.every((item) => item.link !== "/work/intentcart"),
+  );
+  assert.ok(job.lists.skills.every((item) => item.link !== "/work/intentcart"));
+  assert.ok(data.lists.skills.some((item) => item.link === "/work/intentcart"));
+  assert.equal(data.lists.learning.length, 4);
+  assert.ok(job.lists.navigation.find((n) => n.link === "/uses"));
+});
 test("Globe settings preserve the editor's city list and respect status overrides", () => {
   const data = structuredClone(seed);
+  data.settings.portfolioMode = "Client work";
   const s = data.settings,
     zones = data.lists.zones;
   assert.ok(validContent(data));
@@ -88,7 +397,7 @@ test("Globe settings preserve the editor's city list and respect status override
   const legacy = withDefaults(data);
   assert.equal(legacy.lists.zones.length, 4);
   assert.equal(legacy.settings.zoneLabel, "My own caption");
-  assert.equal(legacy.settings.globeAvailable, "Available to work");
+  assert.equal(legacy.settings.globeAvailable, "Calls by appointment");
   assert.equal(publicContent(legacy).lists.zones.length, 3);
   assert.ok(!settingFields["Globe settings"].includes("showRoutes"));
   assert.ok(copySections["Contact page"]["Google Meet"].bookingAction);
@@ -236,6 +545,46 @@ async function server(
   return { page, api, mail, outbox };
 }
 
+function checkClientHomepage(html) {
+  assert.match(html, /Middle East/);
+
+  assert.match(html, /Kushal Sai Aleti, a full-stack developer/);
+
+  const hero = html.slice(
+    html.indexOf('id="hero"'),
+    html.indexOf('class="strip"'),
+  );
+  assert.match(hero, /class="earth"/);
+  assert.match(hero, /class="showcase"/);
+  assert.match(hero, /class="profileBadge"/);
+  assert.match(hero, /data-available="true"/);
+  assert.doesNotMatch(
+    hero,
+    /zoneLeaders|zoneNote|cityOption|worldwide|Asia Pacific|Africa|Europe/,
+  );
+  assert.match(hero, /Calls by appointment/);
+  assert.match(hero, /See client work/);
+  assert.match(hero, /href="#services"/);
+  for (const region of ["India", "Middle East", "United States"])
+    assert.ok(hero.includes('aria-label="Show ' + region + " ·"), region);
+  assert.equal((hero.match(/class="zonePick"/g) || []).length, 3);
+  assert.equal((hero.match(/class="zoneReading"/g) || []).length, 1);
+  assert.equal((hero.match(/<time>/g) || []).length, 1);
+  assert.ok(
+    hero.indexOf('class="availabilityMap"') < hero.indexOf('class="heroScene"'),
+  );
+  assert.doesNotMatch(
+    hero,
+    /worldTimes|viewSwitch|playToggle|Pause globe rotation/,
+  );
+  const nav = html.split('<nav id="menu"')[1].split("</nav>")[0];
+  assert.equal((nav.split("<button")[0].match(/<a /g) || []).length, 4);
+  assert.match(nav, /class="navMore"/);
+  assert.match(nav, /class="morePanel"/);
+  assert.doesNotMatch(html, /githubActivity|heatmap|href="\/lab"/);
+  assert.match(html, /class="navSearch"/);
+}
+
 test("Public routes with no credentials, protected routes fail closed", async (t) => {
   const { page, api } = await server(t);
   for (const path of [
@@ -243,11 +592,11 @@ test("Public routes with no credentials, protected routes fail closed", async (t
     "/work",
     "/work/blush-and-bae",
     "/work/intentcart",
-    "/blog/no-florals",
-    "/services",
-    "/contact",
-    "/uses",
     "/blog",
+    "/blog/no-florals",
+    "/contact",
+    "/contact?service=Hiring",
+    "/contact?service=Collaboration",
     "/resume",
     "/about",
     "/admin",
@@ -255,44 +604,61 @@ test("Public routes with no credentials, protected routes fail closed", async (t
     const res = await page(path);
     assert.equal(res.status, 200, path);
     const text = await res.text();
+    if (path !== "/admin") assert.match(text, /class="site midnight career"/);
     if (path === "/") {
       const html = text.split("<script>self.__next_f")[0];
-      assert.match(html, /Middle East/);
-      assert.match(html, /agentic frameworks/);
+      assert.match(html, /Kushal Sai Aleti/);
+      assert.match(html, /<dialog[^>]*id="assembly-film"[^>]*data-boot=""/);
+      const parts = [
+        ...html.matchAll(/data-phase="([^"]+)" data-part="([^"]+)"/g),
+      ];
+      assert.equal(parts.length, 6);
+      assert.deepEqual(
+        Object.fromEntries(parts.map(([, phase, part]) => [phase, part])),
+        {
+          Ideas: "Headlights",
+          Research: "Windshield",
+          Plan: "Chassis",
+          Design: "Bodywork",
+          Develop: "Engine",
+          Systems: "Drivetrain",
+        },
+      );
+      assert.match(html, /App running/);
+      assert.match(html, /class="assemblyExhaust"/);
+      assert.match(html, /Skip intro/);
+      assert.match(html, /Replay intro/);
       const hero = html.slice(
         html.indexOf('id="hero"'),
-        html.indexOf('class="strip"'),
+        html.indexOf('id="skills"'),
       );
-      assert.match(hero, /class="earth"/);
+      assert.match(hero, /data-intro="yes"/);
       assert.match(hero, /class="showcase"/);
-      assert.match(hero, /class="profileBadge"/);
-      assert.match(hero, /data-available="true"/);
-      assert.doesNotMatch(
+      assert.equal((hero.match(/class="pass workPass"/g) || []).length, 4);
+      assert.match(
         hero,
-        /zoneLeaders|zoneNote|cityOption|worldwide|Asia Pacific|Africa|Europe/,
+        /class="careerLead">I built and launched a gift shop’s website\.\s+My search tool covers 74,128 products\./,
       );
-      assert.match(hero, /Available to work/);
-      for (const region of ["India", "Middle East", "United States"])
-        assert.ok(hero.includes('aria-label="Show ' + region + " ·"), region);
-      assert.equal((hero.match(/class="zonePick"/g) || []).length, 3);
-      assert.equal((hero.match(/class="zoneReading"/g) || []).length, 1);
-      assert.equal((hero.match(/<time>/g) || []).length, 1);
-      assert.ok(
-        hero.indexOf('class="availabilityMap"') <
-          hero.indexOf('class="heroScene"'),
-      );
+      assert.match(html, /Technical skills/);
+      assert.match(html, /class="stackScene"/);
+      assert.match(html, /class="skillSelector"/);
+      assert.match(html, /My B.Tech journey/);
+      assert.match(html, /Smart India Hackathon/);
+      assert.match(html, /SRKR Engineering College/);
+      assert.ok(html.indexOf('id="skills"') < html.indexOf('id="work"'));
       assert.doesNotMatch(
-        hero,
-        /worldTimes|viewSwitch|playToggle|Pause globe rotation/,
+        html,
+        /href="\/(?:resume|services|uses)"|class="(?:earth|navSearch|ticker|offergrid|quiz)"/,
       );
+      assert.match(html, /href="#journey"/);
       const nav = html.split('<nav id="menu"')[1].split("</nav>")[0];
       assert.equal((nav.split("<button")[0].match(/<a /g) || []).length, 4);
-      assert.match(nav, /class="navMore"/);
-      assert.match(nav, /class="morePanel"/);
-      assert.doesNotMatch(html, /githubActivity|heatmap|href="\/lab"/);
-      assert.match(html, /class="navSearch"/);
+      assert.match(nav, /href="#blog"/);
+      assert.match(html, /id="blog"/);
+      assert.match(html, /href="\/blog\/no-florals"/);
       assert.match(html, /class="projectRail"/);
-      assert.equal((html.match(/class="workVisual"/g) || []).length, 4);
+      assert.equal((html.match(/class="workVisual"/g) || []).length, 2);
+      assert.match(html, /See all 5 projects/);
       assert.match(html, /class="projectPoints"/);
       assert.match(html, /screen-blush.webp/);
       assert.match(html, /class="projectStack"/);
@@ -302,13 +668,19 @@ test("Public routes with no credentials, protected routes fail closed", async (t
         /class="techItem"><i class="techMark"[^>]*--logo:#72bcec[^>]*><i [^>]*postgresql\.svg/,
       );
       assert.doesNotMatch(html, /class="exploreCursor"|class="workSegments"/);
-      assert.equal((html.match(/class="liveLink"/g) || []).length, 3);
+      assert.equal((html.match(/class="liveLink"/g) || []).length, 2);
       assert.match(html, /fastapi.svg/);
       assert.match(html, /href="https:\/\/cartfinder.vercel.app\/"/);
+    }
+    if (path === "/work") {
+      const html = text.split("<script>self.__next_f")[0];
+      assert.doesNotMatch(html, /id="assembly-film"/);
+      assert.equal((html.match(/class="workVisual"/g) || []).length, 5);
     }
     if (path === "/resume") {
       const html = text.split("<script>self.__next_f")[0];
       assert.match(html, /class="resumeMissing"/);
+      assert.match(html, /Request my résumé/);
       assert.doesNotMatch(
         html,
         /resumeProject|Print or save PDF|Technical skills/,
@@ -319,12 +691,28 @@ test("Public routes with no credentials, protected routes fail closed", async (t
       assert.match(html, /<form id="contactForm"/);
       assert.match(html, /Copy message/);
       assert.match(html, /Message me on LinkedIn/);
-      assert.equal((html.match(/class="channel"/g) || []).length, 4);
-      for (const label of ["WhatsApp", "LinkedIn", "X.com", "Google Meet"])
-        assert.ok(html.includes(">" + label + "<"), label);
-      assert.equal(
-        (html.match(/aria-controls="contactForm"/g) || []).length,
-        3,
+      assert.match(html, /Direct links/);
+      assert.match(html, /Hiring/);
+      assert.match(html, /LinkedIn/);
+      assert.doesNotMatch(
+        html,
+        /Request a reply or meeting|Budget \(optional\)|Project enquiry|WhatsApp|Google Meet|Help me scope it/,
+      );
+    }
+    if (path.startsWith("/contact?service=")) {
+      const html = text.split("<script>self.__next_f")[0];
+      const prefix = path.endsWith("Hiring") ? "hiring" : "collaboration";
+      assert.ok(
+        html.includes(
+          prefix === "hiring"
+            ? seed.settings.jobContactTitle
+            : seed.settings.collaborationTitle,
+        ),
+      );
+      assert.ok(html.includes(seed.settings[prefix + "Hint"]));
+      assert.doesNotMatch(
+        html,
+        /Budget \(optional\)|suggested first version|Help me scope it/,
       );
     }
     if (path === "/admin") {
@@ -336,6 +724,8 @@ test("Public routes with no credentials, protected routes fail closed", async (t
       );
     }
   }
+  for (const hidden of ["/uses", "/services"])
+    assert.equal((await page(hidden)).status, 404, hidden);
   assert.equal((await page("/lab")).status, 404);
   assert.equal((await page("/api/github")).status, 404);
   assert.equal((await page("/work/does-not-exist")).status, 404);
@@ -458,6 +848,7 @@ test(
         const { data: studio } = await api("studio", undefined, b);
         assert.equal(studio.id, 0);
         const content = studio.content;
+        content.settings.portfolioMode = "Client work";
         content.settings.headline = "Unpublished test headline";
         content.settings.whatsapp = "https://wa.me/12025550123";
         content.settings.x = "https://x.com/example";
@@ -487,6 +878,9 @@ test(
         assert.match(
           await (await page("/")).text(),
           /Unpublished test headline/,
+        );
+        checkClientHomepage(
+          (await (await page("/")).text()).split("<script>self.__next_f")[0],
         );
         const contactPage = (await (await page("/contact")).text()).split(
           "<script>self.__next_f",

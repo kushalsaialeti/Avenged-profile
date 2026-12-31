@@ -8,6 +8,12 @@ export const metadata = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
+      <head>
+        {/* The browser checks this before streamed page CSS is guaranteed to load. */}
+        <style>{`@media (prefers-reduced-motion: no-preference) {
+          @view-transition { navigation: auto; }
+        }`}</style>
+      </head>
       <body>{children}</body>
     </html>
   );

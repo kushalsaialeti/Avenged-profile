@@ -11,10 +11,14 @@
 .site .work .sectionTitle .eyebrow {
   justify-content: center;
 }
-.site .work .sectionTitle > .under {
-  position: absolute;
-  right: 0;
-  bottom: calc(4vw + 10px);
+.workArchiveLink,
+.emptyWork {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: clamp(26px, 3vw, 48px);
 }
 .site .work .sectionTitle h2,
 .site .workArchive h1 {
@@ -313,7 +317,9 @@
     inset: 0;
     width: 100%;
     height: 100%;
-    font: 690 9.2px Inter, sans-serif;
+    font:
+      690 9.2px Inter,
+      sans-serif;
     letter-spacing: 0.6px;
     animation: eyeOrbit 16s linear infinite;
   }
@@ -704,10 +710,6 @@ html:has(.projectDialog[open]) {
   }
 }
 @media (max-width: 860px) {
-  .site .work .sectionTitle > .under {
-    position: static;
-    margin: 18px auto 0;
-  }
   .site .work .sectionTitle {
     display: block;
   }
